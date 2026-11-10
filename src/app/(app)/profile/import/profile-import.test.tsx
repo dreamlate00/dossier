@@ -77,7 +77,7 @@ describe("ProfileImport (E4-10)", () => {
     unmount();
     render(<ProfileImport keptFor="24 hours" aiReady={false} provider="LOCAL" initialJobId={null} />);
     expect(screen.getByRole("note")).toHaveTextContent("No AI provider is set up yet");
-    expect(screen.getByRole("button", { name: "Read my resume →" })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("button", { name: "读取我的简历 →" })).toHaveAttribute("aria-disabled", "true");
   });
 
   it("sends the chosen file and follows the reading in the address", async () => {
@@ -86,10 +86,10 @@ describe("ProfileImport (E4-10)", () => {
     render(<ProfileImport keptFor="24 hours" aiReady provider="LOCAL" initialJobId={null} />);
     const file = new File(["%PDF-"], "resume.pdf", { type: "application/pdf" });
     await user.upload(screen.getByLabelText("Your resume, as PDF, Word (.docx) or Markdown (.md)"), file);
-    await user.click(screen.getByRole("button", { name: "Read my resume →" }));
+    await user.click(screen.getByRole("button", { name: "读取我的简历 →" }));
     expect(fetch).toHaveBeenCalledWith("/api/profile/import", expect.objectContaining({ method: "POST", body: file }));
     expect(router.replace).toHaveBeenCalledWith("/profile/import?job=job-1");
-    expect(screen.getByRole("heading", { name: "Reading your resume…" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "正在读取简历…" })).toBeInTheDocument();
   });
 
   it("shows why a file can't be read", async () => {
@@ -97,7 +97,7 @@ describe("ProfileImport (E4-10)", () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(Response.json({ error: "Choose a PDF, a Word (.docx) or a Markdown (.md) file." }, { status: 400 }));
     render(<ProfileImport keptFor="24 hours" aiReady provider="LOCAL" initialJobId={null} />);
     await user.upload(screen.getByLabelText("Your resume, as PDF, Word (.docx) or Markdown (.md)"), new File(["x"], "resume.pdf"));
-    await user.click(screen.getByRole("button", { name: "Read my resume →" }));
+    await user.click(screen.getByRole("button", { name: "读取我的简历 →" }));
     expect(toast).toHaveBeenCalledWith("Choose a PDF, a Word (.docx) or a Markdown (.md) file.");
     expect(router.replace).not.toHaveBeenCalled();
   });

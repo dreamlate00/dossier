@@ -280,7 +280,7 @@ export function ResumeDocument({ theme, profile, paper, layout, sections = DEFAU
   const beside = content.photo && (position === PhotoPosition.HEADER_START || position === PhotoPosition.HEADER_END);
 
   return (
-    <DocumentPage theme={resolved} paper={paper} lang={lang} dir={dir} label="Resume">
+    <DocumentPage theme={resolved} paper={paper} lang={lang} dir={dir} label="简历">
       <header className={cn(styles.header, beside && styles.headerWithPhoto)}>
         {position === PhotoPosition.ABOVE_NAME && photo("header", styles.photoAbove)}
         {position === PhotoPosition.HEADER_START && photo("header")}

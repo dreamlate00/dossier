@@ -38,7 +38,6 @@ export type PostingResultsProps = {
   | { mode: "saved" | "dismissed"; postings: ShownPosting[] }
 );
 
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
 /**
  * Postings in a list, and the selected one's whole text beside it, or above
@@ -92,7 +91,7 @@ export function PostingResults(props: PostingResultsProps) {
     if (!result.ok) return void toast(result.error);
     change(posting, { saved: false });
     // In Saved, the posting leaves the list: Undo puts it back.
-    if (mode === "saved") toast("Removed from Saved.", { action: { label: "Undo", onClick: () => void save(posting) } });
+    if (mode === "saved") toast("已从收藏中移除。", { action: { label: "撤销", onClick: () => void save(posting) } });
     else toastResult(result);
   };
 
@@ -100,16 +99,16 @@ export function PostingResults(props: PostingResultsProps) {
     const result = toastResult(await restorePosting({ source: posting.source, externalId: posting.externalId, saved }));
     if (!result.ok) return;
     change(posting, { dismissed: false, saved });
-    if (mode === "dismissed") toast("Brought back. It'll show in your searches again.");
+    if (mode === "dismissed") toast("已恢复。它会重新出现在你的搜索结果中。");
   };
 
   const dismiss = async (posting: ShownPosting) => {
     const result = await dismissFoundPosting({ posting: withoutState(posting) });
     if (!result.ok) return void toast(result.error);
     change(posting, { dismissed: true, saved: false });
-    toast("Dismissed. It won't show in your searches.", {
+    toast("已忽略。它不会再出现在你的搜索中。", {
       action: {
-        label: "Undo",
+        label: "撤销",
         onClick: () => {
           void restore(posting, result.data.wasSaved);
           setSelectedKey(postingKey(posting));
@@ -128,7 +127,7 @@ export function PostingResults(props: PostingResultsProps) {
     if (result.ok && "handoff" in result.data) {
       sendPendingTab(chat, result.data.handoff);
       setScoring((current) => without(current, key));
-      toast("Scoring it in Claude. Reload this page once Claude has saved the score.");
+      toast("正在 Claude 中评分。Claude 保存评分后请刷新此页面。");
       return;
     }
     chat?.close();
@@ -139,7 +138,7 @@ export function PostingResults(props: PostingResultsProps) {
     if (job.status === "DONE" || job.status === "FAILED") {
       setScoring((current) => without(current, key));
       if (job.status === "DONE" && job.result) updateState(key, { score: job.result });
-      else toast(job.error ?? "The posting couldn't be scored. Try again.");
+      else toast(job.error ?? "无法为该职位评分，请重试。");
       return;
     }
     setScoring((current) => (current[key] ? { ...current, [key]: { ...current[key], step: job.step } } : current));
@@ -161,14 +160,14 @@ export function PostingResults(props: PostingResultsProps) {
   const radius = props.mode === "search" && SOURCE_INFO[props.search.source].radius;
   const empty =
     mode === "saved"
-      ? "Nothing saved yet. Save a posting from your search results to keep it here."
+      ? "还没有收藏。在搜索结果中收藏职位即可保留在这里。"
       : mode === "dismissed"
-        ? "Nothing dismissed. Postings you dismiss stay out of your searches and wait here."
+        ? "没有已忽略的职位。你忽略的职位会从搜索中移出并留在这里。"
         : postings.length > 0 || !searched
-          ? "You've dismissed every posting here."
+          ? "你已忽略这里的全部职位。"
           : radius
-            ? `No postings for “${searched.keywords}”${searched.place ? ` within ${searched.radiusKm} km of ${searched.place}` : ""}. Try a bigger radius or fewer words.`
-            : `No postings for “${searched.keywords}”${searched.place ? ` in ${searched.place}` : ""}. Try fewer words.`;
+            ? `没有找到“${searched.keywords}”的职位${searched.place ? `（${searched.place} 附近 ${searched.radiusKm} 公里内）` : ""}。试试扩大范围或减少关键词。`
+            : `没有找到“${searched.keywords}”的职位${searched.place ? `（${searched.place}）` : ""}。试试减少关键词。`;
 
   return (
     <div className="flex flex-wrap items-start gap-6 px-10 pb-16">
@@ -179,10 +178,10 @@ export function PostingResults(props: PostingResultsProps) {
         <p className={cn("flex flex-wrap items-baseline gap-x-3 gap-y-1 text-meta text-muted", mode !== "search" && visible.length === 0 && "hidden")}>
           <span>
             {props.mode === "search"
-              ? `${plural(postings.length, "posting", "postings")} from ${SOURCE_INFO[props.search.source].name}${next ? ", more to come" : ""} · searched ${props.search.ranAt}`
+              ? `${postings.length} 个职位，来自 ${SOURCE_INFO[props.search.source].name}${next ? "，还有更多" : ""} · 搜索于 ${props.search.ranAt}`
               : mode === "saved"
-                ? plural(visible.length, "saved posting", "saved postings")
-                : `${plural(visible.length, "dismissed posting", "dismissed postings")}, kept out of your searches`}
+                ? `${visible.length} 个已收藏职位`
+                : `${visible.length} 个已忽略职位，已从搜索中移出`}
           </span>
           {props.mode === "search" && (
             <button
@@ -191,7 +190,7 @@ export function PostingResults(props: PostingResultsProps) {
               aria-disabled={props.searching || undefined}
               className="underline underline-offset-3 hover:text-ink aria-disabled:text-faint"
             >
-              Search again
+              重新搜索
             </button>
           )}
           {hidden > 0 && (
@@ -201,7 +200,7 @@ export function PostingResults(props: PostingResultsProps) {
               onClick={() => setShowDismissed(!showDismissed)}
               className="underline-offset-3 hover:text-ink aria-pressed:text-ink aria-pressed:underline"
             >
-              {hidden === 1 ? "1 dismissed posting hidden" : `${hidden} dismissed postings hidden`} · {showDismissed ? "Hide" : "Show"}
+              {hidden === 1 ? "已隐藏 1 个已忽略职位" : `已隐藏 ${hidden} 个已忽略职位`} · {showDismissed ? "隐藏" : "显示"}
             </button>
           )}
         </p>
@@ -221,7 +220,7 @@ export function PostingResults(props: PostingResultsProps) {
 
         {next && (
           <Button variant="secondary" className="self-start" onClick={() => void showMore()} aria-disabled={loadingMore || undefined}>
-            {loadingMore ? "Loading more…" : "Show more"}
+            {loadingMore ? "正在加载…" : "显示更多"}
           </Button>
         )}
       </div>
@@ -265,7 +264,7 @@ function ScoreWatcher({ jobId, onChange }: { jobId: string; onChange: (job: JobV
 export function StartButton({ starting, onClick }: { starting: boolean; onClick: () => void }) {
   return (
     <Button size="sm" aria-disabled={starting || undefined} onClick={starting ? undefined : onClick}>
-      {starting ? "Starting…" : "Start application →"}
+      {starting ? "正在开始…" : "开始申请 →"}
     </Button>
   );
 }
@@ -310,12 +309,12 @@ function PostingList({
   };
 
   return (
-    <ul aria-label="Postings" className="flex flex-col gap-2" onKeyDown={move}>
+    <ul aria-label="职位列表" className="flex flex-col gap-2" onKeyDown={move}>
       {postings.map((posting) => {
         const key = postingKey(posting);
         const current = key === selectedKey;
-        const title = posting.title || "Untitled posting";
-        const pillLabel = scoring[key] ? "Scoring…" : "Score";
+        const title = posting.title || "未命名职位";
+        const pillLabel = scoring[key] ? "评分中…" : "评分";
         return (
           <li key={key} className={cn("group relative", posting.state.dismissed && "opacity-60")}>
             <button
@@ -341,10 +340,10 @@ function PostingList({
                   )}
                 </span>
               </span>
-              <span className="text-meta text-muted">{[posting.company, posting.place, posting.remote ? "Remote" : ""].filter(Boolean).join(" · ")}</span>
+              <span className="text-meta text-muted">{[posting.company, posting.place, posting.remote ? "远程" : ""].filter(Boolean).join(" · ")}</span>
               <span className="flex items-center justify-between gap-3">
                 <span className="min-w-0 truncate text-xs text-muted">
-                  {[postedAgo(posting.postedAt, now), posting.via && `via ${posting.via}`, posting.salary].filter(Boolean).join(" · ")}
+                  {[postedAgo(posting.postedAt, now), posting.via && `来自 ${posting.via}`, posting.salary].filter(Boolean).join(" · ")}
                 </span>
                 <SourceAttribution source={posting.source} url={posting.url} placeholder />
               </span>
@@ -380,7 +379,7 @@ function PostingList({
 }
 
 function StateBadges({ state }: { state: PostingState }) {
-  const badges = [state.applicationId && "Applied", state.saved && "Saved", state.dismissed && "Dismissed"].filter(Boolean) as string[];
+  const badges = [state.applicationId && "已申请", state.saved && "已收藏", state.dismissed && "已忽略"].filter(Boolean) as string[];
   if (badges.length === 0) return null;
   return (
     <span className="flex shrink-0 gap-1.5">
@@ -453,19 +452,19 @@ function PostingDetail({
     >
       <div className="flex flex-col gap-1.5">
         <h2 id={headingId} className="font-serif text-section text-pretty">
-          {posting.title || "Untitled posting"}
+          {posting.title || "未命名职位"}
         </h2>
-        <p className="text-sm text-muted">{[posting.company, posting.place, posting.remote ? "Remote" : "", posting.salary].filter(Boolean).join(" · ")}</p>
+        <p className="text-sm text-muted">{[posting.company, posting.place, posting.remote ? "远程" : "", posting.salary].filter(Boolean).join(" · ")}</p>
         {(ago || posting.via) && (
-          <p className="text-meta text-muted">{[ago && `Posted ${ago === "Today" || ago === "Yesterday" ? ago.toLowerCase() : ago}`, posting.via && `via ${posting.via}`].filter(Boolean).join(" · ")}</p>
+          <p className="text-meta text-muted">{[ago && `发布于 ${ago}`, posting.via && `来自 ${posting.via}`].filter(Boolean).join(" · ")}</p>
         )}
       </div>
 
       {state.applicationId && (
         <p role="note" className="rounded-card bg-track px-4 py-3 text-meta">
-          You&apos;ve applied for this.{" "}
+          你已经申请过这个职位。{" "}
           <Link href={`/applications/${state.applicationId}`} className="underline underline-offset-2">
-            Open the application
+            打开申请
           </Link>
         </p>
       )}
@@ -474,17 +473,17 @@ function PostingDetail({
         {children}
         {state.dismissed ? (
           <Button variant="secondary" size="sm" onClick={onRestore}>
-            Bring back
+            恢复
           </Button>
         ) : (
           <Button variant="secondary" size="sm" aria-pressed={state.saved} onClick={state.saved ? onUnsave : onSave}>
-            {state.saved ? "Saved" : "Save"}
+            {state.saved ? "已收藏" : "收藏"}
           </Button>
         )}
         {posting.url && (
           <a href={posting.url} target="_blank" rel="noopener noreferrer" className={buttonClassName("secondary", "sm")}>
-            Open posting<span aria-hidden>↗</span>
-            <span className="sr-only"> (opens in a new tab)</span>
+            打开职位<span aria-hidden>↗</span>
+            <span className="sr-only"> （在新标签页打开）</span>
           </a>
         )}
         {/* A BA posting with a link of its own still links to its ad on arbeitsagentur.de (#223). */}
@@ -495,37 +494,37 @@ function PostingDetail({
           </a>
         )}
         <Button variant="secondary" size="sm" aria-disabled={scoring ? true : undefined} onClick={scoring ? undefined : onScore}>
-          {scoring ? "Scoring…" : state.score ? "Score again" : "Score"}
+          {scoring ? "评分中…" : state.score ? "重新评分" : "评分"}
         </Button>
         {!state.dismissed && (
           <Button variant="secondary" size="sm" onClick={onDismiss}>
-            Dismiss
+            忽略
           </Button>
         )}
       </div>
 
       {scoring ? (
         <p role="status" className="text-meta text-muted">
-          {scoring.step ?? "Starting…"}
+          {scoring.step ?? "正在开始…"}
         </p>
       ) : (
         state.score && <FitDetails fit={state.score} />
       )}
 
       {/* Only the text scrolls, so the title and actions stay in view; focusable, so it scrolls from the keyboard too. */}
-      <div tabIndex={0} role="region" aria-label="Posting text" className="-mx-1 min-h-0 flex-1 overflow-y-auto border-t border-line px-1 pt-4">
+      <div tabIndex={0} role="region" aria-label="职位文本" className="-mx-1 min-h-0 flex-1 overflow-y-auto border-t border-line px-1 pt-4">
         {text.status === "loading" ? (
           <p role="status" className="text-sm text-muted">
-            Getting the whole posting…
+            正在获取完整职位描述…
           </p>
         ) : (
           <>
             {text.status === "partial" && (
               <p className="mb-3 rounded-card bg-warning-surface px-4 py-3 text-meta text-warning">
-                This is only the start of the posting. When you start an application, you can paste the rest from the posting&apos;s page.
+                这只是职位描述的开头。开始申请时，你可以从职位页面粘贴其余部分。
               </p>
             )}
-            <div className="text-sm leading-relaxed whitespace-pre-line">{text.text || "The source didn't send a description."}</div>
+            <div className="text-sm leading-relaxed whitespace-pre-line">{text.text || "来源没有提供职位描述。"}</div>
           </>
         )}
       </div>

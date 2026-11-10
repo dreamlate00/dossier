@@ -27,21 +27,21 @@ describe("error screens", () => {
   it("reassure that a pasted posting is kept", () => {
     render(<NewApplicationError error={new Error("x")} retry={() => {}} />);
     expect(screen.getByText(/still kept in this tab/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Go to the dashboard" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "前往总览" })).toHaveAttribute("href", "/");
   });
 });
 
 describe("not-found screens", () => {
   it("lead back to Applications from an unknown application", () => {
     render(<ApplicationNotFound />);
-    expect(screen.getByRole("heading", { level: 1, name: "We couldn't find that application" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "找不到这份申请" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Back to Applications" })).toHaveAttribute("href", "/applications");
   });
 
   it("lead to the dashboard from an unknown address", () => {
     render(<NotFound />);
-    expect(screen.getByRole("heading", { level: 1, name: "There's no page here" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Go to the dashboard" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("heading", { level: 1, name: "这里没有页面" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "前往总览" })).toHaveAttribute("href", "/");
   });
 });
 

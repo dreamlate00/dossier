@@ -26,7 +26,7 @@ const searchId = z.string().min(1).max(100);
 /** "I understand" under the Bundesagentur für Arbeit's note (#223), for a BA choice made before it, or by DOSSIER_JOBS_SOURCE. */
 export const acceptArbeitsagenturNote = action(z.object({}), async () => {
   const { arbeitsagentur } = await loadJobSearchConfig();
-  if (!arbeitsagentur.offered) throw new ActionError("The Bundesagentur für Arbeit isn't offered on this server.");
+  if (!arbeitsagentur.offered) throw new ActionError("此服务器未提供德国联邦劳动局的职位来源。");
   await saveSettings({ arbeitsagenturAcceptedAt: new Date().toISOString() });
   return null;
 });
@@ -40,7 +40,7 @@ export const showMorePostings = action(z.object({ searchId }), ({ searchId }) =>
 /** Removes a kept search and what it found; saved postings stay. */
 export const removeJobSearch = action(z.object({ id: searchId }), async ({ id }, { toast }) => {
   await removeSearch(id);
-  toast("Search removed. Saved postings from it stay in Saved.");
+  toast("搜索已删除。它保存的职位仍保留在「已保存」中。");
   return null;
 });
 
@@ -49,13 +49,13 @@ export const loadFullText = action(z.object({ posting: foundPostingSchema }), as
 
 export const savePostingForLater = action(z.object({ posting: foundPostingSchema }), async ({ posting }, { toast }) => {
   const saved = await savePosting(posting);
-  toast("Saved for later.");
+  toast("已保存，稍后再看。");
   return { postingId: saved.id };
 });
 
 export const unsavePosting = action(postingRef, async (ref, { toast }) => {
   await unmarkPosting(ref, "saved");
-  toast("Removed from Saved.");
+  toast("已从「已保存」中移除。");
   return null;
 });
 

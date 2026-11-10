@@ -117,7 +117,7 @@ describe("testAiConnection and listAiModels", () => {
     provider.current = new MockProvider({ model: null });
     expect(await testAiConnection({})).toEqual({
       ok: true,
-      data: { connected: false, message: "Choose a model in Settings → AI provider first." },
+      data: { connected: false, message: "请先在 设置 → AI 服务 中选择模型。" },
     });
   });
 });
@@ -175,7 +175,7 @@ describe("job search settings (E14-4)", () => {
   it("saves the Bundesagentur für Arbeit only with its note accepted (#223)", async () => {
     expect(await saveJobSource({ source: "ARBEITSAGENTUR" })).toEqual({
       ok: false,
-      error: "Tick “I understand” under the note about the Bundesagentur für Arbeit first.",
+      error: "请先在 Bundesagentur für Arbeit 的说明下方勾选“我明白”。",
     });
     expect((await settings()).jobSource).toBeNull();
     const saved = await saveJobSource({ source: "ARBEITSAGENTUR", accepted: true });
@@ -216,7 +216,7 @@ describe("job search settings (E14-4)", () => {
 
   it("tests the chosen source with its key", async () => {
     clearJobSearchCache();
-    expect(await testJobSource({})).toEqual({ ok: true, data: { connected: false, message: "Choose a source first." } });
+    expect(await testJobSource({})).toEqual({ ok: true, data: { connected: false, message: "请先选择来源。" } });
 
     await saveJobSource({ source: "JSEARCH" });
     expect(await testJobSource({})).toEqual({
@@ -254,7 +254,7 @@ describe("scoring settings (#274)", () => {
   });
 
   it("tests Jev with the saved key, with one short question", async () => {
-    expect(await testJev({})).toEqual({ ok: true, data: { connected: false, message: "Enter your TypeSafe key in Settings → Scoring first." } });
+    expect(await testJev({})).toEqual({ ok: true, data: { connected: false, message: "请先在 设置 → 评分 中输入 TypeSafe 密钥。" } });
 
     await saveTypesafeKey({ change: { action: "set", value: "ts_secret" } });
     const requests = stubFetch(() => json({ model: "jev-1.14.0", answers: { check: { type: "noul", noul: 0.98 } } }));
@@ -264,21 +264,21 @@ describe("scoring settings (#274)", () => {
     expect(requests[0].body).toMatchObject({ model: "jev-latest", questions: { check: { type: "noul" } } });
 
     stubFetch(() => json({}, { status: 401 }));
-    expect(await testJev({})).toEqual({ ok: true, data: { connected: false, message: "TypeSafe didn't accept the key. Check it in Settings → Scoring." } });
+    expect(await testJev({})).toEqual({ ok: true, data: { connected: false, message: "TypeSafe 没有接受该密钥。请在 设置 → 评分 中检查。" } });
     vi.unstubAllGlobals();
   });
 });
 
 describe("the MCP connector (#221, #281)", () => {
   it("turns on with the time it did, which every token carries, and off again", async () => {
-    expect(await disconnectApps({})).toEqual({ ok: false, error: "The MCP connector is off already." });
+    expect(await disconnectApps({})).toEqual({ ok: false, error: "MCP 连接器已经是关闭状态。" });
     expect(await setConnector({ on: true })).toEqual({ ok: true, data: { on: true } });
     const since = (await settings()).connectorEnabledAt;
     expect(Date.parse(since!)).toBeGreaterThan(Date.now() - 60_000);
 
     // Disconnect all apps: a new time, so every token stops working.
     await new Promise((resolve) => setTimeout(resolve, 5));
-    expect(await disconnectApps({})).toMatchObject({ ok: true, toast: "Every app is disconnected. Connect again from an app to use Dossier there." });
+    expect(await disconnectApps({})).toMatchObject({ ok: true, toast: "所有应用已断开。如要在某个应用中使用 Dossier，请从该应用重新连接。" });
     expect((await settings()).connectorEnabledAt).not.toBe(since);
 
     await setConnector({ on: false });

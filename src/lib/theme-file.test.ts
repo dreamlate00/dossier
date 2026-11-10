@@ -50,9 +50,9 @@ describe("theme files (E5-7)", () => {
 
   it("refuses other files, newer versions, unknown fonts and bad colors, in plain words", () => {
     const file = themeFile(editorial);
-    expect(parseThemeFile({ hello: "world" })).toEqual({ ok: false, error: "That file isn't a Dossier theme." });
-    expect(parseThemeFile(null)).toEqual({ ok: false, error: "That file isn't a Dossier theme." });
-    expect(parseThemeFile({ ...file, version: 4 })).toEqual({ ok: false, error: "That theme comes from a newer version of Dossier. Update this server first." });
+    expect(parseThemeFile({ hello: "world" })).toEqual({ ok: false, error: "这个文件不是 Dossier 主题。" });
+    expect(parseThemeFile(null)).toEqual({ ok: false, error: "这个文件不是 Dossier 主题。" });
+    expect(parseThemeFile({ ...file, version: 4 })).toEqual({ ok: false, error: "该主题来自更新版本的 Dossier。请先更新这台服务器。" });
     expect(parseThemeFile({ ...file, theme: { ...file.theme, headFont: "COMIC_SANS" } })).toEqual({
       ok: false,
       error: "That theme uses a font Dossier doesn't have (COMIC_SANS).",

@@ -31,7 +31,7 @@ const TAG_BYTES = 16;
 export class SecretUnreadable extends Error {
   override name = "SecretUnreadable";
   constructor() {
-    super("A saved secret can't be read.");
+    super("保存的密钥无法读取。");
   }
 }
 

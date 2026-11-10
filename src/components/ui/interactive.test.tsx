@@ -173,7 +173,7 @@ describe("steps", () => {
 
   it("ProgressSteps announces the step in progress", () => {
     const { rerender } = render(<ProgressSteps steps={["Reading", "Comparing"]} current={0} />);
-    expect(screen.getByRole("status")).toHaveTextContent("Reading…");
+    expect(screen.getByRole("status")).toHaveTextContent("正在读取…");
     rerender(<ProgressSteps steps={["Reading", "Comparing"]} current={2} />);
     expect(screen.getByRole("status")).toHaveTextContent("Done.");
   });

@@ -173,7 +173,7 @@ describe("SavedIndicator", () => {
 
     rerender(<SavedIndicator status="saved" savedAt={new Date()} />);
     expect(screen.getByText("Saved just now")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("All changes saved.");
+    expect(screen.getByRole("status")).toHaveTextContent("所有更改已保存。");
 
     rerender(<SavedIndicator status="error" savedAt={new Date()} />);
     expect(screen.getByText("Couldn't save")).toBeInTheDocument();

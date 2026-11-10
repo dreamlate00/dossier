@@ -62,16 +62,16 @@ describe("Run now (E16-4)", () => {
 
   it("says what's missing before it starts", async () => {
     await saveSettings({ agentEnabled: false });
-    expect(await runAgentNow({})).toEqual({ ok: false, error: "Turn the job agent on in Settings → Job agent first." });
+    expect(await runAgentNow({})).toEqual({ ok: false, error: "请先在 设置 → 求职助手 中开启求职助手。" });
     await saveSettings({ agentEnabled: true });
     await prisma().agentSearch.deleteMany();
-    expect(await runAgentNow({})).toMatchObject({ ok: false, error: "Add what to look for in Settings → Job agent first." });
+    expect(await runAgentNow({})).toMatchObject({ ok: false, error: "请在 设置 → 求职助手 中添加要搜索的内容。" });
     await prisma().agentSearch.create({ data: { name: "My search", query } });
     setup.ai = false;
-    expect(await runAgentNow({})).toMatchObject({ ok: false, error: "Choose an AI provider in Settings → AI provider first." });
+    expect(await runAgentNow({})).toMatchObject({ ok: false, error: "请先在 设置 → AI 服务 中选择 AI 服务。" });
     setup.ai = true;
     setup.source = null;
-    expect(await runAgentNow({})).toMatchObject({ ok: false, error: "Choose a job source in Settings → Job search first." });
+    expect(await runAgentNow({})).toMatchObject({ ok: false, error: "请先在 设置 → 职位搜索 中选择职位来源。" });
   });
 
   it("waits an hour after the previous run, and keeps to 3 a day", async () => {
@@ -104,7 +104,7 @@ describe("the drafts' actions (E16-5)", () => {
     const application = await prisma().application.create({ data: { origin: "AGENT", awaitingReview: true } });
     const drafted = await candidate({ status: "DRAFTED", applicationId: application.id });
     expect(await prepareAgentDraft({ candidateId: drafted.id })).toEqual({ ok: true, data: { jobId: null, applicationId: application.id } });
-    expect(await prepareAgentDraft({ candidateId: "gone" })).toEqual({ ok: false, error: "That posting is no longer in the agent's queue." });
+    expect(await prepareAgentDraft({ candidateId: "gone" })).toEqual({ ok: false, error: "这条职位已不在求职助手队列中。" });
   });
 
   it("approves a draft into Applications, saying nothing was sent", async () => {
@@ -113,7 +113,7 @@ describe("the drafts' actions (E16-5)", () => {
     expect(await approveAgentDraft({ candidateId: drafted.id })).toEqual({
       ok: true,
       data: { applicationId: application.id },
-      toast: "Added to Applications as a draft. Nothing has been sent.",
+      toast: "已作为草稿添加到「申请」。尚未发送任何内容。",
     });
     expect(await prisma().application.findUniqueOrThrow({ where: { id: application.id } })).toMatchObject({ awaitingReview: false });
   });
@@ -147,7 +147,7 @@ describe("saving the agent's settings (E16-7)", () => {
   it("saves each change, and turns on only with keywords and a country", async () => {
     await saveSettings({ agentEnabled: false });
     await prisma().agentSearch.deleteMany();
-    expect(await saveAgentSettings({ enabled: true })).toEqual({ ok: false, error: "Add what to look for in Settings → Job agent first." });
+    expect(await saveAgentSettings({ enabled: true })).toEqual({ ok: false, error: "请在 设置 → 求职助手 中添加要搜索的内容。" });
     const search = await prisma().agentSearch.create({ data: { name: "My search", query: { ...query, country: "" } } });
     expect(await saveAgentSettings({ enabled: true })).toEqual({ ok: false, error: "Choose a country for “My search” in Settings → Job agent first." });
     await prisma().agentSearch.update({ where: { id: search.id }, data: { query } });
@@ -159,7 +159,7 @@ describe("saving the agent's settings (E16-7)", () => {
 
   it("distinguishes disabled searches from missing searches and names an incomplete enabled search", async () => {
     await prisma().agentSearch.updateMany({ data: { enabled: false } });
-    expect(await saveAgentSettings({ enabled: true })).toEqual({ ok: false, error: "Enable an Agent search in Settings → Job agent first." });
+    expect(await saveAgentSettings({ enabled: true })).toEqual({ ok: false, error: "请在 设置 → 求职助手 中启用一个搜索。" });
     await prisma().agentSearch.create({ data: { name: "Missing country", query: { ...query, country: "" } } });
     expect(await saveAgentSettings({ enabled: true })).toEqual({ ok: false, error: "Choose a country for “Missing country” in Settings → Job agent first." });
   });
@@ -215,7 +215,7 @@ describe("recurring search actions", () => {
     await saveRecurringSearch({ id: first.id, name: "Needs a country", query: { ...editedQuery, country: "" }, sort: 3, enabled: false });
     expect(await setRecurringSearchEnabled({ id: first.id, enabled: true })).toEqual({ ok: false, error: "Choose a country for “Needs a country”." });
     expect(await prisma().agentSearch.findUnique({ where: { id: first.id } })).toMatchObject({ name: "Needs a country", query: { ...editedQuery, country: "" }, sort: 3, enabled: false });
-    expect(await setRecurringSearchEnabled({ id: "deleted", enabled: true })).toEqual({ ok: false, error: "That Agent search no longer exists." });
+    expect(await setRecurringSearchEnabled({ id: "deleted", enabled: true })).toEqual({ ok: false, error: "该求职助手搜索已不存在。" });
   });
 
   it("rejects missing countries on enabled searches, invalid directions and legacy query settings", async () => {
@@ -237,9 +237,9 @@ describe("recurring search actions", () => {
     expect(await saveRecurringSearch({ id: second.data.id, name: "Renamed", query, enabled: true, sort: 1 })).toMatchObject({ ok: true, data: { id: second.data.id, name: "Renamed" } });
     expect(await moveRecurringSearch({ id: second.data.id, direction: "up" })).toMatchObject({ ok: true, data: [{ id: second.data.id }, { id: first.id }] });
     await saveRecurringSearch({ name: "Third", query });
-    expect(await saveRecurringSearch({ name: "Fourth", query })).toEqual({ ok: false, error: "Keep at most three Agent searches." });
-    expect(await saveRecurringSearch({ id: "missing", name: "Gone", query })).toEqual({ ok: false, error: "That Agent search no longer exists." });
-    expect(await moveRecurringSearch({ id: "missing", direction: "down" })).toEqual({ ok: false, error: "That Agent search no longer exists." });
+    expect(await saveRecurringSearch({ name: "Fourth", query })).toEqual({ ok: false, error: "最多保留三个求职助手搜索。" });
+    expect(await saveRecurringSearch({ id: "missing", name: "Gone", query })).toEqual({ ok: false, error: "该求职助手搜索已不存在。" });
+    expect(await moveRecurringSearch({ id: "missing", direction: "down" })).toEqual({ ok: false, error: "该求职助手搜索已不存在。" });
     expect(await deleteRecurringSearch({ id: second.data.id })).toEqual({ ok: true, data: null });
     expect(await prisma().agentSearch.count()).toBe(2);
     expect(await loadSettings()).not.toHaveProperty("agentQuery");

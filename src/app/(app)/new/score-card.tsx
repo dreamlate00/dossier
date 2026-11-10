@@ -15,16 +15,16 @@ export function ScoreCard({ fit, scoring, step, onScore }: { fit: PostingFit | n
     <Card padding="none" className="flex flex-col gap-3 px-7 py-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-0.5">
-          <h3 className="text-field font-medium">How well it fits</h3>
-          <p className="text-meta text-muted">A score from 0 to 100 with the reasons, as Find jobs gives, from the scorer in Settings → Scoring.</p>
+          <h3 className="text-field font-medium">整体匹配度</h3>
+          <p className="text-meta text-muted">0 到 100 的评分及理由，与“找工作”中一致，由 设置 → 评分 中的评分器给出。</p>
         </div>
         <Button variant="secondary" size="sm" aria-disabled={scoring || undefined} onClick={() => !scoring && onScore()}>
-          {scoring ? "Scoring…" : fit ? "Score it again" : "Score it"}
+          {scoring ? "正在评分…" : fit ? "重新评分" : "评分"}
         </Button>
       </div>
       {scoring && (
         <p role="status" className="text-meta text-muted">
-          {step ?? "Starting…"}
+          {step ?? "正在开始…"}
         </p>
       )}
       {fit && !scoring && <FitDetails fit={fit} />}

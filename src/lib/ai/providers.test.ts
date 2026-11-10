@@ -448,7 +448,7 @@ describe("MistralProvider", () => {
   it("needs a key to answer, but still offers models without one", async () => {
     const requests = stubFetch(() => mistralChat("Hello!"));
     const provider = mistral("https://api.mistral.ai/v1", null);
-    expect(await failure(provider.complete(ask))).toMatchObject({ kind: "config", message: expect.stringContaining("Mistral API key") });
+    expect(await failure(provider.complete(ask))).toMatchObject({ kind: "config", message: expect.stringContaining("Mistral API 密钥") });
     expect(await provider.listModels()).toEqual(MISTRAL_FALLBACK_MODELS);
     expect(requests).toHaveLength(0);
   });
@@ -628,7 +628,7 @@ describe("LocalProvider", () => {
     stubFetch(refused);
     const error = await failure(new LocalProvider("http://nothing:11434", "qwen2.5:3b", 60_000).complete(ask));
     expect(error).toMatchObject({ kind: "unreachable", retryable: true });
-    expect(error.message).toBe("Couldn't reach the server. Check the address and that it's running.");
+    expect(error.message).toBe("无法连接服务器。请检查地址以及服务是否在运行。");
   });
 });
 
@@ -657,7 +657,7 @@ describe("test()", () => {
   it("needs a model", async () => {
     expect(await failure(new MockProvider({ model: null }).test())).toMatchObject({
       kind: "config",
-      message: "Choose a model in Settings → AI provider first.",
+      message: "请先在 设置 → AI 服务 中选择模型。",
     });
   });
 });

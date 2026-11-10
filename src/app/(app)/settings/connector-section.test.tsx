@@ -25,10 +25,10 @@ describe("Settings → MCP connector (#221, #281)", () => {
   it("is off until it's turned on, and then shows the address to add in an app", async () => {
     const user = userEvent.setup();
     render(<ConnectorSection initial={{ on: false, redirects: [] }} address={ADDRESS} />);
-    expect(screen.getByRole("heading", { name: "MCP connector" })).toBeInTheDocument();
-    const toggle = screen.getByRole("switch", { name: "Let apps connect" });
+    expect(screen.getByRole("heading", { name: "MCP 连接器" })).toBeInTheDocument();
+    const toggle = screen.getByRole("switch", { name: "允许应用连接" });
     expect(toggle).toHaveAttribute("aria-checked", "false");
-    expect(toggle).toHaveAccessibleDescription("Off. The connector's addresses aren't open on this server.");
+    expect(toggle).toHaveAccessibleDescription("已关闭。连接器地址未在此服务器上开放。");
     expect(screen.queryByText(ADDRESS)).not.toBeInTheDocument();
 
     await user.click(toggle);
@@ -40,16 +40,16 @@ describe("Settings → MCP connector (#221, #281)", () => {
 
     await user.click(screen.getByRole("button", { name: "Copy" }));
     expect(copyText).toHaveBeenCalledWith(ADDRESS);
-    expect(toast).toHaveBeenCalledWith("Address copied.");
+    expect(toast).toHaveBeenCalledWith("地址已复制。");
   });
 
   it("turns it off again, and puts the switch back when that fails", async () => {
     const user = userEvent.setup();
     render(<ConnectorSection initial={{ on: true, redirects: [] }} address={ADDRESS} />);
-    vi.mocked(setConnector).mockResolvedValueOnce({ ok: false, error: "Something went wrong on the server. Please try again." });
-    await user.click(screen.getByRole("switch", { name: "Let apps connect" }));
+    vi.mocked(setConnector).mockResolvedValueOnce({ ok: false, error: "服务器出错了，请重试。" });
+    await user.click(screen.getByRole("switch", { name: "允许应用连接" }));
     expect(setConnector).toHaveBeenCalledWith({ on: false });
-    expect(screen.getByRole("switch", { name: "Let apps connect" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("switch", { name: "允许应用连接" })).toHaveAttribute("aria-checked", "true");
   });
 
   it("says Claude on the web and cloud apps need a public HTTPS address, which a local one isn't", () => {
@@ -61,10 +61,10 @@ describe("Settings → MCP connector (#221, #281)", () => {
     const user = userEvent.setup();
     const n8n = "https://n8n.example/rest/oauth2-credential/callback";
     render(<ConnectorSection initial={{ on: true, redirects: [] }} address={ADDRESS} />);
-    await user.type(screen.getByLabelText("Callback address"), `${n8n}{Enter}`);
+    await user.type(screen.getByLabelText("回调地址"), `${n8n}{Enter}`);
     expect(addConnectorRedirect).toHaveBeenCalledWith({ uri: n8n });
     expect(screen.getByRole("list", { name: "Apps' callback addresses" })).toHaveTextContent(n8n);
-    expect(screen.getByLabelText("Callback address")).toHaveValue("");
+    expect(screen.getByLabelText("回调地址")).toHaveValue("");
 
     await user.click(screen.getByRole("button", { name: `Remove ${n8n}` }));
     expect(removeConnectorRedirect).toHaveBeenCalledWith({ uri: n8n });

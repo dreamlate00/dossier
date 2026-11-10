@@ -47,8 +47,8 @@ export type JobView<R = unknown> = {
 };
 
 export const JOB_MESSAGES = {
-  failed: "Something went wrong while working on this. Try again.",
-  interrupted: "Dossier restarted before this finished. Try again.",
+  failed: "处理这项任务时出了问题。请重试。",
+  interrupted: "Dossier 在此任务完成前重启了。请重试。",
   cancelled: "Cancelled.",
 } as const;
 

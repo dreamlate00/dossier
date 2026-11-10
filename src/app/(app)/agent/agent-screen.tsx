@@ -21,10 +21,10 @@ type ScanResult = { message: string };
 type DraftResult = { applicationId: string };
 
 const SETTINGS: Record<NonNullable<AgentView["setupSection"]>, { href: string; label: string }> = {
-  agent: { href: "/settings?section=agent", label: "Settings → Job agent" },
-  ai: { href: "/settings?section=ai", label: "Settings → AI provider" },
-  jobs: { href: "/settings?section=jobs", label: "Settings → Job search" },
-  scoring: { href: "/settings?section=scoring", label: "Settings → Scoring" },
+  agent: { href: "/settings?section=agent", label: "设置 → 求职助手" },
+  ai: { href: "/settings?section=ai", label: "设置 → AI 服务" },
+  jobs: { href: "/settings?section=jobs", label: "设置 → 职位搜索" },
+  scoring: { href: "/settings?section=scoring", label: "设置 → 评分" },
 };
 
 /**
@@ -43,7 +43,7 @@ export function AgentScreen({ view }: { view: AgentView }) {
   const run = useJob<ScanResult>(runJobId, 0, (job) => {
     if (job.status !== "DONE" && job.status !== "FAILED") return;
     setRunJobId(null);
-    toast(job.status === "DONE" ? (job.result?.message ?? "The run is done.") : (job.error ?? "The run didn't finish."));
+    toast(job.status === "DONE" ? (job.result?.message ?? "本次运行已完成。") : (job.error ?? "本次运行未完成。"));
     router.refresh();
   });
   const running = Boolean(runJobId) && (!run || run.status === "QUEUED" || run.status === "RUNNING");
@@ -71,10 +71,10 @@ export function AgentScreen({ view }: { view: AgentView }) {
         return toast(result.error);
       }
       const undo = result.data.undo;
-      if (!undo) return toast("Dismissed, with its draft. It won't come back.");
-      toast("Dismissed. It won't come back.", {
+      if (!undo) return toast("已忽略，连同其草稿。不会再出现。");
+      toast("已忽略。不会再出现。", {
         action: {
-          label: "Undo",
+          label: "撤销",
           onClick: () =>
             void restoreAgentCandidate({ ...undo, reasons: stringList(undo.reasons), redFlags: stringList(undo.redFlags) }).then((restored) => {
               if (!toastResult(restored).ok) return;
@@ -94,11 +94,11 @@ export function AgentScreen({ view }: { view: AgentView }) {
   return (
     <>
       <PageHeader
-        title="Job agent"
-        description="Once a day it searches for new postings, scores them against your profile, and keeps the best here for you. Drafts wait for your review, and nothing is ever sent."
+        title="求职助手"
+        description="每天一次，它会搜索新职位，对照你的档案评分，并把最合适的保留在这里。草稿会等你审核，任何内容都不会被发送。"
         actions={
           <Button aria-disabled={running || pending || undefined} onClick={() => !running && !pending && runNow()}>
-            {running ? "Running…" : "Run all now"}
+            {running ? "正在运行…" : "立即全部运行"}
           </Button>
         }
       />
@@ -107,63 +107,63 @@ export function AgentScreen({ view }: { view: AgentView }) {
 
         <Card padding="none" className="px-7 py-2">
           <dl>
-            <Fact label="Agent">{view.enabled ? "Enabled" : "Off"}</Fact>
-            <Fact label="Enabled searches">{view.searches.filter((search) => search.enabled).length} of {view.searches.length}</Fact>
-            <Fact label="Last run">
+            <Fact label="助手状态">{view.enabled ? "已启用" : "已关闭"}</Fact>
+            <Fact label="已启用搜索">{view.searches.filter((search) => search.enabled).length} / {view.searches.length}</Fact>
+            <Fact label="上次运行">
               {view.lastRun ? (
                 <>
                   {view.lastRun.at}
                   {view.lastRun.message && <span className="block text-muted">{view.lastRun.message}</span>}
                 </>
               ) : (
-                "Not yet"
+                "尚未运行"
               )}
             </Fact>
-            <Fact label="Next run">{view.nextRun ?? "Off"}</Fact>
-            <Fact label="Source requests available">{Math.max(0, AGENT_MAX_SOURCE_REQUESTS_PER_DAY - view.sourceRequestsUsed)} of {AGENT_MAX_SOURCE_REQUESTS_PER_DAY} in the rolling 24-hour budget</Fact>
-            <Fact label="Whole-batch quota eligibility">{view.nextEligibility} ({view.timeZone})</Fact>
+            <Fact label="下次运行">{view.nextRun ?? "已关闭"}</Fact>
+            <Fact label="可用来源请求">{Math.max(0, AGENT_MAX_SOURCE_REQUESTS_PER_DAY - view.sourceRequestsUsed)} / {AGENT_MAX_SOURCE_REQUESTS_PER_DAY}（滚动 24 小时预算）</Fact>
+            <Fact label="整批配额可用时间">{view.nextEligibility}（{view.timeZone}）</Fact>
           </dl>
           {running && (
             <p role="status" className="border-t border-line py-3.5 text-sm text-muted">
-              {run?.step ?? "Starting the run…"}
+              {run?.step ?? "正在启动运行…"}
             </p>
           )}
         </Card>
 
         <Card padding="none" className="flex flex-col gap-4 px-7 py-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-serif text-section">Recurring searches</h2>
-            <Link href="/settings?section=agent" className="text-meta text-muted underline underline-offset-2">Manage searches and shared schedule</Link>
+            <h2 className="font-serif text-section">循环搜索</h2>
+            <Link href="/settings?section=agent" className="text-meta text-muted underline underline-offset-2">管理搜索与共享计划</Link>
           </div>
-          {view.searches.length === 0 ? <p className="text-meta text-muted">No saved searches yet.</p> : <ol className="flex flex-col gap-3">
+          {view.searches.length === 0 ? <p className="text-meta text-muted">还没有保存的搜索。</p> : <ol className="flex flex-col gap-3">
             {view.searches.map((search) => {
               const last = view.searchHistory.find((result) => result.searchId === search.id);
               return <li key={search.id} className="border-t border-line pt-3 text-sm">
-                <p className="break-words font-medium">{search.name} · {search.enabled ? "Enabled" : "Disabled"}</p>
-                <p className="text-meta text-muted break-words">{search.query.keywords}{search.query.place ? ` · ${search.query.place}` : ""} · {search.query.country.toUpperCase() || "No country selected"}</p>
-                <p className="text-meta text-muted">{last ? `${last.error ? "Last source request failed" : "Last source request completed"}: ${last.at} · ${last.found} found · ${last.fresh} new to agent` : "Not run yet (no retained result)."}</p>
-                {last && <p className="text-xs text-muted">{last.batchMessage ? `Batch outcome: ${last.batchMessage}` : "Batch pending or still processing; discovery counts may be incomplete."}</p>}
-                {last?.searchName !== undefined && last.searchName !== search.name && <p className="text-xs text-muted">Run as “{last.searchName}”</p>}
+                <p className="break-words font-medium">{search.name} · {search.enabled ? "已启用" : "已停用"}</p>
+                <p className="text-meta text-muted break-words">{search.query.keywords}{search.query.place ? ` · ${search.query.place}` : ""} · {search.query.country.toUpperCase() || "未选择国家"}</p>
+                <p className="text-meta text-muted">{last ? `${last.error ? "上次来源请求失败" : "上次来源请求完成"}：${last.at} · 找到 ${last.found} 个 · ${last.fresh} 个新职位` : "尚未运行（无保留结果）。"}</p>
+                {last && <p className="text-xs text-muted">{last.batchMessage ? `批次结果：${last.batchMessage}` : "批次待处理或仍在处理中；发现数量可能不完整。"}</p>}
+                {last?.searchName !== undefined && last.searchName !== search.name && <p className="text-xs text-muted">以“{last.searchName}”运行</p>}
                 {last?.error && <p className="text-meta text-error">{last.error}</p>}
               </li>;
             })}
           </ol>}
           {view.searchResults.length > 0 && <div className="border-t border-line pt-3">
-            <h3 className="text-field font-medium">Last batch discovery results</h3>
+            <h3 className="text-field font-medium">上批发现结果</h3>
             <ul className="mt-2 flex flex-col gap-2 text-meta text-muted">{view.searchResults.map((result) => <li key={result.searchId} className="break-words">
-              {result.searchName}{!view.searches.some((search) => search.id === result.searchId) ? " (deleted search)" : ""}: {result.found} found · {result.fresh} new to agent{result.error ? ` · Source request failed: ${result.error}` : " · Source request completed"}
+              {result.searchName}{!view.searches.some((search) => search.id === result.searchId) ? "（已删除的搜索）" : ""}：找到 {result.found} 个 · {result.fresh} 个新职位{result.error ? ` · 来源请求失败：${result.error}` : " · 来源请求完成"}
             </li>)}</ul>
           </div>}
-          <p className="text-meta text-muted">Found counts may overlap between searches; do not add them up as unique postings. New to agent is counted at each search, before the shared batch is deduplicated and scored. Candidates retain the search names used when found, even after renaming or deletion.</p>
-          <p className="text-meta text-muted">One first-page source request per enabled search, sequentially. The shared limit is {AGENT_MAX_SOURCE_REQUESTS_PER_DAY} requests in a rolling 24 hours, including failed attempts. All-run waits until the whole batch fits; manual runs also wait at least an hour after the previous run. Each run shares a limit of {view.maxScores} AI scores{view.autoDraft ? ` and ${view.maxDrafts} automatic drafts` : "; automatic drafts are off"} across all searches.</p>
+          <p className="text-meta text-muted">各搜索的“找到”数量可能重叠，请不要把它们相加当作不重复的职位数。“新职位”在每次搜索时统计，之后才会对共享批次去重并评分。候选职位会保留发现时使用的搜索名称，即使该搜索已重命名或删除。</p>
+          <p className="text-meta text-muted">每个已启用的搜索依次发出一个首页来源请求。共享限额为滚动 24 小时内 {AGENT_MAX_SOURCE_REQUESTS_PER_DAY} 次请求，失败尝试也计入。整批都放得下时才会运行全部；手动运行还需距上次运行至少一小时。每次运行在所有搜索间共享 {view.maxScores} 个 AI 评分{view.autoDraft ? ` 和 ${view.maxDrafts} 份自动草稿` : "；自动草稿已关闭"}。</p>
         </Card>
 
-        <Section title="Drafts to review" count={drafts.length}>
+        <Section title="待审核草稿" count={drafts.length}>
           {drafts.length === 0 ? (
             <Empty>
               {view.autoDraft
-                ? "No drafts yet. After a run, the best new postings get a draft here."
-                : "No drafts yet. Prepare one from a scored posting, or let the agent prepare them in Settings → Job agent."}
+                ? "还没有草稿。运行后，最合适的新职位会在这里生成草稿。"
+                : "还没有草稿。可以从已评分的职位准备一份，或在 设置 → 求职助手 中让助手自动准备。"}
             </Empty>
           ) : (
             <ul className="flex flex-col gap-3">
@@ -171,7 +171,7 @@ export function AgentScreen({ view }: { view: AgentView }) {
                 <li key={candidate.id}>
                   <CandidateCard candidate={candidate}>
                     <Link href={`/applications/${candidate.applicationId}`} className={buttonClassName("primary", "sm", "hover:text-on-primary")}>
-                      Review draft
+                      审核草稿
                     </Link>
                     <Button
                       variant="secondary"
@@ -182,11 +182,11 @@ export function AgentScreen({ view }: { view: AgentView }) {
                         })
                       }
                     >
-                      Approve
+                      批准
                     </Button>
                     <OpenPosting url={candidate.url} />
                     <Button variant="danger-text" size="sm" className="ml-auto" onClick={() => setConfirming(candidate)}>
-                      Dismiss
+                      忽略
                     </Button>
                   </CandidateCard>
                 </li>
@@ -195,9 +195,9 @@ export function AgentScreen({ view }: { view: AgentView }) {
           )}
         </Section>
 
-        <Section title="Scored postings" count={scored.length}>
+        <Section title="已评分职位" count={scored.length}>
           {scored.length === 0 ? (
-            <Empty>{empty ? "Nothing waiting yet. A run puts the postings that fit you best here." : "No postings waiting for a draft."}</Empty>
+            <Empty>{empty ? "还没有等待中的职位。运行后，最适合你的职位会出现在这里。" : "没有等待草稿的职位。"}</Empty>
           ) : (
             <ul className="flex flex-col gap-3">
               {scored.map((candidate) => (
@@ -210,7 +210,7 @@ export function AgentScreen({ view }: { view: AgentView }) {
           {below.length > 0 && (
             <div className="flex flex-col gap-3">
               <button type="button" aria-expanded={showBelow} onClick={() => setShowBelow(!showBelow)} className="w-fit text-meta text-muted underline underline-offset-2 hover:text-ink">
-                {below.length} below your minimum score of {view.minScore} · {showBelow ? "Hide" : "Show"}
+                {below.length} 个低于最低分 {view.minScore} · {showBelow ? "隐藏" : "显示"}
               </button>
               {showBelow && (
                 <ul className="flex flex-col gap-3">
@@ -229,9 +229,9 @@ export function AgentScreen({ view }: { view: AgentView }) {
       <ConfirmDialog
         open={confirming !== null}
         onOpenChange={(open) => !open && setConfirming(null)}
-        title="Dismiss this draft?"
-        description="Its resume, cover letter and chat are deleted, and the posting won't come back."
-        confirmLabel="Dismiss draft"
+        title="忽略这份草稿？"
+        description="它的简历、求职信和对话都会被删除，该职位也不会再出现。"
+        confirmLabel="忽略草稿"
         onConfirm={() => {
           if (confirming) dismiss(confirming);
           setConfirming(null);
@@ -253,11 +253,11 @@ function Notices({ view }: { view: AgentView }) {
   if (!view.enabled) {
     return note(
       <>
-        The job agent is off.{" "}
+        求职助手已关闭。
         <Link href={SETTINGS.agent.href} className="font-medium text-warning underline underline-offset-2">
-          Turn it on in Settings → Job agent
+          在 设置 → 求职助手 中开启
         </Link>
-        {view.drafts.length + view.scored.length > 0 && ". What it found before is still here."}
+        {view.drafts.length + view.scored.length > 0 && "。之前找到的内容仍在这里。"}
       </>,
     );
   }
@@ -266,12 +266,12 @@ function Notices({ view }: { view: AgentView }) {
       <>
         {view.setupProblem.replace(/ in Settings → [^.]+ first\.$/, ".")}{" "}
         <Link href={SETTINGS[view.setupSection].href} className="font-medium text-warning underline underline-offset-2">
-          Go to {SETTINGS[view.setupSection].label}
+          前往 {SETTINGS[view.setupSection].label}
         </Link>
       </>,
     );
   }
-  if (view.limitReached) return note(`The whole batch needs more source requests than are available. Quota is next available ${view.nextEligibility} (${view.timeZone}).`);
+  if (view.limitReached) return note(`整批所需的来源请求超过可用数量。配额下次可用时间：${view.nextEligibility}（${view.timeZone}）。`);
   return null;
 }
 
@@ -292,7 +292,7 @@ function Section({ title, count, children }: { title: string; count: number; chi
         <h2 id={id} className="font-serif text-section">
           {title}
         </h2>
-        <p className="text-meta text-muted">{count} waiting</p>
+        <p className="text-meta text-muted">{count} 个等待中</p>
       </div>
       {children}
     </section>
@@ -307,7 +307,7 @@ function OpenPosting({ url }: { url: string }) {
   if (!url) return null;
   return (
     <a href={url} target="_blank" rel="noopener noreferrer" className={buttonClassName("secondary", "sm")}>
-      Open posting <span className="sr-only">(opens in a new tab)</span>
+      打开职位 <span className="sr-only">（在新标签页打开）</span>
     </a>
   );
 }
@@ -322,14 +322,14 @@ function CandidateCard({ candidate, children }: { candidate: AgentCandidateView;
           {candidate.company && <p className="text-sm text-ink">{candidate.company}</p>}
           {candidate.facts && <p className="text-meta text-muted">{candidate.facts}</p>}
           {candidate.origin && <p className="text-xs text-muted">{candidate.origin}</p>}
-          {candidate.searches.length > 0 && <p className="text-xs text-muted break-words">Found by: {candidate.searches.map((search) => `${search.searchName}${search.searchId === null ? " (deleted search)" : ""}`).join(" · ")}</p>}
+          {candidate.searches.length > 0 && <p className="text-xs text-muted break-words">发现于：{candidate.searches.map((search) => `${search.searchName}${search.searchId === null ? "（已删除的搜索）" : ""}`).join(" · ")}</p>}
           {/* As the source's terms ask (E14-2); the origin names the others. */}
           {linksAttribution(candidate.source) && <SourceAttribution source={candidate.source} url={candidate.url} className="mt-1.5 self-start" />}
         </div>
         <ScoreBadge score={candidate.score} />
       </div>
       {candidate.reasons.length > 0 && (
-        <ul aria-label="Why it fits" className="flex list-disc flex-col gap-1 pl-5 text-sm text-muted">
+        <ul aria-label="适合的原因" className="flex list-disc flex-col gap-1 pl-5 text-sm text-muted">
           {candidate.reasons.map((reason, index) => (
             <li key={index}>{reason}</li>
           ))}
@@ -337,7 +337,7 @@ function CandidateCard({ candidate, children }: { candidate: AgentCandidateView;
       )}
       {candidate.redFlags.length > 0 && (
         <div className="rounded-card bg-warning-surface px-3.5 py-2.5 text-meta text-warning">
-          <p className="font-medium">Worth knowing</p>
+          <p className="font-medium">值得注意</p>
           <ul className="mt-1 flex list-disc flex-col gap-0.5 pl-4">
             {candidate.redFlags.map((flag, index) => (
               <li key={index}>{flag}</li>
@@ -363,11 +363,11 @@ function ScoredCard({ candidate, onDismiss }: { candidate: AgentCandidateView; o
   const job = useJob<DraftResult>(jobId, 0, (update) => {
     if (update.status === "DONE") {
       setJobId(null);
-      toast("The draft is ready for your review.");
+      toast("草稿已准备好，等待你审核。");
       router.refresh();
     } else if (update.status === "FAILED") {
       setJobId(null);
-      toast(update.error ?? "The draft couldn't be prepared.");
+      toast(update.error ?? "无法准备草稿。");
       router.refresh();
     }
   });
@@ -384,7 +384,7 @@ function ScoredCard({ candidate, onDismiss }: { candidate: AgentCandidateView; o
   return (
     <CandidateCard candidate={candidate}>
       <Button size="sm" aria-disabled={preparing || undefined} onClick={() => !preparing && prepare()}>
-        {preparing ? "Preparing draft…" : "Prepare draft"}
+        {preparing ? "正在准备草稿…" : "准备草稿"}
       </Button>
       <OpenPosting url={candidate.url} />
       {preparing && job?.step && (
@@ -393,7 +393,7 @@ function ScoredCard({ candidate, onDismiss }: { candidate: AgentCandidateView; o
         </span>
       )}
       <Button variant="danger-text" size="sm" className="ml-auto" onClick={onDismiss}>
-        Dismiss
+        忽略
       </Button>
     </CandidateCard>
   );

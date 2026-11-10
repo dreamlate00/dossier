@@ -20,17 +20,17 @@ const one = (value: string | string[] | undefined) => (Array.isArray(value) ? va
  * redirect must never send the browser anywhere.
  */
 export async function checkAuthorizeRequest(params: Record<string, string | string[] | undefined>): Promise<AuthorizeRequest | { error: string }> {
-  if (!(await connectorSince())) return { error: "The MCP connector is off. Turn it on in Settings → MCP connector, then connect again from the app." };
+  if (!(await connectorSince())) return { error: "MCP 连接器已关闭。请在 设置 → MCP 连接器 中开启，然后从应用中重新连接。" };
   const client = await readClient(one(params.client_id));
-  if (!client) return { error: "This sign-in link isn't valid any more. Remove Dossier in the app and add it again." };
+  if (!client) return { error: "该登录链接已失效。请在应用中移除 Dossier 后重新添加。" };
   const redirectUri = one(params.redirect_uri);
   if (!allowedRedirect(redirectUri, await addedRedirects()) || !clientAllows(client, redirectUri)) {
-    return { error: "This sign-in would send you to an address Dossier doesn't know, so it was stopped. Add the app's callback address in Settings → MCP connector first." };
+    return { error: "该登录会把你导向 Dossier 未知的地址，因此已被阻止。请先在 设置 → MCP 连接器 中添加应用的回调地址。" };
   }
-  if (one(params.response_type) !== "code") return { error: "The app asked for a kind of sign-in Dossier doesn't offer." };
+  if (one(params.response_type) !== "code") return { error: "该应用请求了 Dossier 不支持的登录方式。" };
   const codeChallenge = one(params.code_challenge);
   if (one(params.code_challenge_method) !== "S256" || !/^[A-Za-z0-9_-]{43,128}$/.test(codeChallenge)) {
-    return { error: "The app's sign-in request is missing its PKCE challenge." };
+    return { error: "该应用的登录请求缺少 PKCE 校验参数。" };
   }
   return { clientId: one(params.client_id), clientName: client.name, redirectUri, codeChallenge, state: one(params.state), resource: one(params.resource) };
 }

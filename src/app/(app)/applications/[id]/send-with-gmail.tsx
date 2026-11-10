@@ -41,7 +41,7 @@ export function SendWithGmail({
     if (sender.reason === "not-configured") return null;
     return (
       <a href={sender.reason === "no-permission" ? "/api/google/connect?scopes=send" : "/settings?section=google"} className={buttonClassName("secondary", "md")}>
-        {sender.reason === "no-permission" ? "Allow sending with Gmail" : "Connect Gmail to send"}
+        {sender.reason === "no-permission" ? "允许通过 Gmail 发送" : "连接 Gmail 以发送"}
       </a>
     );
   }
@@ -62,38 +62,38 @@ export function SendWithGmail({
         aria-disabled={sending || !ready || undefined}
         onClick={() => {
           if (sending) return;
-          if (!ready) return toast(emailAddresses(to).length === 0 ? "Add who it's to first: the posting doesn't give an address." : "Add a subject first.");
+          if (!ready) return toast(emailAddresses(to).length === 0 ? "请先填写收件人：招聘信息没有提供地址。" : "请先填写主题。");
           setOpen(true);
         }}
       >
-        {sending ? "Sending…" : sentBefore ? "Send again with Gmail" : "Send with Gmail"}
+        {sending ? "正在发送…" : sentBefore ? "再次通过 Gmail 发送" : "通过 Gmail 发送"}
       </Button>
       <AlertDialog.Portal>
         <AlertDialog.Overlay className="fixed inset-0 z-40 bg-black/40" />
         <AlertDialog.Content className="fixed top-1/2 left-1/2 z-50 flex w-[min(480px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-dialog border border-line-popover bg-card p-6 shadow-menu">
-          <AlertDialog.Title className="font-serif text-[22px] leading-tight">Send this application?</AlertDialog.Title>
+          <AlertDialog.Title className="font-serif text-[22px] leading-tight">发送这份申请？</AlertDialog.Title>
           <AlertDialog.Description asChild>
             <div className="flex flex-col gap-3 text-sm text-muted">
               <dl className="grid grid-cols-[64px_1fr] gap-x-3 gap-y-1.5">
-                <dt>From</dt>
+                <dt>发件人</dt>
                 <dd className="text-ink [overflow-wrap:anywhere]">{sender.from}</dd>
-                <dt>To</dt>
+                <dt>收件人</dt>
                 <dd className="text-ink [overflow-wrap:anywhere]">{to}</dd>
-                <dt>Subject</dt>
+                <dt>主题</dt>
                 <dd className="text-ink [overflow-wrap:anywhere]">{subject}</dd>
-                <dt>Attached</dt>
-                <dd className="text-ink [overflow-wrap:anywhere]">{attachments.length > 0 ? attachments.join(", ") : "Nothing"}</dd>
+                <dt>附件</dt>
+                <dd className="text-ink [overflow-wrap:anywhere]">{attachments.length > 0 ? attachments.join("、") : "无"}</dd>
               </dl>
               <p>
-                {sentBefore ? "It's already gone out once; this sends it again. " : "It moves to Sent, and "}
-                I&apos;ll watch the thread for replies. This can&apos;t be unsent.
+                {sentBefore ? "它已经发送过一次；这会再发一次。" : "它会移到“已投递”，并且"}
+                我会关注邮件串中的回复。发送后无法撤回。
               </p>
             </div>
           </AlertDialog.Description>
           <div className="mt-2 flex justify-end gap-2">
-            <AlertDialog.Cancel className={buttonClassName("secondary", "sm")}>Cancel</AlertDialog.Cancel>
+            <AlertDialog.Cancel className={buttonClassName("secondary", "sm")}>取消</AlertDialog.Cancel>
             <AlertDialog.Action className={buttonClassName("primary", "sm", "hover:text-on-primary")} onClick={send}>
-              Send now
+              立即发送
             </AlertDialog.Action>
           </div>
         </AlertDialog.Content>

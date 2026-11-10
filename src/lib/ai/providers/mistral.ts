@@ -40,19 +40,19 @@ export class MistralProvider extends OpenAICompatibleProvider {
   }
 
   protected override async chat(call: ChatCall): Promise<ChatAnswer> {
-    if (!this.apiKey) throw AiError.config("Add your Mistral API key in Settings → AI provider first.");
+    if (!this.apiKey) throw AiError.config("请先在 设置 → AI 服务 中添加 Mistral API 密钥。");
     try {
       return await super.chat(call);
     } catch (error) {
       // A workspace without a plan has a limit of 0: waiting won't help.
       if (error instanceof OpenAI.RateLimitError && error.headers?.get("x-ratelimit-limit-req-minute") === "0") {
         throw AiError.config(
-          "Mistral lets this API key make 0 requests a minute, so nothing gets through. Check the plan and limits of its workspace in Mistral's console, then try again.",
+          "该 API 密钥在 Mistral 每分钟可发 0 次请求，因此无法通过。请在 Mistral 控制台中检查工作区的套餐和限额，然后重试。",
         );
       }
       // The key is fine; the plan doesn't include the model.
       if (error instanceof OpenAI.PermissionDeniedError && /subscription|tier/i.test(error.message)) {
-        throw new AiError("model", `Your Mistral plan doesn't include “${call.model}”. Pick another model in Settings → AI provider.`, "PermissionDeniedError 403");
+        throw new AiError("model", `你的 Mistral 套餐不包含“${call.model}”。请在 设置 → AI 服务 中另选一个模型。`, "PermissionDeniedError 403");
       }
       throw error;
     }

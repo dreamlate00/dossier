@@ -43,7 +43,7 @@ describe("DownloadPdfButton", () => {
     const link = screen.getByRole("link", { name: "Download PDF" });
     expect(link).toHaveAttribute("href", "/api/pdf?doc=base");
     await userEvent.click(link);
-    expect(toast).toHaveBeenCalledWith("Rendering your PDF on the server. It'll download in a moment.");
+    expect(toast).toHaveBeenCalledWith("正在服务器上渲染 PDF，马上就会下载。");
     expect(fetch).toHaveBeenCalledWith("/api/pdf?doc=base", { method: "POST" });
     // The server names the file; a link of its own saves in every browser.
     expect(click).toHaveBeenCalledWith("", "/api/pdf/held-1");

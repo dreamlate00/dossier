@@ -253,7 +253,7 @@ describe("recurring Agent search storage", () => {
     await saveAgentSearch(input, undefined, client);
     const data = await buildExport(client);
     const oversized = { ...data, agentSearches: Array.from({ length: 4 }, (_, index) => ({ ...data.agentSearches[0], id: `id-${index}` })) };
-    expect(parseExport(JSON.stringify(oversized))).toMatchObject({ ok: false, error: expect.stringContaining("Keep at most three Agent searches.") });
+    expect(parseExport(JSON.stringify(oversized))).toMatchObject({ ok: false, error: expect.stringContaining("最多保留三个求职助手搜索。") });
     await expect(importExport(client, oversized)).rejects.toBeInstanceOf(ActionError);
     await expect(importExport(client, oversized)).rejects.toThrow("three");
     await expect(importExport(client, { ...data, agentSearches: [{ ...data.agentSearches[0], name: " " }] })).rejects.toThrow();

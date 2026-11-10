@@ -28,7 +28,7 @@ const base = {
 describe("tailoringSummary (E7-6)", () => {
   it("says a custom section was kept word for word (#298)", () => {
     const summary = tailoringSummary({ ...base, resume: [...base.resume, { id: "custom-line:i1", label: "Best Paper", text: "Best Paper" }] });
-    expect(summary.list).toContain("Kept your own sections word for word");
+    expect(summary.list).toContain("保留了你自定义的版块，原文未改");
   });
 
   it("says what changed, worked out from the documents and the profile", () => {
@@ -40,11 +40,11 @@ describe("tailoringSummary (E7-6)", () => {
       "Kept your certification word for word",
       "Kept your publication word for word",
       "Ordered your skills by what Ledgerly asks for",
-      "Left out references, since the posting doesn't ask for them",
+      "没有放推荐人，因为职位描述未要求",
       "Wrote a warm cover letter",
       "Worth being ready to talk about “Experience with payments or fintech”, since it isn't in your profile",
     ]);
-    expect(summary.foot).toBe("Nothing invented: every line comes from your profile.");
+    expect(summary.foot).toBe("没有编造：每一行都来自你的档案。");
   });
 
   it("mentions projects it reworded (PRO-13)", () => {
@@ -63,7 +63,7 @@ describe("tailoringSummary (E7-6)", () => {
       ],
       letter: [],
     });
-    expect(untouched.list).toEqual(["Left out references, since the posting doesn't ask for them"]);
+    expect(untouched.list).toEqual(["没有放推荐人，因为职位描述未要求"]);
   });
 
   it("reads skills in groups by their names, and claims no reordering for the profile's own order (#280)", () => {
@@ -79,7 +79,7 @@ describe("tailoringSummary (E7-6)", () => {
       ],
       letter: [],
     });
-    expect(list).toEqual(["Left out references, since the posting doesn't ask for them"]);
+    expect(list).toEqual(["没有放推荐人，因为职位描述未要求"]);
   });
 
   it("mentions skills left out, the note, and details to check", () => {
@@ -93,10 +93,10 @@ describe("tailoringSummary (E7-6)", () => {
       references: "included",
     });
     expect(summary.list).toContain("Left out Prototyping, HTML & CSS and Workshop facilitation, which this job isn't about");
-    expect(summary.list).toContain("Included your references, since the posting asks for them");
+    expect(summary.list).toContain("纳入了推荐人，因为职位描述要求提供");
     expect(summary.list).toContain("Took your note into account: “Lean on research.”");
     expect(summary.list).toContain("Marked 2 details to check (not in your profile or the posting)");
-    expect(summary.foot).toBe("Double-check the marked details before you send anything.");
+    expect(summary.foot).toBe("发送前请再核对标记的细节。");
   });
 
   it("stays short when “Show what changed” is off, and says when strict mode is off", () => {
@@ -104,7 +104,7 @@ describe("tailoringSummary (E7-6)", () => {
     expect(summary).toEqual({
       intro: "Your tailored resume and cover letter for Ledgerly are ready.",
       list: [],
-      foot: "“Never invent experience” is off, so check the facts before you send anything.",
+      foot: "“绝不编造经历”已关闭，发送前请核对事实。",
     });
     expect(summaryText(summary)).toBe(`${summary.intro}\n\n${summary.foot}`);
   });

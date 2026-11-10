@@ -127,8 +127,8 @@ export async function loadAgentView(now = new Date()): Promise<AgentView> {
     company: candidate.company.trim(),
     facts: [candidate.place, candidate.remote ? "Remote" : "", candidate.salary].filter(Boolean).join(" · "),
     origin: [
-      candidate.postedAt ? `Posted ${posted(postedAgo(candidate.postedAt.toISOString(), now))}` : "",
-      [candidate.via ? `via ${candidate.via}` : "", `on ${SOURCE_INFO[candidate.source].name}`].filter(Boolean).join(" "),
+      candidate.postedAt ? `发布于 ${posted(postedAgo(candidate.postedAt.toISOString(), now))}` : "",
+      [candidate.via ? `来自 ${candidate.via}` : "", `在 ${SOURCE_INFO[candidate.source].name}`].filter(Boolean).join(" "),
     ]
       .filter(Boolean)
       .join(" · "),
@@ -150,7 +150,7 @@ export async function loadAgentView(now = new Date()): Promise<AgentView> {
   return {
     searches,
     sourceRequestsUsed: sourceRequestsInPastDay(settings.agentRuns, now),
-    nextEligibility: eligible > now ? formatDateTime(eligible, timeZone, now) : "Now",
+    nextEligibility: eligible > now ? formatDateTime(eligible, timeZone, now) : "现在",
     timeZone,
     searchHistory: searches.flatMap((search) => {
       const run = settings.agentRuns.find((run) => run.searches?.some((result) => result.searchId === search.id));

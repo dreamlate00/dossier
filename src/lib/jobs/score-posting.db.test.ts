@@ -65,7 +65,7 @@ describe("Score in Find jobs (#208)", () => {
     fake.fullText = "The whole posting: design our freight tools.";
     const run = context();
     expect(await scorePostingJob.run({ posting }, run)).toEqual({ score: 78, reasons: ["Built a design system at Northwind."], redFlags: ["Dutch is required."] });
-    expect(run.steps).toEqual(["Getting the whole posting", "Scoring it against your profile"]);
+    expect(run.steps).toEqual(["正在获取完整职位描述", "正在对照你的档案评分"]);
     expect(fake.sent[0]).toContain("The whole posting: design our freight tools.");
 
     expect(await prisma().postingScore.findUniqueOrThrow({ where: { source_externalId: { source: "ADZUNA", externalId: "az-1" } } })).toMatchObject({ score: 78, scoredWith: "score-posting@2" });
@@ -82,7 +82,7 @@ describe("Score in Find jobs (#208)", () => {
     // A whole posting goes straight to scoring.
     const whole = context();
     await scorePostingJob.run({ posting: { ...posting, complete: true } }, whole);
-    expect(whole.steps).toEqual(["Scoring it against your profile"]);
+    expect(whole.steps).toEqual(["正在对照你的档案评分"]);
   });
 
   it("keys a posting's scoring, so a second click follows the first", () => {
@@ -100,7 +100,7 @@ describe("scorePastedPostingJob (public issue 66)", () => {
     );
     expect(result).toEqual({ score: 78, reasons: ["Built a design system at Northwind."], redFlags: ["Dutch is required."] });
     expect(fake.sent[0]).toContain("Harbour Freight is hiring a Product Designer");
-    expect(run.steps).toEqual(["Scoring it against your profile"]);
+    expect(run.steps).toEqual(["正在对照你的档案评分"]);
     expect(await prisma().postingScore.count()).toBe(0);
   });
 });

@@ -39,11 +39,11 @@ describe("Your data (E10-4)", () => {
   it("exports everything, the API key only when ticked", async () => {
     const user = userEvent.setup();
     render(<DataSection jobRetentionHours={24} hasApiKey exportName="dossier-export-2026-09-28.json" backups={backups} />);
-    expect(screen.getByRole("heading", { name: "Export everything" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "导出全部数据" })).toBeInTheDocument();
     const exportLink = screen.getByRole("link", { name: "Export" });
     expect(exportLink).toHaveAttribute("href", "/api/export");
 
-    await user.click(screen.getByRole("checkbox", { name: "Include my API keys" }));
+    await user.click(screen.getByRole("checkbox", { name: "包含我的 API 密钥" }));
     expect(exportLink).toHaveAttribute("href", "/api/export?apiKey=1");
     expect(screen.getByRole("checkbox")).toHaveAccessibleDescription(/in plain text/);
   });
@@ -58,26 +58,26 @@ describe("Download all PDFs (E10-5)", () => {
   it("zips in the background, then offers the zip", async () => {
     const user = userEvent.setup();
     render(<DataSection jobRetentionHours={24} hasApiKey={false} exportName="x.json" backups={backups} />);
-    await user.click(screen.getByRole("button", { name: "Download" }));
+    await user.click(screen.getByRole("button", { name: "下载" }));
     expect(startZippingPdfs).toHaveBeenCalledWith({});
     expect(toast).toHaveBeenCalledWith("Zipping 12 documents. This takes a moment.");
 
     act(() => jobs.report?.({ id: "zip-1", type: "zip-pdfs", status: "RUNNING", step: "Rendered 3 of 12", error: null, result: null }));
-    expect(screen.getByRole("button", { name: "Zipping…" })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("button", { name: "正在压缩…" })).toHaveAttribute("aria-disabled", "true");
     expect(screen.getByRole("status")).toHaveTextContent("Rendered 3 of 12…");
 
     const result = { file: "f.zip", fileName: "dossier-pdfs-2026-09-28.zip", documents: 12 };
     act(() => jobs.report?.({ id: "zip-1", type: "zip-pdfs", status: "DONE", step: null, error: null, result }));
     expect(screen.getByRole("link", { name: "Download dossier-pdfs-2026-09-28.zip" })).toHaveAttribute("href", "/api/downloads/zip-1");
-    expect(toast).toHaveBeenLastCalledWith("dossier-pdfs-2026-09-28.zip is ready.", { action: expect.objectContaining({ label: "Download" }) });
+    expect(toast).toHaveBeenLastCalledWith("dossier-pdfs-2026-09-28.zip is ready.", { action: expect.objectContaining({ label: "下载" }) });
   });
 
   it("says so when there's nothing to zip", async () => {
     const user = userEvent.setup();
-    vi.mocked(startZippingPdfs).mockResolvedValueOnce({ ok: false, error: "There are no tailored documents to download yet." });
+    vi.mocked(startZippingPdfs).mockResolvedValueOnce({ ok: false, error: "还没有可下载的定制文档。" });
     render(<DataSection jobRetentionHours={24} hasApiKey={false} exportName="x.json" backups={backups} />);
-    await user.click(screen.getByRole("button", { name: "Download" }));
-    expect(toast).toHaveBeenLastCalledWith("There are no tailored documents to download yet.");
+    await user.click(screen.getByRole("button", { name: "下载" }));
+    expect(toast).toHaveBeenLastCalledWith("还没有可下载的定制文档。");
   });
 });
 
@@ -95,7 +95,7 @@ describe("Import (E10-6)", () => {
     vi.stubGlobal("fetch", fetch);
     try {
       const { container } = render(<DataSection jobRetentionHours={24} hasApiKey={false} exportName="x.json" backups={backups} />);
-      expect(screen.getByRole("button", { name: "Choose file" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "选择文件" })).toBeInTheDocument();
       await user.upload(container.querySelector("input[type=file]")!, file);
 
       const dialog = await screen.findByRole("alertdialog", { name: "Replace everything with this export?" });
@@ -113,11 +113,11 @@ describe("Import (E10-6)", () => {
 
   it("shows why a file can't be imported", async () => {
     const user = userEvent.setup();
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: "That file isn't a Dossier export." }, { status: 400 })));
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: "该文件不是 Dossier 导出文件。" }, { status: 400 })));
     try {
       const { container } = render(<DataSection jobRetentionHours={24} hasApiKey={false} exportName="x.json" backups={backups} />);
       await user.upload(container.querySelector("input[type=file]")!, file);
-      expect(toast).toHaveBeenLastCalledWith("That file isn't a Dossier export.");
+      expect(toast).toHaveBeenLastCalledWith("该文件不是 Dossier 导出文件。");
       expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     } finally {
       vi.unstubAllGlobals();
@@ -144,7 +144,7 @@ describe("Import (E10-6)", () => {
 describe("Nightly backups (E10-7)", () => {
   it("says where backups are kept and when the last one ran", () => {
     render(<DataSection jobRetentionHours={24} hasApiKey={false} exportName="x.json" backups={backups} />);
-    const toggle = screen.getByRole("switch", { name: "Nightly backups" });
+    const toggle = screen.getByRole("switch", { name: "每晚备份" });
     expect(toggle).toHaveAttribute("aria-checked", "true");
     expect(toggle).toHaveAccessibleDescription("Kept for 14 days in /data/backups. Last one ran today at 03:00.");
   });
@@ -169,31 +169,31 @@ describe("Nightly backups (E10-7)", () => {
   it("switches them off", async () => {
     const user = userEvent.setup();
     render(<DataSection jobRetentionHours={24} hasApiKey={false} exportName="x.json" backups={backups} />);
-    await user.click(screen.getByRole("switch", { name: "Nightly backups" }));
+    await user.click(screen.getByRole("switch", { name: "每晚备份" }));
     expect(updateSettings).toHaveBeenCalledWith({ nightlyBackup: false });
-    expect(screen.getByRole("switch")).toHaveAccessibleDescription("Off. You'll only have what you export yourself.");
+    expect(screen.getByRole("switch")).toHaveAccessibleDescription("已关闭。你将只有自己导出的数据。");
   });
 });
 
-describe("Keep task data for", () => {
+describe("保留任务数据", () => {
   it("says what it keeps, and changes how long", async () => {
     const user = userEvent.setup();
     render(<DataSection jobRetentionHours={24} hasApiKey={false} exportName="x.json" backups={backups} />);
-    const select = screen.getByRole("combobox", { name: "Keep task data for" });
+    const select = screen.getByRole("combobox", { name: "保留任务数据" });
     expect(select).toHaveDisplayValue("24 hours");
     expect(screen.getByText(/your resume's text, drafts you didn't turn into an application/)).toBeInTheDocument();
-    await user.selectOptions(select, "1 hour");
+    await user.selectOptions(select, "1 小时");
     expect(updateSettings).toHaveBeenCalledWith({ jobRetentionHours: 1 });
-    expect(select).toHaveDisplayValue("1 hour");
+    expect(select).toHaveDisplayValue("1 小时");
   });
 
   it("goes back when the change isn't saved", async () => {
     const user = userEvent.setup();
     vi.mocked(updateSettings).mockResolvedValueOnce({ ok: false, error: "You seem to be offline." });
     render(<DataSection jobRetentionHours={24} hasApiKey={false} exportName="x.json" backups={backups} />);
-    await user.selectOptions(screen.getByRole("combobox", { name: "Keep task data for" }), "7 days");
+    await user.selectOptions(screen.getByRole("combobox", { name: "保留任务数据" }), "7 天");
     expect(toast).toHaveBeenCalledWith("You seem to be offline.");
-    expect(screen.getByRole("combobox", { name: "Keep task data for" })).toHaveDisplayValue("24 hours");
+    expect(screen.getByRole("combobox", { name: "保留任务数据" })).toHaveDisplayValue("24 hours");
   });
 });
 
@@ -203,7 +203,7 @@ describe("Delete everything (E10-8)", () => {
     const zone = screen.getByRole("region", { name: "Delete everything" });
     expect(zone).toHaveTextContent(/and the backups from this server\. This can't be undone, so export first/);
     await user.click(screen.getByRole("button", { name: "Delete everything…" }));
-    return screen.getByRole("textbox", { name: "Type DELETE to confirm" });
+    return screen.getByRole("textbox", { name: "输入 DELETE 以确认" });
   };
 
   it("asks for DELETE, exactly", async () => {
@@ -211,9 +211,9 @@ describe("Delete everything (E10-8)", () => {
     const box = await open(user);
     expect(box).toHaveFocus();
     await user.type(box, "delete");
-    expect(screen.getByRole("button", { name: "Delete for good" })).toHaveAttribute("aria-disabled", "true");
-    await user.click(screen.getByRole("button", { name: "Delete for good" }));
-    expect(toast).toHaveBeenLastCalledWith("Type DELETE in capitals to confirm.");
+    expect(screen.getByRole("button", { name: "永久删除" })).toHaveAttribute("aria-disabled", "true");
+    await user.click(screen.getByRole("button", { name: "永久删除" }));
+    expect(toast).toHaveBeenLastCalledWith("请输入大写的 DELETE 以确认。");
     expect(deleteEverything).not.toHaveBeenCalled();
   });
 
@@ -221,8 +221,8 @@ describe("Delete everything (E10-8)", () => {
     const user = userEvent.setup();
     const box = await open(user);
     await user.type(box, "DELETE");
-    expect(screen.getByRole("button", { name: "Delete for good" })).not.toHaveAttribute("aria-disabled");
-    await user.click(screen.getByRole("button", { name: "Delete for good" }));
+    expect(screen.getByRole("button", { name: "永久删除" })).not.toHaveAttribute("aria-disabled");
+    await user.click(screen.getByRole("button", { name: "永久删除" }));
     expect(deleteEverything).toHaveBeenCalledWith({ confirm: "DELETE" });
   });
 
@@ -230,6 +230,6 @@ describe("Delete everything (E10-8)", () => {
     const user = userEvent.setup();
     await open(user);
     await user.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.queryByRole("textbox", { name: "Type DELETE to confirm" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "输入 DELETE 以确认" })).not.toBeInTheDocument();
   });
 });

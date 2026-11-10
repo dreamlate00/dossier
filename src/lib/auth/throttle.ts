@@ -68,7 +68,7 @@ export function afterFailure(
 
 /** "Too many attempts. Try again in 30 seconds." (in minutes from two minutes on) */
 export function tooManyAttemptsMessage(ms: number): string {
-  return `Too many attempts. Try again in ${duration(ms)}.`;
+  return `尝试次数过多，请在 ${duration(ms)}后重试。`;
 }
 
 /**
@@ -76,11 +76,11 @@ export function tooManyAttemptsMessage(ms: number): string {
  * here (#334): it isn't this browser's fault, and there are two ways round it.
  */
 export function pausedForNewBrowsersMessage(ms: number): string {
-  return `Too many wrong passwords were tried lately, so new browsers have to wait ${duration(ms)}. A browser you've signed in with before can sign in now, and restarting Dossier ends the wait.`;
+  return `最近错误密码尝试过多，新浏览器需要等待 ${duration(ms)}。之前登录过的浏览器可以立即登录，重启 Dossier 可结束等待。`;
 }
 
 /** "30 seconds", or in minutes from two minutes on. */
 function duration(ms: number): string {
   const seconds = Math.ceil(ms / SECOND);
-  return seconds < 120 ? `${seconds} ${seconds === 1 ? "second" : "seconds"}` : `${Math.ceil(seconds / 60)} minutes`;
+  return seconds < 120 ? `${seconds} 秒` : `${Math.ceil(seconds / 60)} 分钟`;
 }

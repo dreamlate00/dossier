@@ -26,20 +26,20 @@ export const THEME_FILE_FORMAT = "dossier-theme";
  */
 export const THEME_FILE_VERSION = 3;
 
-const font = z.enum(ThemeFont, { error: (issue) => `That theme uses a font Dossier doesn't have (${String(issue.input)}).` });
+const font = z.enum(ThemeFont, { error: (issue) => `该主题使用了 Dossier 没有的字体（${String(issue.input)}）。` });
 
 /** A theme's name and look, checked the same way wherever it comes from. */
 export const themeFieldsSchema = z.object({
   name: z
     .string()
     .trim()
-    .max(60, "Keep the name under 60 characters.")
+    .max(60, "名称请控制在 60 个字符以内。")
     .transform((name) => name || "My theme"),
   headFont: font,
   bodyFont: font,
   accent: z
     .string()
-    .regex(/^#[0-9a-f]{6}$/i, "The accent has to be a color like #1f6f5c.")
+    .regex(/^#[0-9a-f]{6}$/i, "强调色必须是类似 #1f6f5c 的颜色。")
     .transform((accent) => accent.toLowerCase()),
   layout: z.enum(ThemeLayout),
   align: z.enum(ThemeAlign),
@@ -78,7 +78,7 @@ export function themeFile(theme: ThemeData) {
 
 /** "Quiet green.dossier-theme.json": the name, without characters files can't have. */
 export function themeFileName(theme: Pick<ThemeData, "name">): string {
-  const name = theme.name.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim() || "Theme";
+  const name = theme.name.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, " ").replace(/\s+/g, " ").trim() || "主题";
   return `${name}.dossier-theme.json`;
 }
 
@@ -86,16 +86,16 @@ export function themeFileName(theme: Pick<ThemeData, "name">): string {
 export function parseThemeFile(json: unknown): { ok: true; theme: ThemeFields } | { ok: false; error: string } {
   const header = json as { format?: unknown; version?: unknown } | null;
   if (typeof json !== "object" || json === null || header?.format !== THEME_FILE_FORMAT) {
-    return { ok: false, error: "That file isn't a Dossier theme." };
+    return { ok: false, error: "这个文件不是 Dossier 主题。" };
   }
   if (typeof header.version !== "number" || header.version > THEME_FILE_VERSION) {
-    return { ok: false, error: "That theme comes from a newer version of Dossier. Update this server first." };
+    return { ok: false, error: "该主题来自更新版本的 Dossier。请先更新这台服务器。" };
   }
   const parsed = themeFileSchema.safeParse(json);
   if (!parsed.success) {
     const [issue] = parsed.error.issues;
     // The font message is written for people; others only say where the file is broken.
-    return { ok: false, error: issue.message.startsWith("That") ? issue.message : `That theme file is damaged (${issue.path.join(".")}).` };
+    return { ok: false, error: issue.message.startsWith("That") ? issue.message : `主题文件已损坏（${issue.path.join(".")}）。` };
   }
   return { ok: true, theme: parsed.data.theme };
 }

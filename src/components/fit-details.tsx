@@ -9,10 +9,10 @@ export function FitDetails({ fit }: { fit: PostingFit }) {
       <ScoreBadge score={fit.score} />
       <div className="flex min-w-0 flex-col gap-1.5 text-sm">
         <p className="font-medium">
-          {fitBand(fit.score)} · {fit.score} of 100
+          {fitBand(fit.score)} · {fit.score}/100
         </p>
         {fit.reasons.length > 0 && (
-          <ul aria-label="Why it fits" className="flex list-disc flex-col gap-0.5 pl-5 text-muted">
+          <ul aria-label="适合的原因" className="flex list-disc flex-col gap-0.5 pl-5 text-muted">
             {fit.reasons.map((reason, index) => (
               <li key={index}>{reason}</li>
             ))}
@@ -20,7 +20,7 @@ export function FitDetails({ fit }: { fit: PostingFit }) {
         )}
         {fit.redFlags.length > 0 && (
           <div className="text-meta text-warning">
-            <p className="font-medium">Worth knowing</p>
+            <p className="font-medium">值得注意</p>
             <ul className="flex list-disc flex-col gap-0.5 pl-5">
               {fit.redFlags.map((flag, index) => (
                 <li key={index}>{flag}</li>

@@ -37,10 +37,10 @@ describe("scoringProblem (#274)", () => {
   it("asks for an AI provider, or for Jev's key, whichever scores", async () => {
     expect(await scoringProblem()).toBeNull();
     state.aiReady = false;
-    expect(await scoringProblem()).toBe("Choose an AI provider in Settings → AI provider first.");
+    expect(await scoringProblem()).toBe("请先在 设置 → AI 服务 中选择 AI 服务。");
 
     state.config = { scorer: "JEV", saved: true, key: null, keyState: "none" };
-    expect(await scoringProblem()).toBe("Enter your TypeSafe key in Settings → Scoring first.");
+    expect(await scoringProblem()).toBe("请先在 设置 → 评分 中输入 TypeSafe 密钥。");
     expect(await scoringProblem({ ...state.config, key: "ts", keyState: "set" })).toBeNull();
   });
 });
@@ -66,8 +66,8 @@ describe("loadPostingScorer", () => {
 
   it("fails with what's missing", async () => {
     state.aiReady = false;
-    await expect(loadPostingScorer()).rejects.toThrow(new AiError("config", "Choose an AI provider in Settings → AI provider first."));
+    await expect(loadPostingScorer()).rejects.toThrow(new AiError("config", "请先在 设置 → AI 服务 中选择 AI 服务。"));
     state.config = { scorer: "JEV", saved: true, key: null, keyState: "unreadable" };
-    await expect(loadPostingScorer()).rejects.toThrow("Your saved TypeSafe key can't be read. Enter it again in Settings → Scoring.");
+    await expect(loadPostingScorer()).rejects.toThrow("保存的 TypeSafe 密钥无法读取。请在 设置 → 评分 中重新输入。");
   });
 });

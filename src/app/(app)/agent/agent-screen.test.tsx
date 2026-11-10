@@ -64,7 +64,7 @@ const open = (changes: Partial<AgentView> = {}) => render(<AgentScreen view={{ .
 beforeEach(() => vi.clearAllMocks());
 
 describe("AgentScreen (E16-6)", () => {
-  it.each([null, "The agent scan was interrupted. Try again."])("does not present a collected source page as overall success for batch outcome %s", (batchMessage) => {
+  it.each([null, "求职助手扫描已中断。请重试。"])("does not present a collected source page as overall success for batch outcome %s", (batchMessage) => {
     const search = { id: "one", name: "Incomplete", query: { keywords: "Designer", place: "", country: "", radiusKm: 25 as const, remoteOnly: false, postedWithin: "any" as const }, enabled: false, sort: 0, createdAt: new Date(), updatedAt: new Date() };
     open({ searches: [search], searchHistory: [{ searchId: "one", searchName: search.name, found: 3, fresh: 0, error: null, at: "Tue 20 Oct, 07:00", batchMessage }] });
     expect(screen.getByText("Designer · No country selected")).toBeInTheDocument();
@@ -77,29 +77,29 @@ describe("AgentScreen (E16-6)", () => {
     const search = { id: "one", name: "Renamed", query: { keywords: "Designer", place: "Berlin", country: "de", radiusKm: 25 as const, remoteOnly: false, postedWithin: "any" as const }, enabled: true, sort: 0, createdAt: new Date(), updatedAt: new Date() };
     const result = { searchId: "one", searchName: "Original", found: 10, fresh: 4, error: "Source failed" };
     open({ searches: [search], sourceRequestsUsed: 2, limitReached: true, searchHistory: [{ ...result, at: "Tue 20 Oct, 07:00", batchMessage: "Interrupted" }], searchResults: [result, { ...result, searchId: "gone", searchName: "Removed", error: null }], scored: [card("s1", 84, { searches: [{ searchId: "one", searchName: "Original" }, { searchId: null, searchName: "Removed" }] })] });
-    expect(screen.getByText("Source requests available").nextElementSibling).toHaveTextContent("1 of 3");
-    expect(screen.getByText("Whole-batch quota eligibility").nextElementSibling).toHaveTextContent("Wed 21 Oct, 07:00 (Europe/Berlin)");
+    expect(screen.getByText("可用来源请求").nextElementSibling).toHaveTextContent("1 of 3");
+    expect(screen.getByText("整批配额可用时间").nextElementSibling).toHaveTextContent("Wed 21 Oct, 07:00 (Europe/Berlin)");
     expect(screen.getByText("Renamed · Enabled")).toBeInTheDocument();
     expect(screen.getByText(/Last source request failed:/)).toHaveTextContent("10 found · 4 new to agent");
     expect(screen.getByText("Run as “Original”")).toBeInTheDocument();
     expect(screen.getByText(/Removed \(deleted search\):/)).toBeInTheDocument();
     expect(screen.getByText("Found by: Original · Removed (deleted search)")).toBeInTheDocument();
     expect(screen.getByText(/Found counts may overlap/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Prepare draft" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "准备草稿" })).toBeInTheDocument();
   });
 
   it("says what it searches, when it ran and when it runs next", () => {
     open();
-    expect(screen.getByRole("heading", { level: 1, name: "Job agent" })).toBeInTheDocument();
-    expect(screen.getByText("Enabled searches").nextElementSibling).toHaveTextContent("0 of 0");
-    expect(screen.getByText("Last run").nextElementSibling).toHaveTextContent("Tue 20 Oct, 07:002 new postings are waiting for a look.");
-    expect(screen.getByText("Next run").nextElementSibling).toHaveTextContent("Wed 21 Oct, 07:00");
+    expect(screen.getByRole("heading", { level: 1, name: "求职助手" })).toBeInTheDocument();
+    expect(screen.getByText("已启用搜索").nextElementSibling).toHaveTextContent("0 of 0");
+    expect(screen.getByText("上次运行").nextElementSibling).toHaveTextContent("Tue 20 Oct, 07:002 new postings are waiting for a look.");
+    expect(screen.getByText("下次运行").nextElementSibling).toHaveTextContent("Wed 21 Oct, 07:00");
   });
 
   it("lists drafts to review with a link to the draft, Approve and Dismiss", async () => {
     const user = userEvent.setup();
     open();
-    const drafts = screen.getByRole("region", { name: "Drafts to review" });
+    const drafts = screen.getByRole("region", { name: "待审核草稿" });
     expect(within(drafts).getByRole("heading", { level: 3, name: "Posting d1" })).toBeInTheDocument();
     expect(within(drafts).getByRole("img", { name: "Score 91 of 100" })).toBeInTheDocument();
     expect(within(drafts).getByRole("link", { name: "Review draft" })).toHaveAttribute("href", "/applications/app-1");
@@ -111,17 +111,17 @@ describe("AgentScreen (E16-6)", () => {
   it("asks before dismissing a draft, since it deletes it", async () => {
     const user = userEvent.setup();
     open();
-    await user.click(within(screen.getByRole("region", { name: "Drafts to review" })).getByRole("button", { name: "Dismiss" }));
-    const dialog = screen.getByRole("alertdialog", { name: "Dismiss this draft?" });
+    await user.click(within(screen.getByRole("region", { name: "待审核草稿" })).getByRole("button", { name: "Dismiss" }));
+    const dialog = screen.getByRole("alertdialog", { name: "忽略这份草稿？" });
     expect(dismissAgentCandidate).not.toHaveBeenCalled();
-    await user.click(within(dialog).getByRole("button", { name: "Dismiss draft" }));
+    await user.click(within(dialog).getByRole("button", { name: "忽略草稿" }));
     expect(dismissAgentCandidate).toHaveBeenCalledWith({ candidateId: "d1" });
-    await waitFor(() => expect(toast).toHaveBeenCalledWith("Dismissed, with its draft. It won't come back."));
+    await waitFor(() => expect(toast).toHaveBeenCalledWith("已忽略，连同其草稿。不会再出现。"));
   });
 
   it("lists scored postings best first, with reasons, red flags, a failed draft's error and the posting's link", () => {
     open();
-    const scored = screen.getByRole("region", { name: "Scored postings" });
+    const scored = screen.getByRole("region", { name: "已评分职位" });
     expect(within(scored).getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)).toEqual(["Posting s1", "Posting s2"]);
     expect(within(scored).getAllByRole("list", { name: "Why it fits" })[0]).toHaveTextContent("Reason for s1");
     expect(within(scored).getByText("German required")).toBeInTheDocument();
@@ -134,7 +134,7 @@ describe("AgentScreen (E16-6)", () => {
 
   it("labels Adzuna's postings with a link to Adzuna, as its terms ask", () => {
     open({ scored: [card("s1", 84, { source: "ADZUNA", url: "https://www.adzuna.nl/land/ad/1" }), card("s2", 72)] });
-    const scored = screen.getByRole("region", { name: "Scored postings" });
+    const scored = screen.getByRole("region", { name: "已评分职位" });
     expect(within(scored).getByRole("link", { name: "Jobs by Adzuna (opens in a new tab)" })).toHaveAttribute("href", "https://www.adzuna.nl");
   });
 
@@ -151,10 +151,10 @@ describe("AgentScreen (E16-6)", () => {
   it("prepares a draft from a scored posting", async () => {
     const user = userEvent.setup();
     open();
-    const [prepare] = screen.getAllByRole("button", { name: "Prepare draft" });
+    const [prepare] = screen.getAllByRole("button", { name: "准备草稿" });
     await user.click(prepare);
     expect(prepareAgentDraft).toHaveBeenCalledWith({ candidateId: "s1" });
-    expect(screen.getAllByRole("button", { name: /Preparing draft…|Prepare draft/ })[0]).toHaveTextContent("Preparing draft…");
+    expect(screen.getAllByRole("button", { name: /Preparing draft…|Prepare draft/ })[0]).toHaveTextContent("正在准备草稿…");
   });
 
   it("dismisses a scored posting at once, with Undo", async () => {
@@ -162,11 +162,11 @@ describe("AgentScreen (E16-6)", () => {
     const undo = { id: "s2", place: "Rotterdam", remote: false, salary: "", postedAt: null, url: "https://jobs.example/s2", via: "", description: "Text", complete: true, reasons: ["Reason for s2"], redFlags: [] };
     vi.mocked(dismissAgentCandidate).mockResolvedValueOnce({ ok: true, data: { undo } });
     open();
-    const scored = screen.getByRole("region", { name: "Scored postings" });
+    const scored = screen.getByRole("region", { name: "已评分职位" });
     await user.click(within(scored).getAllByRole("button", { name: "Dismiss" })[1]);
     expect(dismissAgentCandidate).toHaveBeenCalledWith({ candidateId: "s2" });
     await waitFor(() => expect(screen.queryByText("Posting s2")).not.toBeInTheDocument());
-    expect(toast).toHaveBeenLastCalledWith("Dismissed. It won't come back.", expect.objectContaining({ action: expect.objectContaining({ label: "Undo" }) }));
+    expect(toast).toHaveBeenLastCalledWith("已忽略。不会再出现。", expect.objectContaining({ action: expect.objectContaining({ label: "撤销" }) }));
 
     const { action } = vi.mocked(toast).mock.calls.at(-1)![1]!;
     await act(async () => action!.onClick());
@@ -177,20 +177,20 @@ describe("AgentScreen (E16-6)", () => {
   it("runs now on request", async () => {
     const user = userEvent.setup();
     open();
-    await user.click(screen.getByRole("button", { name: "Run all now" }));
+    await user.click(screen.getByRole("button", { name: "立即全部运行" }));
     expect(runAgentNow).toHaveBeenCalledWith({});
-    expect(screen.getByRole("button", { name: "Running…" })).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("Starting the run…");
+    expect(screen.getByRole("button", { name: "正在运行…" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("正在启动运行…");
   });
 
   it("points to Settings while it's off, not set up, or out of runs for the day", () => {
     const { unmount } = open({ enabled: false, nextRun: null });
     expect(screen.getByRole("note")).toHaveTextContent("The job agent is off. Turn it on in Settings → Job agent. What it found before is still here.");
     expect(screen.getByRole("link", { name: "Turn it on in Settings → Job agent" })).toHaveAttribute("href", "/settings?section=agent");
-    expect(screen.getByText("Next run").nextElementSibling).toHaveTextContent("Off");
+    expect(screen.getByText("下次运行").nextElementSibling).toHaveTextContent("已关闭");
     unmount();
 
-    const second = open({ setupProblem: "Choose a job source in Settings → Job search first.", setupSection: "jobs" });
+    const second = open({ setupProblem: "请先在 设置 → 职位搜索 中选择职位来源。", setupSection: "jobs" });
     expect(screen.getByRole("note")).toHaveTextContent("Choose a job source. Go to Settings → Job search");
     expect(screen.getByRole("link", { name: "Go to Settings → Job search" })).toHaveAttribute("href", "/settings?section=jobs");
     second.unmount();
@@ -200,14 +200,14 @@ describe("AgentScreen (E16-6)", () => {
   });
 
   it("links missing Jev credentials to the scoring settings", () => {
-    open({ setupProblem: "Enter your TypeSafe key in Settings → Scoring first.", setupSection: "scoring" });
+    open({ setupProblem: "请先在 设置 → 评分 中输入 TypeSafe 密钥。", setupSection: "scoring" });
     expect(screen.getByRole("link", { name: "Go to Settings → Scoring" })).toHaveAttribute("href", "/settings?section=scoring");
   });
 
   it("says when there's nothing yet", () => {
     open({ drafts: [], scored: [], belowMinimum: [], lastRun: null, autoDraft: true });
-    expect(screen.getByText("No drafts yet. After a run, the best new postings get a draft here.")).toBeInTheDocument();
-    expect(screen.getByText("Nothing waiting yet. A run puts the postings that fit you best here.")).toBeInTheDocument();
-    expect(screen.getByText("Last run").nextElementSibling).toHaveTextContent("Not yet");
+    expect(screen.getByText("还没有草稿。运行后，最合适的新职位会在这里生成草稿。")).toBeInTheDocument();
+    expect(screen.getByText("还没有等待中的职位。运行后，最适合你的职位会出现在这里。")).toBeInTheDocument();
+    expect(screen.getByText("上次运行").nextElementSibling).toHaveTextContent("尚未运行");
   });
 });

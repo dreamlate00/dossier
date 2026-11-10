@@ -50,15 +50,15 @@ describe("a resume's own headings", () => {
   const layout = { order: [], off: [] };
 
   it("uses the usual heading until there's another", () => {
-    expect(sectionHeading(layout, "experience", "Experience")).toBe("Experience");
-    expect(sectionHeading(withHeading(layout, "experience", " Relevant experience "), "experience", "Experience")).toBe("Relevant experience");
+    expect(sectionHeading(layout, "experience", "工作经历")).toBe("工作经历");
+    expect(sectionHeading(withHeading(layout, "experience", " Relevant experience "), "experience", "工作经历")).toBe("Relevant experience");
   });
 
   it("goes back to the usual one when it's emptied, leaving the others", () => {
     const renamed = withHeading(withHeading(layout, "experience", "Work"), "skills", "Tools");
     const back = withHeading(renamed, "experience", "  ");
-    expect(sectionHeading(back, "experience", "Experience")).toBe("Experience");
-    expect(sectionHeading(back, "skills", "Skills")).toBe("Tools");
+    expect(sectionHeading(back, "experience", "工作经历")).toBe("工作经历");
+    expect(sectionHeading(back, "skills", "技能")).toBe("Tools");
   });
 });
 
@@ -180,8 +180,8 @@ describe("custom sections (#298)", () => {
 
   it("names a section, and an unnamed one", () => {
     expect(sectionName("custom:a", [section("a")])).toBe("Section a");
-    expect(sectionName("custom:a", [{ ...section("a"), title: " " }])).toBe("Untitled section");
-    expect(sectionName("skills", [])).toBe("Skills");
+    expect(sectionName("custom:a", [{ ...section("a"), title: " " }])).toBe("未命名版块");
+    expect(sectionName("skills", [])).toBe("技能");
   });
 
   it("leaves one that's off out of what the AI sees", () => {

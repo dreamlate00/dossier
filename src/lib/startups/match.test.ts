@@ -47,7 +47,7 @@ describe("matching startups against the profile (#222)", () => {
   it("counts remote work by whether it's open to the profile's country", () => {
     const remote = (where: string) => matchStartup(startup({ location: "", details: `Acme | Engineer | ${where}` }), profile, berlin, now).reasons;
     expect(remote("REMOTE (EU)")).toContain("Remote, open to Germany");
-    expect(remote("REMOTE")).toContain("Remote (where from isn't said)");
+    expect(remote("REMOTE")).toContain("远程（未说明地区）");
     expect(remote("REMOTE (US only)")).toContain("Remote only for the US");
     expect(remote("Munich, Germany")).toContain("In Germany");
   });
@@ -59,7 +59,7 @@ describe("matching startups against the profile (#222)", () => {
       berlin,
       now,
     );
-    expect(fit.reasons).toEqual(["Mentions Android from your skills", "Hires for mobile work, like yours", "A YC W24 startup", "Publishes an address for applications"]);
+    expect(fit.reasons).toEqual(["Mentions Android from your skills", "Hires for mobile work, like yours", "A YC W24 startup", "公布了申请邮箱"]);
     expect(fit.score).toBe(10 + 12 + 15 + 5 + 5 + 5);
   });
 

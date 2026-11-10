@@ -89,7 +89,7 @@ export const removePhoto = action(z.object({}), async () => {
 });
 
 const id = z.string().min(1);
-const skillName = z.string().trim().min(1, "Type a skill first.").max(100);
+const skillName = z.string().trim().min(1, "请先输入技能。").max(100);
 
 /** Adds a skill (PRO-3). An existing one, in any case, is returned instead of a duplicate. */
 /** A skill group's name (#280): it leads a line on resumes ("Tools: Figma · Ahrefs"), so no ":" or "·". */
@@ -110,7 +110,7 @@ export const setSkillGroup = action(z.object({ id, group: skillGroup }), async (
 
 /** Renames a group: its skills move with it, into another group of that name if there is one (#280). */
 export const renameSkillGroup = action(
-  z.object({ from: skillGroup.pipe(z.string().min(1)), to: skillGroup.pipe(z.string().min(1, "Give the group a name.")) }),
+  z.object({ from: skillGroup.pipe(z.string().min(1)), to: skillGroup.pipe(z.string().min(1, "请为分组命名。")) }),
   async ({ from, to }) => {
     await prisma.skill.updateMany({ where: { group: from }, data: { group: to } });
     return null;
@@ -123,7 +123,7 @@ export const reorderSkills = action(z.object({ ids: z.array(id) }), async ({ ids
   await prisma.$transaction(async (tx) => {
     const known = new Set((await tx.skill.findMany({ select: { id: true } })).map((entry) => entry.id));
     if (ids.length !== known.size || new Set(ids).size !== ids.length || !ids.every((entryId) => known.has(entryId))) {
-      throw new ActionError("The list changed in the meantime. Reload the page and try again.");
+      throw new ActionError("列表在此期间发生了变化。请刷新页面后重试。");
     }
     for (const [sort, entryId] of ids.entries()) await tx.skill.update({ where: { id: entryId }, data: { sort } });
     await saveSettings({ skillOrder: "manual" }, tx);
@@ -149,7 +149,7 @@ const level = z.enum(LanguageLevel);
  * case, updates its level instead of adding a duplicate.
  */
 export const addLanguage = action(
-  z.object({ name: z.string().trim().min(1, "Type a language first.").max(100), level }),
+  z.object({ name: z.string().trim().min(1, "请先输入语言。").max(100), level }),
   async ({ name, level }) => {
     const existing = await prisma.language.findUnique({ where: { name } });
     const language = existing
@@ -467,7 +467,7 @@ export const reorderCertifications = action(z.object({ ids: z.array(id) }), asyn
   await prisma.$transaction(async (tx) => {
     const known = new Set((await tx.certification.findMany({ select: { id: true } })).map((entry) => entry.id));
     if (ids.length !== known.size || new Set(ids).size !== ids.length || !ids.every((entryId) => known.has(entryId))) {
-      throw new ActionError("The list changed in the meantime. Reload the page and try again.");
+      throw new ActionError("列表在此期间发生了变化。请刷新页面后重试。");
     }
     for (const [sort, entryId] of ids.entries()) await tx.certification.update({ where: { id: entryId }, data: { sort } });
   });
@@ -511,7 +511,7 @@ const revalidateSections = () => {
   revalidatePath("/resume");
 };
 
-const customSectionFields = { title: z.string().trim().min(1, "Give the section a name.").max(100), format: z.enum(CustomSectionFormat) };
+const customSectionFields = { title: z.string().trim().min(1, "请为版块命名。").max(100), format: z.enum(CustomSectionFormat) };
 
 /** "Add a section" (#298, #338), on the Profile page. */
 export const createCustomSection = action(z.object(customSectionFields), async (data) => {
@@ -559,7 +559,7 @@ export const restoreCustomSection = action(
   },
 );
 
-const SECTION_GONE = "That section no longer exists. Reload the page to see your sections.";
+const SECTION_GONE = "该版块已不存在。请刷新页面查看你的版块。";
 
 /** Autosaves a section's name and format. A blank name isn't saved: a resume's heading needs one. */
 export const saveCustomSection = action(
@@ -608,7 +608,7 @@ export const reorderCustomItems = action(z.object({ sectionId: id, ids: z.array(
   await prisma.$transaction(async (tx) => {
     const known = new Set((await tx.customItem.findMany({ where: { sectionId }, select: { id: true } })).map((entry) => entry.id));
     if (ids.length !== known.size || new Set(ids).size !== ids.length || !ids.every((entryId) => known.has(entryId))) {
-      throw new ActionError("The list changed in the meantime. Reload the page and try again.");
+      throw new ActionError("列表在此期间发生了变化。请刷新页面后重试。");
     }
     for (const [sort, entryId] of ids.entries()) await tx.customItem.update({ where: { id: entryId }, data: { sort } });
   });
@@ -663,7 +663,7 @@ export const reorderPublications = action(z.object({ ids: z.array(id) }), async 
   await prisma.$transaction(async (tx) => {
     const known = new Set((await tx.publication.findMany({ select: { id: true } })).map((entry) => entry.id));
     if (ids.length !== known.size || new Set(ids).size !== ids.length || !ids.every((entryId) => known.has(entryId))) {
-      throw new ActionError("The list changed in the meantime. Reload the page and try again.");
+      throw new ActionError("列表在此期间发生了变化。请刷新页面后重试。");
     }
     for (const [sort, entryId] of ids.entries()) await tx.publication.update({ where: { id: entryId }, data: { sort } });
   });
@@ -700,7 +700,7 @@ export const reorderEntries = action(z.object({ section, ids: z.array(id) }), as
     const table = entries(tx, section);
     const known = new Set((await table.list()).map((entry) => entry.id));
     if (ids.length !== known.size || new Set(ids).size !== ids.length || !ids.every((entryId) => known.has(entryId))) {
-      throw new ActionError("The list changed in the meantime. Reload the page and try again.");
+      throw new ActionError("列表在此期间发生了变化。请刷新页面后重试。");
     }
     for (const [sort, entryId] of ids.entries()) await table.setSort(entryId, sort);
     await saveSettings({ [ORDER_SETTING[section]]: "manual" }, tx);
@@ -727,13 +727,13 @@ export const applyProfileImport = action(
   async ({ jobId, mode }, { toast }) => {
     const job = await prisma.job.findUnique({ where: { id: jobId }, select: { type: true, status: true, result: true } });
     if (job?.type !== importProfileJob.type || job.status !== JobStatus.DONE) {
-      throw new ActionError("That resume isn't read yet, or it's no longer there. Choose the file again.");
+      throw new ActionError("这份简历还没有读取完成，或已不存在。请重新选择文件。");
     }
     const { profile } = importProfileJob.result.parse(job.result);
     await applyImportedProfile(prisma, profile, mode);
     await prisma.job.deleteMany({ where: { id: jobId } });
     revalidatePath("/", "layout");
-    toast(`${mode === "replace" ? "Your profile now holds" : "Added to your profile"}: ${importCounts(profile)}.`);
+    toast(`${mode === "replace" ? "你的档案现包含" : "已添加到你的档案"}：${importCounts(profile)}。`);
     return null;
   },
 );

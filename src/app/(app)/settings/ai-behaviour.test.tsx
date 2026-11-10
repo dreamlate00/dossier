@@ -27,9 +27,9 @@ describe("AI behaviour (E10-2)", () => {
       "Lower keeps drafts close to your own wording. Higher takes more liberties with phrasing, but never with facts.",
     );
     expect(screen.getByRole("radio", { name: "Balanced" })).toBeChecked();
-    expect(screen.getByRole("switch", { name: "Never invent experience" })).toHaveAttribute("aria-checked", "true");
-    expect(screen.getByRole("switch", { name: "Show what changed" })).toHaveAccessibleDescription(
-      "After each draft, list what was tailored compared with your base resume.",
+    expect(screen.getByRole("switch", { name: "绝不编造经历" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("switch", { name: "显示改动内容" })).toHaveAccessibleDescription(
+      "每份草稿之后，列出相对于基础简历定制了哪些内容。",
     );
   });
 
@@ -38,7 +38,7 @@ describe("AI behaviour (E10-2)", () => {
     render(<AiBehaviour initial={initial} />);
     await user.click(screen.getByRole("radio", { name: "Faithful" }));
     expect(updateSettings).toHaveBeenLastCalledWith({ creativity: "FAITHFUL" });
-    await user.click(screen.getByRole("switch", { name: "Show what changed" }));
+    await user.click(screen.getByRole("switch", { name: "显示改动内容" }));
     expect(updateSettings).toHaveBeenLastCalledWith({ showDiff: false });
   });
 
@@ -46,7 +46,7 @@ describe("AI behaviour (E10-2)", () => {
     const user = userEvent.setup();
     render(<AiBehaviour initial={initial} />);
     expect(screen.queryByText(/^Heads up/)).not.toBeInTheDocument();
-    await user.click(screen.getByRole("switch", { name: "Never invent experience" }));
+    await user.click(screen.getByRole("switch", { name: "绝不编造经历" }));
     expect(updateSettings).toHaveBeenLastCalledWith({ strict: false });
     expect(screen.getByRole("status")).toHaveTextContent("Heads up: drafts may now stretch beyond your profile. Double-check before sending.");
   });
@@ -55,8 +55,8 @@ describe("AI behaviour (E10-2)", () => {
     const user = userEvent.setup();
     vi.mocked(updateSettings).mockResolvedValueOnce({ ok: false, error: "Couldn't save." });
     render(<AiBehaviour initial={initial} />);
-    await user.click(screen.getByRole("switch", { name: "Show what changed" }));
-    expect(screen.getByRole("switch", { name: "Show what changed" })).toHaveAttribute("aria-checked", "true");
+    await user.click(screen.getByRole("switch", { name: "显示改动内容" }));
+    expect(screen.getByRole("switch", { name: "显示改动内容" })).toHaveAttribute("aria-checked", "true");
     expect(toast).toHaveBeenCalledWith("Couldn't save.");
   });
 });

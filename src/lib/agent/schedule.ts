@@ -70,7 +70,7 @@ export async function startDueRun(now = new Date()): Promise<string | null> {
 export async function resetInterruptedDrafts(): Promise<number> {
   const { count } = await prisma.agentCandidate.updateMany({
     where: { status: AgentCandidateStatus.DRAFTING },
-    data: { status: AgentCandidateStatus.SCORED, error: "Drafting was interrupted. Try again." },
+    data: { status: AgentCandidateStatus.SCORED, error: "草稿撰写已中断。请重试。" },
   });
   return count;
 }

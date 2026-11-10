@@ -65,19 +65,19 @@ describe("DocumentPreview", () => {
   it("shows the label and the page count above the page", () => {
     render(
       <DocumentPreview label="Editorial" meta={(pages) => `A4 · ${pages} page`}>
-        <article aria-label="Resume" />
+        <article aria-label="简历" />
       </DocumentPreview>,
     );
     expect(screen.getByText("Editorial")).toBeInTheDocument();
     expect(screen.getByText("A4 · 1 page")).toBeInTheDocument();
-    expect(screen.getByRole("article", { name: "Resume" })).toBeInTheDocument();
+    expect(screen.getByRole("article", { name: "简历" })).toBeInTheDocument();
   });
 
   it("shows a notice between the label row and the page, which can depend on the pages (E10-10)", () => {
     // A two-page resume, as laid out: the ref runs before the preview measures.
     render(
       <DocumentPreview label="Editorial" notice={(pages) => pages > 1 && <p>Runs over one page</p>}>
-        <article aria-label="Resume" ref={laidOut(905.14 * 2 + 32)} />
+        <article aria-label="简历" ref={laidOut(905.14 * 2 + 32)} />
       </DocumentPreview>,
     );
     expect(screen.getByText("Runs over one page")).toBeInTheDocument();
@@ -87,7 +87,7 @@ describe("DocumentPreview", () => {
     vi.spyOn(CSS, "supports").mockReturnValue(true);
     const { container } = render(
       <DocumentPreview label="Editorial" meta={(pages) => `A4 · ${pages} pages`}>
-        <article aria-label="Resume" ref={laidOut(905.14 * 2 + 32)} />
+        <article aria-label="简历" ref={laidOut(905.14 * 2 + 32)} />
       </DocumentPreview>,
     );
     expect(screen.getByText("A4 · 2 pages")).toBeInTheDocument();
@@ -100,7 +100,7 @@ describe("DocumentPreview", () => {
     vi.spyOn(CSS, "supports").mockReturnValue(false);
     const { container } = render(
       <DocumentPreview label="Editorial" meta={(pages) => `A4 · ${pages} pages`}>
-        <article aria-label="Resume" ref={laidOut(1000 * 2)} />
+        <article aria-label="简历" ref={laidOut(1000 * 2)} />
       </DocumentPreview>,
     );
     expect(screen.getByText("A4 · 3 pages")).toBeInTheDocument();

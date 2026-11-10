@@ -97,13 +97,13 @@ export const zipPdfsJob = defineJob({
     const documents = applications.flatMap((application) => application.documents.map(({ kind }) => ({ application, kind })));
 
     let done = 0;
-    await step(`Rendering ${documents.length} documents`);
+    await step(`正在渲染 ${documents.length} 份文档`);
     const rendered = await Promise.all(
       documents.map(async ({ application, kind }) => {
         signal.throwIfAborted();
         const pdf = await renderPdf(`/print/${kind === DocumentKind.RESUME ? "resume" : "letter"}/${application.id}`);
         done += 1;
-        await step(`Rendered ${done} of ${documents.length}`);
+        await step(`已渲染 ${done}/${documents.length}`);
         return { application, kind, pdf };
       }),
     );

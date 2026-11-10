@@ -75,7 +75,7 @@ export async function loadSearch(id?: string, { timeZone, now = new Date() }: { 
 /** "Show more": the next page from the search's own source, added to the kept search. */
 export async function showMoreFor(id: string): Promise<{ ok: true; postings: ShownPosting[]; next: string | null } | SearchProblem> {
   const search = await prisma.postingSearch.findUnique({ where: { id } });
-  if (!search) return { ok: false, problem: "changed", message: "That search is no longer kept. Search again." };
+  if (!search) return { ok: false, problem: "changed", message: "该搜索已不再保留。请重新搜索。" };
   if (!search.next) return { ok: true, postings: [], next: null };
   const answer = await askSource(queryOf(search.query), { source: search.source, next: search.next });
   if (!answer.ok) return answer;

@@ -18,14 +18,14 @@ import { appVersion } from "@/lib/version";
 // server's own network (SSRF), and it's limited in size, time and redirects.
 
 export const FETCH_MESSAGES = {
-  notWeb: "That link doesn't look like a web address.",
-  privateAddress: "Dossier doesn't fetch addresses on your own network. Paste the posting instead.",
-  unreachable: "The job site couldn't be reached. Without internet access, or if the site blocks it, paste the posting instead.",
-  failed: (status: number) => `The job site answered with an error (${status}). Paste the posting instead.`,
-  tooBig: "That page is too big to be a job posting. Paste the posting instead.",
-  notPage: "That link isn't a web page. Paste the posting instead.",
+  notWeb: "该链接不像是网页地址。",
+  privateAddress: "Dossier 不会抓取你本地网络中的地址。请改为粘贴职位描述。",
+  unreachable: "无法访问该招聘网站。若没有网络，或网站阻止访问，请改为粘贴职位描述。",
+  failed: (status: number) => `招聘网站返回错误（${status}）。请改为粘贴职位描述。`,
+  tooBig: "该页面太大，不像是职位描述。请改为粘贴职位描述。",
+  notPage: "该链接不是网页。请改为粘贴职位描述。",
   unreadable:
-    "There's no posting text on that page that Dossier can read: the site probably builds it in the browser. Paste the posting instead.",
+    "该页面上没有 Dossier 能读取的职位文本：网站可能是在浏览器中生成的。请改为粘贴职位描述。",
 };
 
 const TIMEOUT_MS = 10_000;

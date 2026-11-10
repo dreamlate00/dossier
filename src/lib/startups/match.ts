@@ -57,14 +57,14 @@ export function matchStartup(
   const skills = profile.skills.map((skill) => skill.name.trim()).filter((name) => name.length > 1 && !GENERIC.test(name));
   const hits = skills.filter((skill) => skillPattern(skill).test(text));
   score += Math.min(40, hits.slice(0, 2).length * 12 + hits.slice(2).length * 5);
-  if (hits.length > 0) reasons.push(`Mentions ${list(hits.slice(0, 4))} from your skills`);
+  if (hits.length > 0) reasons.push(`提到你技能中的 ${list(hits.slice(0, 4))}`);
 
   // The kind of work the profile does.
   const profileText = [profile.basics.headline, profile.basics.summary, ...profile.experience.map((role) => role.role), ...skills].join(" ");
   const field = FIELDS.find((entry) => entry.profile.test(profileText) && entry.startup.test(text));
   if (field) {
     score += 15;
-    reasons.push(`Hires for ${field.name} work, like yours`);
+    reasons.push(`招聘${field.name}方向的工作，与你的经历相似`);
   } else if (/\b(engineer|developer|engineering)\b/i.test(text)) {
     score += 5;
   }
@@ -80,19 +80,19 @@ export function matchStartup(
   }
   if (where.remote && where.remoteOpen === true) {
     score += 12;
-    reasons.push(place.countryName ? `Remote, open to ${place.countryName}` : "Remote from anywhere");
+    reasons.push(place.countryName ? `远程，面向${place.countryName}` : "任何地点均可远程");
   } else if (where.remote && where.remoteOpen === null) {
     score += 5;
-    reasons.push("Remote (where from isn't said)");
+    reasons.push("远程（未说明地区）");
   } else if (where.remote && where.remoteOnly) {
-    reasons.push(`Remote only for ${where.remoteOnly}`);
+    reasons.push(`仅限${where.remoteOnly}远程`);
   }
 
   // How fresh it is.
   const days = startup.postedAt ? (now.getTime() - Date.parse(startup.postedAt)) / 86_400_000 : Infinity;
   if (days <= 14) {
     score += 10;
-    reasons.push(days < 1 ? "Posted today" : days < 2 ? "Posted yesterday" : `Posted ${Math.round(days)} days ago`);
+    reasons.push(days < 1 ? "今天发布" : days < 2 ? "昨天发布" : `${Math.round(days)} 天前发布`);
   } else if (days <= 45) {
     score += 5;
   }
@@ -103,7 +103,7 @@ export function matchStartup(
   }
   if (startup.emails.some((email) => email.label === "Hiring" || email.label === "Founders")) {
     score += 5;
-    reasons.push("Publishes an address for applications");
+    reasons.push("公布了申请邮箱");
   }
 
   return { score: Math.max(0, Math.min(100, Math.round(score))), reasons };

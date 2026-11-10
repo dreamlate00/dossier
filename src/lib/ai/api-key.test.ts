@@ -50,7 +50,7 @@ describe("API key encryption", () => {
       decryptApiKey(encryptApiKey(KEY, "b".repeat(32)));
     } catch (error) {
       expect(String(error)).not.toContain(KEY);
-      expect((error as Error).message).toBe("Your saved API key can't be read. Please enter it again.");
+      expect((error as Error).message).toBe("保存的 API 密钥无法读取。请重新输入。");
     }
   });
 });

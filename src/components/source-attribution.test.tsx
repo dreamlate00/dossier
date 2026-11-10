@@ -42,7 +42,7 @@ describe("SourceAttribution", () => {
 
   it("is plain text for the Bundesagentur für Arbeit, and nothing for JSearch", () => {
     const { container, rerender } = render(<SourceAttribution source="ARBEITSAGENTUR" url="https://www.arbeitsagentur.de/jobsuche/jobdetail/1" />);
-    expect(screen.getByText("Source: Bundesagentur für Arbeit").tagName).toBe("P");
+    expect(screen.getByText("来源：德国联邦劳动局").tagName).toBe("P");
     rerender(<SourceAttribution source="ARBEITSAGENTUR" url="" placeholder />);
     expect(container).toBeEmptyDOMElement();
     rerender(<SourceAttribution source="JSEARCH" url="https://jobs.example/1" />);

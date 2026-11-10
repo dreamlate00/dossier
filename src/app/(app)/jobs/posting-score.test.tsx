@@ -60,19 +60,19 @@ describe("Score in Find jobs (#208)", () => {
   it("scores the open posting in the background and shows how it fits", async () => {
     const user = userEvent.setup();
     open([posting("a")]);
-    await user.click(screen.getByRole("button", { name: "Score" }));
+    await user.click(screen.getByRole("button", { name: "评分" }));
     expect(startScoringPosting).toHaveBeenCalledWith({ posting: expect.not.objectContaining({ state: expect.anything() }) });
-    expect(screen.getByRole("button", { name: "Scoring…" })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("button", { name: "正在评分…" })).toHaveAttribute("aria-disabled", "true");
 
     await waitFor(() => expect(jobs.listeners.has("score-job")).toBe(true));
-    finish({ status: "RUNNING", step: "Scoring it against your profile" });
-    expect(await screen.findByText("Scoring it against your profile")).toHaveAttribute("role", "status");
+    finish({ status: "RUNNING", step: "正在对照你的档案评分" });
+    expect(await screen.findByText("正在对照你的档案评分")).toHaveAttribute("role", "status");
     finish({ status: "DONE", result: fit });
 
     expect(await screen.findByText("Good fit · 78 of 100")).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Why it fits" })).toHaveTextContent("Built a design system at Northwind.");
     expect(screen.getByText("Dutch is required.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Score again" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "重新评分" })).toBeInTheDocument();
     // The list shows it too.
     expect(within(screen.getByRole("list", { name: "Postings" })).getByRole("img", { name: "Score 78 of 100" })).toBeInTheDocument();
   });
@@ -105,21 +105,21 @@ describe("Score in Find jobs (#208)", () => {
 
   it("says why when it can't score", async () => {
     const user = userEvent.setup();
-    vi.mocked(startScoringPosting).mockResolvedValueOnce({ ok: false, error: "Choose an AI provider in Settings → AI provider first." });
+    vi.mocked(startScoringPosting).mockResolvedValueOnce({ ok: false, error: "请先在 设置 → AI 服务 中选择 AI 服务。" });
     open([posting("a")]);
-    await user.click(screen.getByRole("button", { name: "Score" }));
-    expect(toast).toHaveBeenCalledWith("Choose an AI provider in Settings → AI provider first.");
-    expect(screen.getByRole("button", { name: "Score" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "评分" }));
+    expect(toast).toHaveBeenCalledWith("请先在 设置 → AI 服务 中选择 AI 服务。");
+    expect(screen.getByRole("button", { name: "评分" })).toBeInTheDocument();
   });
 
   it("says when the scoring itself failed", async () => {
     const user = userEvent.setup();
     open([posting("a")]);
-    await user.click(screen.getByRole("button", { name: "Score" }));
+    await user.click(screen.getByRole("button", { name: "评分" }));
     await waitFor(() => expect(jobs.listeners.has("score-job")).toBe(true));
     finish({ status: "FAILED", error: "The model's answer didn't come back in the expected shape. Try again." });
     await waitFor(() => expect(toast).toHaveBeenCalledWith("The model's answer didn't come back in the expected shape. Try again."));
-    expect(screen.getByRole("button", { name: "Score" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "评分" })).toBeInTheDocument();
   });
 });
 
@@ -130,12 +130,12 @@ describe("Score in Claude (#221)", () => {
     const windowOpen = vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
     vi.mocked(startScoringPosting).mockResolvedValueOnce({ ok: true, data: { handoff: "https://claude.ai/new?q=score" } });
     render(<PostingResults mode="saved" postings={[posting("a")]} today="2026-10-20T10:00:00.000Z" scoreInClaude />);
-    await user.click(screen.getByRole("button", { name: "Score" }));
+    await user.click(screen.getByRole("button", { name: "评分" }));
     expect(windowOpen).toHaveBeenCalledWith("about:blank", "_blank");
     expect(tab.location.href).toBe("https://claude.ai/new?q=score");
-    expect(toast).toHaveBeenCalledWith("Scoring it in Claude. Reload this page once Claude has saved the score.");
+    expect(toast).toHaveBeenCalledWith("正在 Claude 中评分。Claude 保存评分后请刷新此页面。");
     // Nothing is scoring here.
-    expect(screen.getByRole("button", { name: "Score" })).not.toHaveAttribute("aria-disabled");
+    expect(screen.getByRole("button", { name: "评分" })).not.toHaveAttribute("aria-disabled");
     windowOpen.mockRestore();
   });
 
@@ -144,9 +144,9 @@ describe("Score in Claude (#221)", () => {
     const tab = { closed: false, opener: {}, location: { href: "about:blank" }, close: vi.fn() };
     const windowOpen = vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
     render(<PostingResults mode="saved" postings={[posting("a")]} today="2026-10-20T10:00:00.000Z" scoreInClaude />);
-    await user.click(screen.getByRole("button", { name: "Score" }));
+    await user.click(screen.getByRole("button", { name: "评分" }));
     expect(tab.close).toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Scoring…" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "正在评分…" })).toBeInTheDocument();
     windowOpen.mockRestore();
   });
 });

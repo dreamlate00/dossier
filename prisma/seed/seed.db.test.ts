@@ -51,8 +51,8 @@ describe("demo seed", () => {
   it("loads Jane Doe's profile", async () => {
     await seedDemo(db, { now });
     expect(await basics()).toMatchObject({
-      name: "Jane Doe",
-      headline: "Senior Product Designer",
+      name: "张三",
+      headline: "高级产品设计师",
       dob: "1992-04-18",
       city: "Rotterdam",
       showAge: false,
@@ -132,17 +132,17 @@ describe("demo seed", () => {
     const units = (kind: string) => unitsSchema.parse(ledgerly.documents.find((document) => document.kind === kind)?.units);
     const [resume, letter] = [units("RESUME"), units("COVER_LETTER")];
     expect(resume.map((unit) => unit.label)).toEqual([
-      "Summary",
+      "简介",
       "Northwind Logistics role",
       "Fieldnote role",
       "Studio Brik role",
       "Tidewater design tokens project",
-      "Skills",
+      "技能",
       "MSc Design for Interaction",
       "BA Communication Design",
       "Certification “Certified Accessibility Specialist”",
       "Publication “Doe, J., & Vermeer, K. (2016). Trust in…”",
-      "Languages",
+      "语言",
     ]);
     const [publication] = await db.publication.findMany();
     expect(resume.find((unit) => unit.id === `publication:${publication.id}`)?.text).toBe(publication.citation);
@@ -167,6 +167,6 @@ describe("demo seed", () => {
     await seedDemo(db, { now, reset: true });
     expect(await db.application.count()).toBe(9);
     expect(await db.skill.count()).toBe(7);
-    expect((await basics()).name).toBe("Jane Doe");
+    expect((await basics()).name).toBe("张三");
   });
 });

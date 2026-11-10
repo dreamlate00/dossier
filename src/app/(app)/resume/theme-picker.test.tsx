@@ -6,7 +6,7 @@ import { BUILT_IN_THEMES, type ThemeData } from "@/lib/themes";
 
 import { ThemePicker } from "./theme-picker";
 
-const mine: ThemeData = { ...BUILT_IN_THEMES[0], id: "c1", name: "My theme", builtIn: false, accent: "#6b4f8a" };
+const mine: ThemeData = { ...BUILT_IN_THEMES[0], id: "c1", name: "我的主题", builtIn: false, accent: "#6b4f8a" };
 
 function renderPicker(activeId = "editorial") {
   const onSelect = vi.fn();

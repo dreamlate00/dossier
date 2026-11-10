@@ -19,7 +19,7 @@ export function MatchCard({
     <Card padding="none" className="flex flex-col px-7 pt-6 pb-3">
       <MatchRows match={match} requirements={requirements} onAddSkill={onAddSkill} />
       <p className="border-t border-line py-3 text-meta text-muted">
-        Gaps aren&apos;t dealbreakers. I&apos;ll never invent experience. The important ones get addressed honestly in your cover letter.
+        有差距并不代表没戏。我绝不会编造经历。重要的差距会在求职信中如实说明。
       </p>
     </Card>
   );

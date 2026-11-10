@@ -107,16 +107,16 @@ export function ProfileEditor({ initial, section, order, sections }: { initial: 
   return (
     <TrackSaveContext value={saves.track}>
       <PageHeader
-        title="Your profile"
-        description="Everything here feeds your resumes and cover letters. Fill in what you like. You can always come back to it."
+        title="你的个人档案"
+        description="这里的一切都会用于生成简历和求职信。按你的意愿填写，随时可以回来修改。"
         actions={
           <>
             <SavedIndicator status={saves.status} savedAt={saves.savedAt} />
             <Link href="/profile/import" className={buttonClassName("secondary")}>
-              Import from a resume
+              从简历导入
             </Link>
             <Link href="/resume" className={buttonClassName("primary", "md", "hover:text-on-primary")}>
-              See base resume →
+              查看基础简历 →
             </Link>
           </>
         }
@@ -131,7 +131,7 @@ export function ProfileEditor({ initial, section, order, sections }: { initial: 
             onMove={(rows) => void moveRows(rows)}
           />
           <p className="text-label text-pretty text-muted">
-            Drag to reorder. Resumes use this order unless one has its own, and two-column themes keep some sections in the sidebar.
+            拖动可调整顺序。简历默认使用此顺序，除非某份简历有自己的顺序；双栏主题会把部分版块放在侧栏。
           </p>
         </div>
 
@@ -139,8 +139,8 @@ export function ProfileEditor({ initial, section, order, sections }: { initial: 
           {section === "new" ? (
             <>
               <div className="flex flex-col gap-1.5">
-                <h2 className="font-serif text-section">Add a section</h2>
-                <p className="text-sm text-pretty text-muted">Awards, talks, memberships: anything the other sections don&apos;t cover. It goes on resumes as you write it.</p>
+                <h2 className="font-serif text-section">添加版块</h2>
+                <p className="text-sm text-pretty text-muted">奖项、演讲、会员资格：其他版块没覆盖的内容。它会按你写的内容出现在简历上。</p>
               </div>
               <AddSectionForm
                 onAdded={(added) => {
@@ -156,7 +156,7 @@ export function ProfileEditor({ initial, section, order, sections }: { initial: 
             <div className="flex flex-col gap-1.5">
               <h2 className="font-serif text-section">{current.title}</h2>
               <p className="text-sm text-pretty text-muted">
-                {current.optional && "Optional. "}
+                {current.optional && "选填。"}
                 {current.hint}
               </p>
             </div>
@@ -173,11 +173,11 @@ export function ProfileEditor({ initial, section, order, sections }: { initial: 
               )}
               {next ? (
                 <Link href={sectionHref(next.id)} className={buttonClassName("secondary", "md", "bg-card")}>
-                  Next: {next.label} →
+                  下一项：{next.label} →
                 </Link>
               ) : (
                 <Link href="/resume" className={buttonClassName("primary", "md", "hover:text-on-primary")}>
-                  Looks good. See my resume →
+                  完成，查看我的简历 →
                 </Link>
               )}
             </div>

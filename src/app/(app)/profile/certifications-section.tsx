@@ -13,7 +13,7 @@ import type { UpdateProfile } from "./skills-section";
 
 const optional = (label: string) => (
   <>
-    {label} <span className="font-normal text-muted">(optional)</span>
+    {label} <span className="font-normal text-muted">（选填）</span>
   </>
 );
 
@@ -35,43 +35,43 @@ function CertificationForm({
     <div className="grid grid-cols-2 gap-[18px]" onBlur={flush}>
       <Input
         className="col-span-2"
-        label="Certification"
-        placeholder="Certified Accessibility Specialist"
+        label="证书"
+        placeholder="认证无障碍专家"
         value={entry.name}
         onChange={(event) => set({ name: event.target.value })}
         autoFocus={autoFocus}
       />
       <Input
         className="col-span-2"
-        label="Issued by"
-        placeholder="Inclusive Design Institute"
+        label="颁发机构"
+        placeholder="无障碍设计学院"
         value={entry.issuer}
         onChange={(event) => set({ issuer: event.target.value })}
       />
-      <MonthYearField label="Obtained" value={{ month: entry.month, year: entry.year }} onChange={({ month, year }) => set({ month, year })} />
+      <MonthYearField label="获得时间" value={{ month: entry.month, year: entry.year }} onChange={({ month, year }) => set({ month, year })} />
       <MonthYearField
-        label="Expires"
+        label="有效期至"
         value={{ month: entry.expiryMonth, year: entry.expiryYear }}
         onChange={({ month, year }) => set({ expiryMonth: month, expiryYear: year })}
       />
-      <p className="col-span-2 -mt-2.5 text-label text-muted">Leave Expires empty when it doesn&apos;t run out. Resumes say how long it&apos;s valid.</p>
+      <p className="col-span-2 -mt-2.5 text-label text-muted">如果证书长期有效，请将“有效期至”留空。简历会注明有效期。</p>
       <Input
-        label={optional("Credential ID")}
+        label={optional("证书编号")}
         placeholder="IDI-20481"
         value={entry.credentialId}
         onChange={(event) => set({ credentialId: event.target.value })}
       />
       <Input
-        label={optional("Link")}
+        label={optional("链接")}
         placeholder="verify.example.org/IDI-20481"
-        hint="Where an employer can check it. On a PDF, the link can be clicked."
+        hint="雇主可以在这里验证。PDF 中的链接可以点击。"
         value={entry.link}
         onChange={(event) => set({ link: event.target.value })}
       />
       <Checkbox
         className="col-span-2"
-        label="Show on resumes"
-        hint="Off keeps it in your profile, but leaves it off every resume and out of what the AI reads."
+        label="在简历上显示"
+        hint="关闭后仍保留在档案中，但不会出现在任何简历上，AI 也不会读取。"
         checked={entry.onResumes}
         onChange={(event) => set({ onResumes: event.target.checked })}
       />
@@ -88,12 +88,12 @@ export function CertificationsSection({ profile, update }: { profile: ProfileDat
     <EntryList
       items={profile.certifications}
       setItems={(change) => update((current) => ({ ...current, certifications: change(current.certifications) }))}
-      addLabel="Add a certification"
+      addLabel="添加证书"
       ordering={{ mode: "manual", save: (ids) => reorderCertifications({ ids }) }}
       summary={(entry) => ({
-        title: entry.name.trim() || "New certification",
+        title: entry.name.trim() || "新证书",
         subtitle: entry.issuer.trim(),
-        meta: entry.onResumes ? formatMonthYear(entry.year, entry.month) || undefined : "Not on resumes",
+        meta: entry.onResumes ? formatMonthYear(entry.year, entry.month, { locale: "zh-CN" }) || undefined : "不在简历上显示",
       })}
       create={() => createCertification({})}
       remove={(entry) => removeCertification({ id: entry.id })}

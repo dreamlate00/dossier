@@ -4,32 +4,37 @@
 
 export type TextDirection = "ltr" | "rtl";
 
-type LanguageInfo = { name: string; tag: string; dir?: TextDirection };
+type LanguageInfo = { name: string; label?: string; tag: string; dir?: TextDirection };
 
 /** The built-in "Write documents in" list, in the prototype's order (`DOC_LANGS`). */
 export const DOCUMENT_LANGUAGES: readonly LanguageInfo[] = [
-  { name: "English", tag: "en" },
-  { name: "Dutch", tag: "nl" },
-  { name: "German", tag: "de" },
-  { name: "French", tag: "fr" },
-  { name: "Spanish", tag: "es" },
-  { name: "Italian", tag: "it" },
-  { name: "Portuguese", tag: "pt" },
-  { name: "Polish", tag: "pl" },
-  { name: "Swedish", tag: "sv" },
-  { name: "Danish", tag: "da" },
-  { name: "Norwegian", tag: "no" },
-  { name: "Finnish", tag: "fi" },
-  { name: "Czech", tag: "cs" },
-  { name: "Greek", tag: "el" },
-  { name: "Turkish", tag: "tr" },
-  { name: "Arabic", tag: "ar", dir: "rtl" },
-  { name: "Persian", tag: "fa", dir: "rtl" },
-  { name: "Hindi", tag: "hi" },
-  { name: "Chinese (Simplified)", tag: "zh-Hans" },
-  { name: "Japanese", tag: "ja" },
-  { name: "Korean", tag: "ko" },
+  { name: "English", label: "英语", tag: "en" },
+  { name: "Dutch", label: "荷兰语", tag: "nl" },
+  { name: "German", label: "德语", tag: "de" },
+  { name: "French", label: "法语", tag: "fr" },
+  { name: "Spanish", label: "西班牙语", tag: "es" },
+  { name: "Italian", label: "意大利语", tag: "it" },
+  { name: "Portuguese", label: "葡萄牙语", tag: "pt" },
+  { name: "Polish", label: "波兰语", tag: "pl" },
+  { name: "Swedish", label: "瑞典语", tag: "sv" },
+  { name: "Danish", label: "丹麦语", tag: "da" },
+  { name: "Norwegian", label: "挪威语", tag: "no" },
+  { name: "Finnish", label: "芬兰语", tag: "fi" },
+  { name: "Czech", label: "捷克语", tag: "cs" },
+  { name: "Greek", label: "希腊语", tag: "el" },
+  { name: "Turkish", label: "土耳其语", tag: "tr" },
+  { name: "Arabic", label: "阿拉伯语", tag: "ar", dir: "rtl" },
+  { name: "Persian", label: "波斯语", tag: "fa", dir: "rtl" },
+  { name: "Hindi", label: "印地语", tag: "hi" },
+  { name: "Chinese (Simplified)", label: "中文（简体）", tag: "zh-Hans" },
+  { name: "Japanese", label: "日语", tag: "ja" },
+  { name: "Korean", label: "韩语", tag: "ko" },
 ];
+
+/** The Chinese name for a language from the list; other names (custom ones) as they are. */
+export function documentLanguageLabel(name: string): string {
+  return DOCUMENT_LANGUAGES.find((language) => language.name === name)?.label ?? name;
+}
 
 /** Languages people may add with "Other language…" that are written right to left. */
 const OTHER_RIGHT_TO_LEFT: readonly LanguageInfo[] = [

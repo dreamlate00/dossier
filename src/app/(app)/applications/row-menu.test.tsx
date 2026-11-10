@@ -57,9 +57,9 @@ describe("archiving and deleting from a row (E9-5)", () => {
   it("archives with Undo on the toast", async () => {
     const user = userEvent.setup();
     open();
-    await user.click(within(await menu(user)).getByRole("menuitem", { name: "Archive" }));
+    await user.click(within(await menu(user)).getByRole("menuitem", { name: "归档" }));
     expect(setArchived).toHaveBeenCalledWith({ id: "quill", archived: true });
-    expect(toast).toHaveBeenCalledWith("Archived. It's off your board, and still counts on your dashboard.", {
+    expect(toast).toHaveBeenCalledWith("已归档。它已离开看板，但仍计入总览统计。", {
       action: expect.objectContaining({ label: "Undo" }),
     });
     vi.mocked(toast).mock.lastCall?.[1]?.action?.onClick();
@@ -70,7 +70,7 @@ describe("archiving and deleting from a row (E9-5)", () => {
     const user = userEvent.setup();
     open({ rows: [row("quill", { archived: true })], params: { ...params, archived: true }, archivedCount: 1 });
     expect(screen.getByText("Archived")).toBeInTheDocument();
-    await user.click(within(await menu(user)).getByRole("menuitem", { name: "Unarchive" }));
+    await user.click(within(await menu(user)).getByRole("menuitem", { name: "取消归档" }));
     expect(setArchived).toHaveBeenCalledWith({ id: "quill", archived: false });
   });
 
@@ -78,14 +78,14 @@ describe("archiving and deleting from a row (E9-5)", () => {
     const user = userEvent.setup();
     open();
     await user.click(within(await menu(user)).getByRole("menuitem", { name: "Delete…" }));
-    const dialog = screen.getByRole("alertdialog", { name: "Delete this application?" });
+    const dialog = screen.getByRole("alertdialog", { name: "删除这份申请？" });
     expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
     await user.click(within(dialog).getByText(/can't be undone/));
     expect(router.push).not.toHaveBeenCalled();
 
     await user.click(within(dialog).getByRole("button", { name: "Delete application" }));
     expect(deleteApplication).toHaveBeenCalledWith({ id: "quill" });
-    expect(toast).toHaveBeenCalledWith("Application deleted.");
+    expect(toast).toHaveBeenCalledWith("申请已删除。");
   });
 
   it("cancels a delete", async () => {

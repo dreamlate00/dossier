@@ -1,14 +1,17 @@
-// Dates as the app shows them: "27 Sep 2026", or "3 Oct" within the current year.
+// Dates as the app shows them: "2026年9月27日", or "10月3日" within the current year.
 
-/** Day, short month ("Sep", as en-US has it; en-GB now says "Sept") and optionally the year. */
+/** Day and month, with the year when asked. */
 function format(date: Date, { year, timeZone }: { year: boolean; timeZone?: string }): string {
-  const parts = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short", year: "numeric", timeZone }).formatToParts(date);
-  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((entry) => entry.type === type)?.value ?? "";
-  return [part("day"), part("month"), year ? part("year") : ""].filter(Boolean).join(" ");
+  return new Intl.DateTimeFormat("zh-CN", {
+    year: year ? "numeric" : undefined,
+    month: "long",
+    day: "numeric",
+    timeZone,
+  }).format(date);
 }
 
 /**
- * "15 Oct 2026" for a calendar date stored at UTC midnight, such as a
+ * "2026年10月15日" for a calendar date stored at UTC midnight, such as a
  * deadline, so it's the same day wherever it's shown.
  */
 export function formatCalendarDate(date: Date): string {
@@ -16,7 +19,7 @@ export function formatCalendarDate(date: Date): string {
 }
 
 /**
- * "27 Sep 2026" for a moment, such as when something was created, in the
+ * "2026年9月27日" for a moment, such as when something was created, in the
  * server's time zone (the TZ variable). Call it on the server, so the page
  * shows the same day as it was rendered with.
  */
@@ -24,17 +27,17 @@ export function formatDate(date: Date): string {
   return format(date, { year: true });
 }
 
-/** "3 Oct" when it's in the same year as `now`, otherwise "3 Oct 2025"; in the server's time zone. */
+/** "10月3日" when it's in the same year as `now`, otherwise "2025年10月3日"; in the server's time zone. */
 export function formatShortDate(date: Date, now = new Date()): string {
   return format(date, { year: date.getFullYear() !== now.getFullYear() });
 }
 
-/** "3 Oct" for a calendar date (UTC midnight) in the same year as `now`, otherwise "3 Oct 2027". */
+/** "10月3日" for a calendar date (UTC midnight) in the same year as `now`, otherwise "2027年10月3日". */
 export function formatShortCalendarDate(date: Date, now = new Date()): string {
   return format(date, { year: date.getUTCFullYear() !== now.getFullYear(), timeZone: "UTC" });
 }
 
-// ─── Moments in the user's time zone ─────────────────────────────────────────
+// ─── Moments in the user's time zone ────────────────────────────────────────
 // For times the user picked, such as an interview (E9-9): shown in the time
 // zone the browser reports (see src/lib/time-zone.ts), the server's when not given.
 
@@ -77,17 +80,17 @@ export function isoInZone(date: Date, timeZone: string): string {
 
 /** "14:00" in a time zone. */
 export function formatTime(date: Date, timeZone?: string): string {
-  return new Intl.DateTimeFormat("en-US", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone }).format(date);
+  return new Intl.DateTimeFormat("zh-CN", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone }).format(date);
 }
 
-/** "Thu 8 Oct" in a time zone, with the year when it isn't the same as `now`'s. */
+/** "10月8日 周四" in a time zone, with the year when it isn't the same as `now`'s. */
 export function formatDay(date: Date, timeZone?: string, now = new Date()): string {
   const year = new Date(dayIn(date, timeZone)).getUTCFullYear() !== new Date(dayIn(now, timeZone)).getUTCFullYear();
-  const weekday = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone }).format(date);
-  return `${weekday} ${format(date, { year, timeZone })}`;
+  const weekday = new Intl.DateTimeFormat("zh-CN", { weekday: "short", timeZone }).format(date);
+  return `${format(date, { year, timeZone })} ${weekday}`;
 }
 
-/** "Thu 8 Oct, 14:00" in a time zone, with the year when it isn't the same as `now`'s. */
+/** "10月8日 周四, 14:00" in a time zone, with the year when it isn't the same as `now`'s. */
 export function formatDateTime(date: Date, timeZone?: string, now = new Date()): string {
   return `${formatDay(date, timeZone, now)}, ${formatTime(date, timeZone)}`;
 }

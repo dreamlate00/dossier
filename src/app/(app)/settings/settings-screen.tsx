@@ -21,12 +21,12 @@ export function SettingsScreen({ section, children }: { section: SettingsSection
   return (
     <TrackSaveContext value={saves.track}>
       <PageHeader
-        title="Settings"
-        description="It's your server, so it's your call. Choose which AI writes for you, set your document defaults, and take your data with you whenever you like."
+        title="设置"
+        description="这是你自己的服务器，由你决定。选择用哪个 AI 为你撰写、设置文档默认值，并随时导出你的数据。"
         actions={<SavedIndicator status={saves.status} savedAt={saves.savedAt} />}
       />
       <div className="flex flex-wrap items-start gap-x-12 gap-y-8 px-10 pb-20">
-        <nav aria-label="Settings sections" className="flex max-w-[220px] min-w-[200px] flex-[1_1_200px] flex-col gap-0.5">
+        <nav aria-label="设置分区" className="flex max-w-[220px] min-w-[200px] flex-[1_1_200px] flex-col gap-0.5">
           {SETTINGS_SECTIONS.map((entry) => (
             <Link
               key={entry.id}

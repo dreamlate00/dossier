@@ -24,7 +24,7 @@ beforeEach(() => resetDatabase(prisma()));
 afterAll(() => prisma().$disconnect());
 
 const basics = {
-  name: "Jane Doe", headline: "", email: "", phone: "", dob: "1992-04-18", website: "",
+  name: "张三", headline: "", email: "", phone: "", dob: "1992-04-18", website: "",
   address: "", city: "", country: "", linkedin: "", summary: "", showAge: true,
 };
 
@@ -34,13 +34,13 @@ describe("profile actions", () => {
     await expect(saveBasics(basics)).resolves.toEqual({ ok: true, data: null });
     expect(await fields()).toEqual([
       { key: "dob", value: "1992-04-18" },
-      { key: "name", value: "Jane Doe" },
+      { key: "name", value: "张三" },
       { key: "showAge", value: "true" },
     ]);
     expect((await loadProfile()).basics).toEqual(basics);
 
     await saveBasics({ ...basics, dob: "", showAge: false });
-    expect(await fields()).toEqual([{ key: "name", value: "Jane Doe" }]);
+    expect(await fields()).toEqual([{ key: "name", value: "张三" }]);
   });
 
   it("adds skills in order and ignores duplicates in any case", async () => {
@@ -52,7 +52,7 @@ describe("profile actions", () => {
 
     const skills = await prisma().skill.findMany({ orderBy: { sort: "asc" } });
     expect(skills.map((skill) => skill.name)).toEqual(["Figma", "User research"]);
-    expect(await addSkill({ name: "   " })).toMatchObject({ ok: false, fieldErrors: { name: ["Type a skill first."] } });
+    expect(await addSkill({ name: "   " })).toMatchObject({ ok: false, fieldErrors: { name: ["请先输入技能。"] } });
   });
 
   it("saves an order of skills set by hand, which tailored resumes then keep (public issue 62)", async () => {
@@ -91,8 +91,8 @@ describe("profile actions", () => {
       { name: "User research", group: "Research" },
     ]);
 
-    expect(await addSkill({ name: "Ahrefs", group: "Tools: SEO" })).toMatchObject({ ok: false, fieldErrors: { group: ["A group's name can't have “:” or “·” in it."] } });
-    expect(await renameSkillGroup({ from: "Interface", to: " " })).toMatchObject({ ok: false, fieldErrors: { to: ["Give the group a name."] } });
+    expect(await addSkill({ name: "Ahrefs", group: "Tools: SEO" })).toMatchObject({ ok: false, fieldErrors: { group: ["分组名称不能包含“:”或“·”。"] } });
+    expect(await renameSkillGroup({ from: "Interface", to: " " })).toMatchObject({ ok: false, fieldErrors: { to: ["请为分组命名。"] } });
   });
 
   it("detaches a removed skill from every role", async () => {
@@ -132,7 +132,7 @@ describe("profile actions", () => {
 
     expect(created.data.descriptor).toBe("");
     expect(created.data.volunteering).toBe(false);
-    const entry = { ...created.data, role: "Product Designer", company: "Fieldnote", descriptor: "Note-taking app, 20 people", startYear: 2018, startMonth: 6, endYear: 2021, endMonth: 2 };
+    const entry = { ...created.data, role: "产品设计师", company: "Fieldnote", descriptor: "Note-taking app, 20 people", startYear: 2018, startMonth: 6, endYear: 2021, endMonth: 2 };
     await saveExperience(entry);
     await setRoleVolunteering({ id: entry.id, volunteering: true });
     expect(await prisma().experience.findUniqueOrThrow({ where: { id: entry.id } })).toMatchObject({ volunteering: true });
@@ -151,7 +151,7 @@ describe("profile actions", () => {
     // Undo: the role comes back with links to the skills that still exist.
     await prisma().skill.delete({ where: { id: research.id } });
     const restored = await restoreExperience({ ...entry, skillIds: [figma.id, research.id] });
-    expect(restored).toMatchObject({ ok: true, data: { id: entry.id, role: "Product Designer", skillIds: [figma.id] } });
+    expect(restored).toMatchObject({ ok: true, data: { id: entry.id, role: "产品设计师", skillIds: [figma.id] } });
     expect(await prisma().experience.findUniqueOrThrow({ where: { id: entry.id } })).toMatchObject({
       company: "Fieldnote",
       descriptor: "Note-taking app, 20 people",
@@ -193,7 +193,7 @@ describe("profile actions", () => {
     if (!created.ok) throw new Error(created.error);
     expect(created.data).toMatchObject({ name: "", link: "", bullets: "", current: false, skillIds: [] });
 
-    const entry = { ...created.data, name: "Churn predictor", link: "github.com/jane/churn", bullets: "Trained a model\nShipped a dashboard", startYear: 2025, startMonth: 2, current: true };
+    const entry = { ...created.data, name: "流失预测器", link: "github.com/jane/churn", bullets: "Trained a model\nShipped a dashboard", startYear: 2025, startMonth: 2, current: true };
     expect(await saveProject(entry)).toEqual({ ok: true, data: null });
     await setProjectSkill({ projectId: entry.id, skillId: python.id, attached: true });
     await setProjectSkill({ projectId: entry.id, skillId: python.id, attached: true }); // twice is fine
@@ -213,7 +213,7 @@ describe("profile actions", () => {
     // Undo: the project comes back with links to the skills that still exist.
     await prisma().skill.delete({ where: { id: pandas.id } });
     const restored = await restoreProject({ ...entry, skillIds: [python.id, pandas.id] });
-    expect(restored).toMatchObject({ ok: true, data: { id: entry.id, name: "Churn predictor", skillIds: [python.id] } });
+    expect(restored).toMatchObject({ ok: true, data: { id: entry.id, name: "流失预测器", skillIds: [python.id] } });
     // Removing a skill detaches it from projects too.
     await removeSkill({ id: python.id });
     expect(await prisma().projectSkill.count()).toBe(0);
@@ -225,7 +225,7 @@ describe("profile actions", () => {
     if (!school.ok || !person.ok) throw new Error("create failed");
 
     const degree = { ...school.data, degree: "MSc", school: "TU Delft", startYear: 2013, endYear: 2015 };
-    const reference = { ...person.data, name: "Jane Doe", email: "jane.doe@example.com" };
+    const reference = { ...person.data, name: "张三", email: "jane.doe@example.com" };
     await saveEducation(degree);
     await saveReference(reference);
     expect(await prisma().education.findUniqueOrThrow({ where: { id: degree.id } })).toMatchObject({ school: "TU Delft", endYear: 2015 });
@@ -235,7 +235,7 @@ describe("profile actions", () => {
     expect(await prisma().education.count() + await prisma().reference.count()).toBe(0);
 
     await expect(restoreEducation(degree)).resolves.toMatchObject({ ok: true, data: { degree: "MSc" } });
-    await expect(restoreReference(reference)).resolves.toMatchObject({ ok: true, data: { name: "Jane Doe" } });
+    await expect(restoreReference(reference)).resolves.toMatchObject({ ok: true, data: { name: "张三" } });
     expect(await prisma().reference.findUniqueOrThrow({ where: { id: reference.id } })).toMatchObject({ email: "jane.doe@example.com" });
   });
 });
@@ -277,26 +277,26 @@ describe("custom sections (#298)", () => {
     expect(await createCustomSection({ title: "  ", format: "LINES" })).toMatchObject({ ok: false });
     const created = await createCustomSection({ title: " Awards ", format: "LINES" });
     if (!created.ok) throw new Error("not created");
-    expect(await prisma().customSection.findUnique({ where: { id: created.data } })).toMatchObject({ title: "Awards", format: "LINES" });
+    expect(await prisma().customSection.findUnique({ where: { id: created.data } })).toMatchObject({ title: "奖项", format: "LINES" });
   });
 
   it("deletes a section with its items, and Undo brings back both with their ids", async () => {
-    const created = await createCustomSection({ title: "Awards", format: "LINES" });
+    const created = await createCustomSection({ title: "奖项", format: "LINES" });
     if (!created.ok) throw new Error("not created");
     await prisma().customItem.create({ data: { id: "i1", sectionId: created.data, title: "Best Paper" } });
     await deleteCustomSection({ id: created.data });
     expect(await prisma().customItem.count()).toBe(0);
 
     const item = { id: "i1", title: "Best Paper", subtitle: "", startYear: null, startMonth: null, endYear: null, endMonth: null, current: false, details: "", link: "", onResumes: true };
-    await restoreCustomSection({ id: created.data, title: "Awards", format: "LINES", items: [item] });
-    expect(await prisma().customSection.findUnique({ where: { id: created.data }, include: { items: true } })).toMatchObject({ title: "Awards", items: [{ id: "i1", title: "Best Paper" }] });
+    await restoreCustomSection({ id: created.data, title: "奖项", format: "LINES", items: [item] });
+    expect(await prisma().customSection.findUnique({ where: { id: created.data }, include: { items: true } })).toMatchObject({ title: "奖项", items: [{ id: "i1", title: "Best Paper" }] });
   });
   const fieldsOf = (item: Awaited<ReturnType<typeof items>>[number]) => ({ ...item, sectionId: "s1" });
   const resumeOf = async (applicationId: string) =>
     (await prisma().document.findUniqueOrThrow({ where: { applicationId_kind: { applicationId, kind: "RESUME" } } })).units as { id: string; text: string }[];
 
   beforeEach(async () => {
-    await prisma().customSection.create({ data: { id: "s1", title: "Awards", format: "ENTRIES" } });
+    await prisma().customSection.create({ data: { id: "s1", title: "奖项", format: "至今" } });
   });
 
   it("adds items at the end, saves, reorders, removes and restores them", async () => {
@@ -322,27 +322,27 @@ describe("custom sections (#298)", () => {
 
   it("keeps a section's name when it's left blank", async () => {
     await saveCustomSection({ id: "s1", title: "  ", format: "LINES" });
-    expect((await loadProfile()).customSections[0]).toMatchObject({ title: "Awards", format: "LINES" });
+    expect((await loadProfile()).customSections[0]).toMatchObject({ title: "奖项", format: "LINES" });
   });
 
   it("gives drafts that hold the section its parts in the new format, and leaves sent resumes alone", async () => {
     const item = await createCustomItem({ sectionId: "s1", title: "Best Paper" });
     if (!item.ok) throw new Error("not created");
     await saveCustomItem(fieldsOf({ ...item.data, details: "Out of 900" }));
-    const units = [{ id: "summary", label: "Summary", text: "Hello" }, { id: `custom-entry:${item.data.id}`, label: "Best Paper", text: "Edited by hand" }, { id: "skills", label: "Skills", text: "Figma" }];
+    const units = [{ id: "summary", label: "简介", text: "Hello" }, { id: `custom-entry:${item.data.id}`, label: "Best Paper", text: "Edited by hand" }, { id: "skills", label: "技能", text: "Figma" }];
     const create = (id: string, sentAt: Date | null) =>
       prisma().application.create({ data: { id, status: sentAt ? "SENT" : "DRAFT", sentAt, documents: { create: { kind: "RESUME", units } } } });
     await create("draft", null);
     await create("sent", new Date());
-    await prisma().application.create({ data: { id: "other", documents: { create: { kind: "RESUME", units: [{ id: "summary", label: "Summary", text: "Hi" }] } } } });
+    await prisma().application.create({ data: { id: "other", documents: { create: { kind: "RESUME", units: [{ id: "summary", label: "简介", text: "Hi" }] } } } });
 
-    await saveCustomSection({ id: "s1", title: "Awards", format: "LINES" });
+    await saveCustomSection({ id: "s1", title: "奖项", format: "LINES" });
     expect(await resumeOf("draft")).toEqual([units[0], { id: `custom-line:${item.data.id}`, label: "Best Paper", text: "Best Paper" }, units[2]]);
     expect(await resumeOf("sent")).toEqual(units);
-    expect(await resumeOf("other")).toEqual([{ id: "summary", label: "Summary", text: "Hi" }]);
+    expect(await resumeOf("other")).toEqual([{ id: "summary", label: "简介", text: "Hi" }]);
 
-    await saveCustomSection({ id: "s1", title: "Awards", format: "INLINE" });
-    expect((await resumeOf("draft"))[1]).toEqual({ id: "custom-inline:s1", label: "Awards", text: "Best Paper" });
+    await saveCustomSection({ id: "s1", title: "奖项", format: "INLINE" });
+    expect((await resumeOf("draft"))[1]).toEqual({ id: "custom-inline:s1", label: "奖项", text: "Best Paper" });
   });
 });
 
@@ -367,8 +367,8 @@ describe("certifications (#293)", () => {
 
     const entry = {
       ...newer.data,
-      name: "Certified Accessibility Specialist",
-      issuer: "Inclusive Design Institute",
+      name: "认证无障碍专家",
+      issuer: "无障碍设计学院",
       year: 2022,
       month: 6,
       expiryYear: 2028,
@@ -432,7 +432,7 @@ describe("the photo (#224)", () => {
   it("stays when the basics are saved", async () => {
     await savePhoto({ src: png, onResumes: true });
     const basics = (await loadProfile()).basics;
-    await saveBasics({ ...basics, name: "Jane Doe" });
+    await saveBasics({ ...basics, name: "张三" });
     expect((await loadProfile()).photo).toEqual({ src: png, onResumes: true });
   });
 });
@@ -506,7 +506,7 @@ describe("ordering experience and education (E4-9)", () => {
     const one = await role("One", 2020);
     await role("Two", 2019);
     const result = await reorderEntries({ section: "experience", ids: [one] });
-    expect(result).toEqual({ ok: false, error: "The list changed in the meantime. Reload the page and try again." });
+    expect(result).toEqual({ ok: false, error: "列表在此期间发生了变化。请刷新页面后重试。" });
     expect(await prisma().setting.findUnique({ where: { key: "experienceOrder" } })).toBeNull();
     expect(await reorderEntries({ section: "experience", ids: [one, one] })).toMatchObject({ ok: false });
   });
@@ -551,7 +551,7 @@ describe("applying a profile read from a resume (E4-10)", () => {
     for (const job of [running, other]) {
       expect(await applyProfileImport({ jobId: job.id, mode: "replace" })).toEqual({
         ok: false,
-        error: "That resume isn't read yet, or it's no longer there. Choose the file again.",
+        error: "这份简历还没有读取完成，或已不存在。请重新选择文件。",
       });
     }
   });

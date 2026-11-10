@@ -26,12 +26,12 @@ export type ChatEntry = {
 export type ChatTarget = { label: string; name: string };
 
 const SUBTITLES: Record<Tab, string> = {
-  resume: "Ask for changes to your tailored resume. I'll only use what's in your profile.",
-  letter: "Ask for changes to your cover letter. I'll only use what's in your profile.",
-  email: "Ask for changes to your email. I'll only use what's in your profile.",
-  conversation: "Answers to employers are drafted right in the conversation.",
-  posting: "Switch to the resume, cover letter or email to make changes.",
-  notes: "Switch to the resume, cover letter or email to make changes.",
+  resume: "在这里提出对定制简历的修改。我只会使用你档案中的内容。",
+  letter: "在这里提出对求职信的修改。我只会使用你档案中的内容。",
+  email: "在这里提出对邮件的修改。我只会使用你档案中的内容。",
+  conversation: "给雇主的回复可直接在沟通记录中起草。",
+  posting: "切换到简历、求职信或邮件标签进行修改。",
+  notes: "切换到简历、求职信或邮件标签进行修改。",
 };
 
 /**
@@ -87,13 +87,13 @@ export function RefinePanel({
       <div className="flex h-[min(100dvh,680px)] flex-col @min-[780px]:h-full">
         <div className="flex flex-col gap-1 px-6 pt-[26px] pb-3.5">
           <h2 id="refine-heading" className="text-[15px] font-medium">
-            Refine with AI
+            用 AI 微调
           </h2>
           <p className="text-meta leading-[1.45] text-muted">{SUBTITLES[tab]}</p>
         </div>
 
         {/* column-reverse keeps the newest message in view. Focusable, so it scrolls from the keyboard too (E11-3). */}
-        <div role="log" aria-label="Conversation" tabIndex={0} className="flex min-h-0 flex-1 flex-col-reverse overflow-auto px-6">
+        <div role="log" aria-label="对话" tabIndex={0} className="flex min-h-0 flex-1 flex-col-reverse overflow-auto px-6">
           <div className="flex flex-col gap-3.5 pt-1.5 pb-4">
             {messages.map((message) => (
               <div key={message.id} className={cn("flex flex-col gap-[5px]", message.role === "USER" ? "items-end" : "items-start")}>
@@ -101,16 +101,16 @@ export function RefinePanel({
                 {children?.(message)}
               </div>
             ))}
-            {thinking && <p className="pl-1 text-meta text-muted">Thinking…</p>}
+            {thinking && <p className="pl-1 text-meta text-muted">思考中…</p>}
           </div>
         </div>
 
         <div className="flex flex-col gap-2.5 border-t border-line px-6 pt-3.5 pb-6">
           {!aiReady && tab !== "posting" && (
             <p className="text-meta text-muted">
-              Refining needs an AI provider.{" "}
+              微调需要 AI 服务。{" "}
               <Link href="/settings?section=ai" className="font-medium text-ink underline underline-offset-2">
-                Choose one in Settings
+                在设置中选择
               </Link>
             </p>
           )}
@@ -133,10 +133,10 @@ export function RefinePanel({
             {target && (
               <div className="flex">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-track py-1 pr-1.5 pl-2.5 text-label">
-                  About: {target.label}
+                  关于：{target.label}
                   <button
                     type="button"
-                    aria-label={`Stop asking about the ${target.name}`}
+                    aria-label={`不再针对${target.name}提问`}
                     onClick={onClearTarget}
                     className="rounded-full px-1 text-[13px] leading-none text-muted hover:text-ink"
                   >
@@ -147,10 +147,10 @@ export function RefinePanel({
             )}
             <textarea
               ref={input}
-              aria-label="Ask for a change"
+              aria-label="请求修改"
               rows={2}
               value={draft}
-              placeholder={target ? `What should change in the ${target.name}?` : "Ask for a change, e.g. “sound more confident”"}
+              placeholder={target ? `${target.name}要改什么？` : "提出修改，例如“语气更自信一些”"}
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={(event) => {
                 // Enter sends, Shift+Enter starts a new line; not while an input method is composing.
@@ -162,9 +162,9 @@ export function RefinePanel({
               className="w-full resize-none bg-transparent text-sm leading-normal text-ink outline-none placeholder:text-muted"
             />
             <div className="flex items-center justify-between">
-              <span className="text-xs text-muted">Enter to send</span>
+              <span className="text-xs text-muted">回车发送</span>
               <Button size="sm" className="px-3.5 py-[7px]" aria-disabled={thinking || !draft.trim() || undefined} onClick={() => void send(draft)}>
-                Send
+                发送
               </Button>
             </div>
           </div>
@@ -179,7 +179,7 @@ function Bubble({ message }: { message: ChatEntry }) {
   if (message.role === "USER") {
     return (
       <div className="max-w-[92%] rounded-card border border-primary bg-primary px-3.5 py-[11px] text-[13.5px] leading-[1.55] text-pretty whitespace-pre-wrap text-on-primary">
-        {message.targetUnit && <p className="mb-1 text-xs opacity-70">About: {message.targetUnit}</p>}
+        {message.targetUnit && <p className="mb-1 text-xs opacity-70">关于：{message.targetUnit}</p>}
         {message.text}
       </div>
     );

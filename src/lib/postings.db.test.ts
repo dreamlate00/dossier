@@ -127,7 +127,7 @@ describe("postingStates", () => {
     const earlier = await prisma().application.create({
       data: { title: "Pasted earlier", postingUrl: "https://linkedin.com/jobs/view/123/?utm_source=newsletter" },
     });
-    await prisma().application.create({ data: { title: "No link" } });
+    await prisma().application.create({ data: { title: "无链接" } });
     const states = await postingStates([found]);
     expect(states.get("JSEARCH:job-1")).toMatchObject({ postingId: null, applicationId: earlier.id });
   });

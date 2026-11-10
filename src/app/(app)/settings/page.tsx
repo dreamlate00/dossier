@@ -40,7 +40,7 @@ import { ConnectorSection } from "./connector-section";
 import { settingsSectionFromParam } from "./sections";
 import { SettingsScreen } from "./settings-screen";
 
-export const metadata: Metadata = { title: "Settings" };
+export const metadata: Metadata = { title: "设置" };
 
 /** Settings (PRD §6.8); the section is in `?section=` (E10-1). */
 export default async function SettingsPage({ searchParams }: PageProps<"/settings">) {
@@ -165,9 +165,9 @@ async function filePreview() {
     prisma.application.findFirst({ where: { awaitingReview: false }, orderBy: { createdAt: "desc" }, select: { company: true, role: true } }),
   ]);
   return {
-    name: name.trim() || "Jane Doe",
+    name: name.trim() || "李小明",
     company: latest?.company.trim() || "Ledgerly",
-    role: latest?.role.trim() || "Senior Product Designer",
+    role: latest?.role.trim() || "高级产品设计师",
   };
 }
 
@@ -197,12 +197,12 @@ async function aboutFacts(): Promise<AboutFacts> {
     prisma.application.count({ where: { awaitingReview: false } }),
   ]);
   return [
-    { label: "Version", value: appVersion },
-    { label: "Server", value: host },
-    { label: "Database", value: `${sqlite ? "SQLite" : "PostgreSQL"} · ${formatBytes(Number(database.size))}` },
-    { label: "Sign-in", value: isDesktopApp() ? "none, on this computer" : "set via DOSSIER_PASSWORD" },
+    { label: "版本", value: appVersion },
+    { label: "服务器", value: host },
+    { label: "数据库", value: `${sqlite ? "SQLite" : "PostgreSQL"} · ${formatBytes(Number(database.size))}` },
+    { label: "登录方式", value: isDesktopApp() ? "本机无需密码" : "通过 DOSSIER_PASSWORD 设置" },
     { label: "AI", value: [providerOption(ai.provider).name, ai.model].filter(Boolean).join(" · ") },
-    { label: "Applications", value: String(applications) },
+    { label: "申请数", value: String(applications) },
   ];
 }
 

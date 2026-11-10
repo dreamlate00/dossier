@@ -69,7 +69,7 @@ export const saveGoogleSettings = action(
     bufferMinutes: z.number().int().min(0).max(120).optional(),
   }),
   async ({ workTimeZone, workDays, ...changes }) => {
-    if (changes.workStart && changes.workEnd && changes.workStart >= changes.workEnd) throw new ActionError("The working day has to end after it starts.");
+    if (changes.workStart && changes.workEnd && changes.workStart >= changes.workEnd) throw new ActionError("工作日的结束时间必须晚于开始时间。");
     await saveSettings({
       ...changes,
       ...(workDays ? { workDays: [...new Set(workDays)].sort((a, b) => a - b) } : {}),
@@ -116,7 +116,7 @@ export const saveGoogleClient = action(
 export const disconnectGoogleAccount = action(z.object({}), async (_, { toast }) => {
   await google(disconnectGoogle);
   revalidatePath("/settings");
-  toast("Disconnected from Google.");
+  toast("已断开 Google 连接。");
   return null;
 });
 
@@ -124,9 +124,9 @@ export const disconnectGoogleAccount = action(z.object({}), async (_, { toast })
 export const checkInbox = action(z.object({}), async (_, { toast }) => {
   const result = await google(checkInboxNow);
   refreshEverything();
-  if (!result) toast("Already checking. It'll be done in a moment.");
+  if (!result) toast("已在检查中。马上就好。");
   else {
-    const news = result.kept === 0 ? "Nothing new about your applications." : `${result.kept} new ${result.kept === 1 ? "email" : "emails"} about your applications.`;
+    const news = result.kept === 0 ? "你的申请没有新动态。" : `你的申请有 ${result.kept} 封新邮件。`;
     toast(result.unread ? `${news} ${result.unread} couldn't be read from Gmail; the next check tries again.` : news);
   }
   return result;
@@ -145,8 +145,8 @@ export const startDraftingReply = action(
   z.object({ emailId: z.string().min(1), note: z.string().max(2000).default(""), slots: z.array(z.iso.datetime({ offset: true })).max(8).nullable().default(null) }),
   async ({ emailId, note, slots }) => {
     const email = await prisma.emailMessage.findUnique({ where: { id: emailId }, select: { applicationId: true } });
-    if (!email) throw new ActionError("That email is no longer in Dossier.");
-    if (!(await isAiConfigured())) throw new ActionError("That needs an AI provider. Choose one in Settings → AI provider.");
+    if (!email) throw new ActionError("该邮件已不在 Dossier 中。");
+    if (!(await isAiConfigured())) throw new ActionError("这需要 AI 服务。请在 设置 → AI 服务 中选择。");
     const [running] = await findUnfinishedJobs(replyJobKey(emailId));
     // Linked to its application, so deleting that deletes the job too.
     return running?.id ?? startJob(draftReplyJob, { emailId, note, slots }, { key: replyJobKey(emailId), applicationId: email.applicationId ?? undefined });
@@ -156,7 +156,7 @@ export const startDraftingReply = action(
 /** Saves the answer as edited by hand. */
 export const saveReplyDraft = action(z.object({ emailId: z.string().min(1), body: z.string().max(20_000) }), async ({ emailId, body }) => {
   const { count } = await prisma.emailMessage.updateMany({ where: { id: emailId }, data: { replyDraft: body } });
-  if (count === 0) throw new ActionError("That email is no longer in Dossier.");
+  if (count === 0) throw new ActionError("该邮件已不在 Dossier 中。");
   return null;
 });
 
@@ -178,12 +178,12 @@ export const markHandled = action(z.object({ emailId: z.string().min(1), handled
 /** Links a mail to an application ("Needs a look"), with the rest of its thread. Null unlinks. */
 export const linkEmail = action(z.object({ emailId: z.string().min(1), applicationId: z.string().min(1).nullable() }), async ({ emailId, applicationId }, { toast }) => {
   const email = await prisma.emailMessage.findUnique({ where: { id: emailId }, select: { threadId: true } });
-  if (!email) throw new ActionError("That email is no longer in Dossier.");
-  if (applicationId && !(await prisma.application.count({ where: { id: applicationId } }))) throw new ActionError("That application no longer exists.");
+  if (!email) throw new ActionError("该邮件已不在 Dossier 中。");
+  if (applicationId && !(await prisma.application.count({ where: { id: applicationId } }))) throw new ActionError("该申请已不存在。");
   // Mail dismissed before has nothing left to show, so it stays dismissed.
   await prisma.emailMessage.updateMany({ where: { threadId: email.threadId, dismissedAt: null }, data: { applicationId } });
   refreshEverything();
-  toast(applicationId ? "Linked. Replies in this thread will go there too." : "Unlinked.");
+  toast(applicationId ? "已关联。此邮件线程中的回复也会归到那里。" : "已取消关联。");
   return null;
 });
 
@@ -216,13 +216,13 @@ export const dismissEmail = action(z.object({ emailId: z.string().min(1) }), asy
     },
   });
   refreshEverything();
-  toast("Hidden from your inbox.");
+  toast("已从收件箱中隐藏。");
   return null;
 });
 
 /** "Read again": the AI reads a mail it couldn't before. */
 export const rereadEmail = action(z.object({ emailId: z.string().min(1) }), async ({ emailId }) => {
-  if (!(await isAiConfigured())) throw new ActionError("That needs an AI provider. Choose one in Settings → AI provider.");
+  if (!(await isAiConfigured())) throw new ActionError("这需要 AI 服务。请在 设置 → AI 服务 中选择。");
   await readReply(emailId);
   refreshEverything();
   return null;
@@ -234,7 +234,7 @@ export const applySuggestedStatus = action(z.object({ emailId: z.string().min(1)
     where: { id: emailId },
     select: { applicationId: true, suggestedStatus: true, application: { select: { status: true } } },
   });
-  if (!email) throw new ActionError("That email is no longer in Dossier.");
+  if (!email) throw new ActionError("该邮件已不在 Dossier 中。");
   await prisma.emailMessage.update({ where: { id: emailId }, data: { suggestedStatus: null } });
   // Checked again against where the application is now, so a suggestion made
   // before it moved on never takes it backwards (#141).
@@ -260,7 +260,7 @@ export const confirmInterview = action(
   z.object({ emailId: z.string().min(1), start: z.iso.datetime({ offset: true }), moveToInterview: z.boolean() }),
   async ({ emailId, start, moveToInterview }, { toast }) => {
     const email = await prisma.emailMessage.findUnique({ where: { id: emailId }, select: { applicationId: true } });
-    if (!email?.applicationId) throw new ActionError("Link this email to an application first.");
+    if (!email?.applicationId) throw new ActionError("请先把这封邮件关联到一份申请。");
     const { eventLink } = await google(() => scheduleInterview(email.applicationId!, new Date(start)));
     let eventId: string | null = null;
     if (moveToInterview) {
@@ -269,7 +269,7 @@ export const confirmInterview = action(
     }
     await prisma.emailMessage.update({ where: { id: emailId }, data: { confirmedAt: null, suggestedStatus: null } });
     refreshEverything();
-    toast(eventLink ? "Interview added to your calendar and dashboard." : "Interview added to your dashboard.");
+    toast(eventLink ? "面试已添加到你的日历和总览。" : "面试已添加到你的总览。");
     return { eventLink, eventId };
   },
 );

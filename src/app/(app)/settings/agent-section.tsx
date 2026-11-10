@@ -33,7 +33,6 @@ const MIN_SCORES = [50, 55, 60, 65, 70, 75, 80, 85, 90];
 const SCORE_COUNTS = Array.from({ length: 30 }, (_, index) => index + 1);
 const DRAFT_COUNTS = Array.from({ length: 11 }, (_, index) => index);
 const clock = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
 /**
  * Shared daily schedule and AI limits, with explicit saved-search management.
@@ -74,36 +73,36 @@ export function AgentSection({
 
   return (
     <>
-      <SettingsSectionIntro title="Job agent">
-        Once a day it runs all enabled searches, scores the new postings against your profile, and keeps the best on the Agent screen. It never sends or applies.
+      <SettingsSectionIntro title="求职助手">
+        每天一次，它会运行所有已启用的搜索，对照你的档案为新职位评分，并把最好的保留在求职助手页面。它从不发送或投递。
       </SettingsSectionIntro>
 
       {source === "ARBEITSAGENTUR" ? (
         // It searches on its own, which the BA's terms forbid most clearly (#223).
         <p role="note" className="rounded-card bg-warning-surface px-4 py-3 text-meta text-warning">
-          The agent doesn&apos;t search the Bundesagentur für Arbeit. Choose JSearch, Adzuna or FreeHire in{" "}
+          求职助手不会搜索 Bundesagentur für Arbeit。请在{" "}
           <Link href="/settings?section=jobs" className="font-medium text-warning underline underline-offset-2">
-            Settings → Job search
+            设置 → 职位搜索
           </Link>{" "}
-          for it. Manual Find jobs searches are unaffected.
+          中为它选择 JSearch、Adzuna 或 FreeHire。手动使用“找工作”不受影响。
         </p>
       ) : !source ? (
-        <SetupNote before="The agent searches the source you choose in " section="jobs" after=", which is off. Choose one first." />
+        <SetupNote before="求职助手使用你在 " section="jobs" after=" 中选择的来源，目前未启用。请先选择一个。" />
       ) : scoring.ready ? null : scoring.scorer === "JEV" ? (
-        <SetupNote before="The agent scores postings with Jev, which needs your TypeSafe key in " section="scoring" after="." />
+        <SetupNote before="求职助手使用 Jev 评分，需要在 " section="scoring" after=" 中填写 TypeSafe 密钥。" />
       ) : (
-        <SetupNote before="The agent scores postings with the AI provider in " section="ai" after=", which isn't set up yet. Choose one first." />
+        <SetupNote before="求职助手使用 " section="ai" after=" 中的 AI 服务评分，目前尚未配置。请先选择一个。" />
       )}
 
       <Card padding="none" className="px-7 py-4">
         <Toggle
-          label="Run the job agent"
+          label="运行求职助手"
           description={
             settings.enabled
-              ? `On. It runs once a day after ${clock(settings.hour)} your time (${timeZone}), and you can run it now and then on the Agent screen.${
-                  onlyWhileOpen ? " On this computer, only while Dossier is open: when it's closed at that hour, the run starts once you open it, the same day." : ""
+              ? `已开启。每天 ${clock(settings.hour)}（你的时区 ${timeZone}）之后运行一次，你也可以随时在求职助手页面手动运行。${
+                  onlyWhileOpen ? "在本机上，仅当 Dossier 打开时运行：如果那个时间点关闭了，会在你当天打开后开始。" : ""
                 }`
-              : "Off. Nothing is searched or scored until it's on."
+              : "已关闭。开启前不会搜索或评分任何内容。"
           }
           checked={settings.enabled}
           onCheckedChange={(enabled) => change({ enabled })}
@@ -113,7 +112,7 @@ export function AgentSection({
       <RecurringSearches initial={searches} suggestedQuery={suggestedQuery} source={source} countries={countries} />
 
       <Card padding="none" className="grid gap-x-[18px] gap-y-5 px-7 py-[26px] sm:grid-cols-2">
-        <Select label="Runs after" hint={`Your time (${timeZone})`} value={String(settings.hour)} onChange={(event) => change({ hour: Number(event.target.value) })}>
+        <Select label="运行时间" hint={`你的时区（${timeZone}）`} value={String(settings.hour)} onChange={(event) => change({ hour: Number(event.target.value) })}>
           {HOURS.map((hour) => (
             <option key={hour} value={hour}>
               {clock(hour)}
@@ -121,18 +120,18 @@ export function AgentSection({
           ))}
         </Select>
         <Select
-          label="Minimum score"
-          hint="Postings scored lower stay out of the queue."
+          label="最低分"
+          hint="低于此分的职位不会进入队列。"
           value={String(settings.minScore)}
           onChange={(event) => change({ minScore: Number(event.target.value) })}
         >
           {[...new Set([...MIN_SCORES, settings.minScore])].sort((a, b) => a - b).map((score) => (
             <option key={score} value={score}>
-              {score} of 100
+              {score}/100
             </option>
           ))}
         </Select>
-        <Select label="Postings scored per run" value={String(settings.maxScores)} onChange={(event) => change({ maxScores: Number(event.target.value) })}>
+        <Select label="每次运行的评分数" value={String(settings.maxScores)} onChange={(event) => change({ maxScores: Number(event.target.value) })}>
           {SCORE_COUNTS.map((count) => (
             <option key={count} value={count}>
               {count}
@@ -140,10 +139,10 @@ export function AgentSection({
           ))}
         </Select>
         <Select
-          label="Drafts per run, at most"
+          label="每次运行最多草稿数"
           value={String(settings.maxDrafts)}
           disabled={!settings.autoDraft}
-          hint={settings.autoDraft ? undefined : "Turn on Prepare drafts on its own first"}
+          hint={settings.autoDraft ? undefined : "请先开启“自动准备草稿”"}
           onChange={(event) => change({ maxDrafts: Number(event.target.value) })}
         >
           {DRAFT_COUNTS.map((count) => (
@@ -154,11 +153,11 @@ export function AgentSection({
         </Select>
         <Toggle
           className="sm:col-span-2"
-          label="Prepare drafts on its own"
+          label="自动准备草稿"
           description={
             settings.autoDraft
-              ? `For the best new postings of each run, up to ${plural(settings.maxDrafts, "draft", "drafts")}: a tailored resume and cover letter, waiting for your review.`
-              : "Off. You choose which postings get a draft with Prepare draft."
+              ? `每次运行为最合适的新职位准备最多 ${settings.maxDrafts} 份草稿：定制简历和求职信，等待你审核。`
+              : "已关闭。你可以用“准备草稿”自行选择职位。"
           }
           checked={settings.autoDraft}
           onCheckedChange={(autoDraft) => change({ autoDraft })}
@@ -166,8 +165,8 @@ export function AgentSection({
       </Card>
 
       <p className="text-meta text-muted">
-        One shared daily schedule for all enabled searches, in {timeZone}. Each search requests only the first page, sequentially. At most {AGENT_MAX_SOURCE_REQUESTS_PER_DAY} source requests in any rolling 24 hours, including failed attempts. A run waits until the whole batch fits. Across all searches, each run scores up to {plural(settings.maxScores, "posting", "postings")}
-        {settings.autoDraft ? ` and prepares up to ${plural(settings.maxDrafts, "draft", "drafts")}` : ""}. Scoring uses the provider in Settings → Scoring; drafts use your AI provider. Both receive your profile; the job source only gets the search.
+        所有已启用的搜索共用一个每日计划，时区为 {timeZone}。每个搜索依次只请求第一页。任意滚动 24 小时内最多 {AGENT_MAX_SOURCE_REQUESTS_PER_DAY} 次来源请求，失败尝试也计入。整批都放得下时才会运行。在所有搜索之间，每次运行最多评分 {settings.maxScores} 个职位
+        {settings.autoDraft ? `，并最多准备 ${settings.maxDrafts} 份草稿` : ""}。评分使用 设置 → 评分 中的评分器；草稿使用你的 AI 服务。两者都会收到你的档案，职位来源只会收到搜索条件。
       </p>
     </>
   );
@@ -179,7 +178,7 @@ function SetupNote({ before, section, after }: { before: string; section: Settin
     <p role="note" className="rounded-card bg-warning-surface px-4 py-3 text-meta text-warning">
       {before}
       <Link href={settingsSectionHref(section)} className="font-medium text-warning underline underline-offset-2">
-        Settings → {SETTINGS_SECTIONS.find((entry) => entry.id === section)?.label}
+        设置 → {SETTINGS_SECTIONS.find((entry) => entry.id === section)?.label}
       </Link>
       {after}
     </p>

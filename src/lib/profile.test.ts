@@ -30,16 +30,16 @@ const span = (overrides: Partial<DateSpan>): DateSpan => ({
 describe("language levels", () => {
   it("lists every level with the prototype's labels, Native first", () => {
     expect(LANGUAGE_LEVELS.map((level) => level.label)).toEqual([
-      "Native",
-      "Fluent (C2)",
-      "Advanced (C1)",
-      "Upper intermediate (B2)",
-      "Intermediate (B1)",
-      "Elementary (A2)",
-      "Beginner (A1)",
+      "母语",
+      "流利（C2）",
+      "高级（C1）",
+      "中高级（B2）",
+      "中级（B1）",
+      "初级（A2）",
+      "入门（A1）",
     ]);
     expect(LANGUAGE_LEVELS).toHaveLength(Object.keys(LanguageLevel).length);
-    expect(languageLevelLabel(LanguageLevel.B1)).toBe("Intermediate (B1)");
+    expect(languageLevelLabel(LanguageLevel.B1)).toBe("中级（B1）");
   });
 });
 
@@ -145,16 +145,16 @@ describe("profile strength", () => {
   });
 
   it("encourages at every level", () => {
-    expect(profileStrength(none).hint).toBe("A good start. Experience matters most.");
+    expect(profileStrength(none).hint).toBe("好的开始。工作经历最重要。");
     expect(profileStrength({ ...none, basics: required, experience: 1 }).hint).toBe(
-      "Nice progress. A bit more detail makes tailoring sharper.",
+      "进展不错。再多一点细节，定制会更精准。",
     );
     expect(profileStrength({ ...none, basics: { ...required, summary: "" }, experience: 1, education: 1, skills: 1 }).percent).toBe(93);
     expect(profileStrength({ ...none, basics: { ...required, summary: "" }, experience: 1, education: 1, skills: 1 }).hint).toBe(
-      "Looking great. The AI has plenty to work with.",
+      "看起来很不错，AI 有足够的素材可用。",
     );
     expect(profileStrength({ ...none, basics: required, experience: 1, education: 1, skills: 1 }).hint).toBe(
-      "All set. The optional sections are there if they help.",
+      "全部填好了。可选版块按需添加即可。",
     );
   });
 });

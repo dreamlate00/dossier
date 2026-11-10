@@ -90,8 +90,8 @@ describe("the job runner", () => {
     await eventually(async () => (await status(ai)).toBe("FAILED"));
     await release("Other");
     await eventually(async () => (await status(other)).toBe("FAILED"));
-    expect((await getJob(ai))?.error).toBe("Couldn't reach the server. Check the address and that it's running.");
-    expect((await getJob(other))?.error).toBe("Something went wrong while working on this. Try again.");
+    expect((await getJob(ai))?.error).toBe("无法连接服务器。请检查地址以及服务是否在运行。");
+    expect((await getJob(other))?.error).toBe("处理这项任务时出了问题。请重试。");
   });
 
   it("retries a failed job as the same job, without a duplicate", async () => {
@@ -177,6 +177,6 @@ describe("the job runner", () => {
       ],
     });
     expect(await recoverInterruptedJobs()).toBe(2);
-    expect(await prisma().job.count({ where: { status: "FAILED", error: "Dossier restarted before this finished. Try again." } })).toBe(2);
+    expect(await prisma().job.count({ where: { status: "FAILED", error: "Dossier 在此任务完成前重启了。请重试。" } })).toBe(2);
   });
 });

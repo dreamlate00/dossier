@@ -7,14 +7,14 @@ import { buttonClassName } from "@/components/ui/button";
 export default function ApplicationNotFound() {
   return (
     <ScreenMessage
-      title="We couldn't find that application"
+      title="找不到这份申请"
       actions={
         <Link href="/applications" className={buttonClassName("primary", "md", "hover:text-on-primary")}>
-          Back to Applications
+          返回申请列表
         </Link>
       }
     >
-      <p>It may have been deleted, or the link is incomplete. Your other applications are all still there.</p>
+      <p>它可能已被删除，或链接不完整。你的其他申请都还在。</p>
     </ScreenMessage>
   );
 }

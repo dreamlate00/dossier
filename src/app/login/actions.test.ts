@@ -101,7 +101,7 @@ describe("signIn", () => {
     expect(passwordMatches).not.toHaveBeenCalled();
   });
 
-  it("says 'there' before the profile has a name, and ignores unsafe redirects", async () => {
+  it("says '朋友' before the profile has a name, and ignores unsafe redirects", async () => {
     vi.mocked(loadProfileName).mockResolvedValue("");
     await expect(
       signIn({ password: "correct horse", remember: false, next: "https://evil.example" }),

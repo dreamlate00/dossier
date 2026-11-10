@@ -24,13 +24,13 @@ export function ArbeitsagenturNote({ accepted, onAccept, className }: { accepted
       <p>
         {ARBEITSAGENTUR_NOTE}{" "}
         <a href={ARBEITSAGENTUR_TERMS_URL} target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-2">
-          The BA&apos;s terms of use
-          <span className="sr-only"> (German, opens in a new tab)</span>
+          联邦劳动局的使用条款
+          <span className="sr-only">（德语，在新标签页中打开）</span>
         </a>
       </p>
       {!accepted && (
         <Checkbox
-          label={<span className="font-medium text-ink">I understand, and choose this source myself</span>}
+          label={<span className="font-medium text-ink">我明白，并自行选择此来源</span>}
           checked={saving}
           disabled={saving}
           onChange={(event) => {

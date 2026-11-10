@@ -25,7 +25,7 @@ describe("NavLinks", () => {
   it("lists the sections in the prototype's order", () => {
     render(<NavLinks />);
     expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual([
-      "Dashboard",
+      "总览",
       "Profile",
       "Base resume",
       "Find jobs",
@@ -39,7 +39,7 @@ describe("NavLinks", () => {
   });
 
   it("marks exactly one current section", () => {
-    expect(currentItem("/")).toEqual(["Dashboard"]);
+    expect(currentItem("/")).toEqual(["总览"]);
     expect(currentItem("/profile")).toEqual(["Profile"]);
     expect(currentItem("/resume")).toEqual(["Base resume"]);
     expect(currentItem("/jobs")).toEqual(["Find jobs"]);

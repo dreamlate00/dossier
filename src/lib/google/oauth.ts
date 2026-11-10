@@ -167,11 +167,11 @@ async function postToken(body: Record<string, string>, signal?: AbortSignal): Pr
   const json = (await response.json().catch(() => null)) as { error?: string } | null;
   if (!response.ok) {
     // invalid_grant: the refresh token was revoked, expired or the password changed.
-    if (json?.error === "invalid_grant") throw new GoogleError("revoked", "Google no longer accepts Dossier's access. Connect your Google account again.");
-    throw new GoogleError("rejected", "Google refused the sign-in. Check the client ID and secret in Settings → Google.");
+    if (json?.error === "invalid_grant") throw new GoogleError("revoked", "Google 不再接受 Dossier 的访问授权。请重新连接你的 Google 账号。");
+    throw new GoogleError("rejected", "Google 拒绝了登录。请在 设置 → Google 中检查客户端 ID 和密钥。");
   }
   const parsed = tokenSchema.safeParse(json);
-  if (!parsed.success) throw new GoogleError("unavailable", "Google sent an answer Dossier doesn't understand.");
+  if (!parsed.success) throw new GoogleError("unavailable", "Google 返回了 Dossier 无法解析的响应。");
   return parsed.data;
 }
 

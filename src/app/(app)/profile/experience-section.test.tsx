@@ -48,7 +48,7 @@ const northwind: ExperienceItem = {
   current: true,
   skillIds: ["s1"],
 };
-const fieldnote: ExperienceItem = { ...northwind, id: "e2", role: "Product Designer", company: "Fieldnote", current: false, startYear: 2018, startMonth: 6, endYear: 2021, endMonth: 2, skillIds: [] };
+const fieldnote: ExperienceItem = { ...northwind, id: "e2", role: "产品设计师", company: "Fieldnote", current: false, startYear: 2018, startMonth: 6, endYear: 2021, endMonth: 2, skillIds: [] };
 
 let latest: ProfileData;
 function Harness({ order = "date", volunteering = false }: { order?: EntryOrder; volunteering?: boolean }) {
@@ -94,15 +94,15 @@ describe("ExperienceSection", () => {
     const user = userEvent.setup();
     render(<Harness />);
     await user.click(header(/Senior Product Designer/));
-    expect(screen.getByLabelText("Role")).toHaveValue("Senior Product Designer");
+    expect(screen.getByLabelText("职位")).toHaveValue("Senior Product Designer");
     expect(screen.getByLabelText("Started month")).toHaveValue("3");
     expect(screen.getByLabelText("Started year")).toHaveValue("2021");
-    expect(screen.getByLabelText("I still work here")).toBeChecked();
+    expect(screen.getByLabelText("我仍在这里工作")).toBeChecked();
     expect(screen.getByLabelText("Ended year")).toBeDisabled();
 
     await user.click(header(/Product Designer.*Fieldnote/));
     expect(screen.getAllByRole("button", { expanded: true })).toHaveLength(1);
-    expect(screen.getByLabelText("Role")).toHaveValue("Product Designer");
+    expect(screen.getByLabelText("职位")).toHaveValue("产品设计师");
   });
 
   it("autosaves edits and keeps a half-typed year out of the saved date", async () => {
@@ -121,7 +121,7 @@ describe("ExperienceSection", () => {
     const user = userEvent.setup();
     const { rerender } = render(<Harness />);
     await user.click(header(/Product Designer.*Fieldnote/));
-    expect(screen.getByRole("textbox", { name: "Company" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "公司" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Move to Volunteering" }));
     expect(setRoleVolunteering).toHaveBeenCalledWith({ id: "e2", volunteering: true });
     await waitFor(() => expect(screen.queryByRole("button", { name: /Product Designer.*Fieldnote/ })).not.toBeInTheDocument());
@@ -130,8 +130,8 @@ describe("ExperienceSection", () => {
 
     rerender(<Harness volunteering />);
     await user.click(header(/Product Designer.*Fieldnote/));
-    expect(screen.getByRole("textbox", { name: "Organisation" })).toHaveValue("Fieldnote");
-    expect(screen.getByRole("checkbox", { name: "I still volunteer here" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "机构" })).toHaveValue("Fieldnote");
+    expect(screen.getByRole("checkbox", { name: "我仍在这里做志愿服务" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Northwind/ })).not.toBeInTheDocument();
   });
 
@@ -154,8 +154,8 @@ describe("ExperienceSection", () => {
     vi.mocked(createExperience).mockResolvedValue({ ok: true, data: { ...northwind, id: "e3", role: "", company: "", location: "", bullets: "", startYear: null, startMonth: null, current: false, skillIds: [] } });
     render(<Harness />);
     await user.click(screen.getByRole("button", { name: "+ Add a role" }));
-    expect(await screen.findByRole("button", { name: /New role/, expanded: true })).toBeInTheDocument();
-    expect(screen.getByLabelText("Role")).toHaveFocus();
+    expect(await screen.findByRole("button", { name: /新职位/, expanded: true })).toBeInTheDocument();
+    expect(screen.getByLabelText("职位")).toHaveFocus();
   });
 
   it("removes a role at once and puts it back from the toast's Undo", async () => {
@@ -267,10 +267,10 @@ describe("reordering roles (E4-9)", () => {
 
     const down = screen.getByRole("button", { name: "Move “Senior Product Designer” down" });
     await user.click(down);
-    expect(titles()).toEqual(["Product Designer", "Senior Product Designer"]);
+    expect(titles()).toEqual(["产品设计师", "Senior Product Designer"]);
     expect(reorderEntries).toHaveBeenLastCalledWith({ section: "experience", ids: ["e2", "e1"] });
     expect(screen.getByText("“Senior Product Designer” moved to position 2 of 2.")).toHaveAttribute("role", "status");
-    expect(screen.getByText("In your own order.")).toBeInTheDocument();
+    expect(screen.getByText("使用自定义顺序。")).toBeInTheDocument();
     // Focus stays on the button, now at the end and marked unavailable.
     expect(down).toHaveFocus();
     expect(down).toHaveAttribute("aria-disabled", "true");
@@ -283,7 +283,7 @@ describe("reordering roles (E4-9)", () => {
     await user.click(screen.getByRole("button", { name: "Move “Senior Product Designer” down" }));
     await user.click(screen.getByRole("button", { name: "Sort by date" }));
     expect(sortEntriesByDate).toHaveBeenCalledWith({ section: "experience" });
-    expect(titles()).toEqual(["Senior Product Designer", "Product Designer"]);
+    expect(titles()).toEqual(["Senior Product Designer", "产品设计师"]);
     expect(screen.getByText(/^Newest first/)).toBeInTheDocument();
   });
 
@@ -297,11 +297,11 @@ describe("reordering roles (E4-9)", () => {
 
   it("puts things back when the order can't be saved", async () => {
     const user = userEvent.setup();
-    vi.mocked(reorderEntries).mockResolvedValueOnce({ ok: false, error: "The list changed in the meantime. Reload the page and try again." });
+    vi.mocked(reorderEntries).mockResolvedValueOnce({ ok: false, error: "列表在此期间发生了变化。请刷新页面后重试。" });
     render(<Harness />);
     await user.click(screen.getByRole("button", { name: "Move “Product Designer” up" }));
-    expect(titles()).toEqual(["Senior Product Designer", "Product Designer"]);
-    expect(toast).toHaveBeenCalledWith("The list changed in the meantime. Reload the page and try again.");
+    expect(titles()).toEqual(["Senior Product Designer", "产品设计师"]);
+    expect(toast).toHaveBeenCalledWith("列表在此期间发生了变化。请刷新页面后重试。");
   });
 });
 

@@ -24,7 +24,7 @@ const initial: DocumentSettings = {
   fileNamePattern: "{name} – {company} – {doc}",
   includeRefs: false,
 };
-const preview = { name: "Jane Doe", company: "Ledgerly", role: "Senior Product Designer" };
+const preview = { name: "李小明", company: "Ledgerly", role: "高级产品设计师" };
 const open = () => render(<DocumentsSection initial={initial} preview={preview} />);
 
 beforeEach(() => {
@@ -36,52 +36,52 @@ beforeEach(() => {
 describe("Documents settings (E10-3)", () => {
   it("has the defaults for every new application", () => {
     open();
-    expect(screen.getByRole("heading", { name: "Documents" })).toBeInTheDocument();
-    expect(screen.getByText("Defaults for every new application. You can still change them per job.")).toBeInTheDocument();
-    expect(screen.getByLabelText("Paper size")).toHaveDisplayValue("A4");
-    expect(screen.getByLabelText("Date format")).toHaveDisplayValue("27 September 2026");
-    expect(screen.getByLabelText("Cover letter tone")).toHaveDisplayValue("Warm");
-    expect(screen.getByRole("switch", { name: "Include references" })).toHaveAttribute("aria-checked", "false");
-    expect(screen.getByLabelText("Documents to write")).toHaveDisplayValue("Resume and cover letter");
+    expect(screen.getByRole("heading", { name: "文档" })).toBeInTheDocument();
+    expect(screen.getByText("每份新申请的默认设置。你仍可以按职位单独修改。")).toBeInTheDocument();
+    expect(screen.getByLabelText("纸张大小")).toHaveDisplayValue("A4");
+    expect(screen.getByLabelText("日期格式")).toHaveDisplayValue("27 September 2026");
+    expect(screen.getByLabelText("求职信语气")).toHaveDisplayValue("Warm");
+    expect(screen.getByRole("switch", { name: "包含推荐人" })).toHaveAttribute("aria-checked", "false");
+    expect(screen.getByLabelText("要撰写的文档")).toHaveDisplayValue("简历和求职信");
   });
 
   it("offers the posting's language, the 21 built-in ones and the user's own", () => {
     open();
-    const options = [...(screen.getByLabelText("Write documents in") as HTMLSelectElement).options].map((option) => option.text);
+    const options = [...(screen.getByLabelText("撰写文档使用的语言") as HTMLSelectElement).options].map((option) => option.text);
     expect(options[0]).toBe("The posting's language");
     expect(options).toHaveLength(1 + 21 + 1 + 1);
-    expect(options.slice(-2)).toEqual(["Farsi", "Other language…"]);
+    expect(options.slice(-2)).toEqual(["Farsi", "其他语言…"]);
   });
 
   it("saves each choice at once", async () => {
     const user = userEvent.setup();
     open();
-    await user.selectOptions(screen.getByLabelText("Paper size"), "LETTER");
+    await user.selectOptions(screen.getByLabelText("纸张大小"), "LETTER");
     expect(updateSettings).toHaveBeenLastCalledWith({ paper: "LETTER" });
-    await user.selectOptions(screen.getByLabelText("Write documents in"), "Dutch");
+    await user.selectOptions(screen.getByLabelText("撰写文档使用的语言"), "Dutch");
     expect(updateSettings).toHaveBeenLastCalledWith({ docLanguage: "Dutch" });
-    await user.selectOptions(screen.getByLabelText("Write documents in"), "The posting's language");
+    await user.selectOptions(screen.getByLabelText("撰写文档使用的语言"), "The posting's language");
     expect(updateSettings).toHaveBeenLastCalledWith({ docLanguage: null });
-    await user.click(screen.getByRole("switch", { name: "Include references" }));
+    await user.click(screen.getByRole("switch", { name: "包含推荐人" }));
     expect(updateSettings).toHaveBeenLastCalledWith({ includeRefs: true });
   });
 
   it("chooses which documents New application writes (#367)", async () => {
     const user = userEvent.setup();
     open();
-    const select = screen.getByLabelText("Documents to write") as HTMLSelectElement;
-    expect([...select.options].map((option) => option.text)).toEqual(["Resume and cover letter", "Resume only", "Cover letter only"]);
-    await user.selectOptions(select, "Resume only");
+    const select = screen.getByLabelText("要撰写的文档") as HTMLSelectElement;
+    expect([...select.options].map((option) => option.text)).toEqual(["简历和求职信", "仅简历", "仅求职信"]);
+    await user.selectOptions(select, "仅简历");
     expect(updateSettings).toHaveBeenLastCalledWith({ documentsToWrite: "resume" });
   });
 
   it("picks the base resume's language from the built-in ones, English by default", async () => {
     const user = userEvent.setup();
     open();
-    const select = screen.getByLabelText("Base resume language") as HTMLSelectElement;
+    const select = screen.getByLabelText("基础简历语言") as HTMLSelectElement;
     expect(select).toHaveDisplayValue("English");
     expect(select.options).toHaveLength(21);
-    expect(select).toHaveAccessibleDescription("For its headings and dates. Tailored documents use their application's language.");
+    expect(select).toHaveAccessibleDescription("用于其标题和日期。定制文档使用所属申请的语言。");
     await user.selectOptions(select, "German");
     expect(updateSettings).toHaveBeenLastCalledWith({ resumeLanguage: "German" });
     await user.selectOptions(select, "English");
@@ -91,23 +91,23 @@ describe("Documents settings (E10-3)", () => {
   it("adds another language", async () => {
     const user = userEvent.setup();
     open();
-    await user.selectOptions(screen.getByLabelText("Write documents in"), "Other language…");
-    const box = screen.getByRole("textbox", { name: "Other language" });
-    expect(box).toHaveAttribute("placeholder", "e.g. Persian");
+    await user.selectOptions(screen.getByLabelText("撰写文档使用的语言"), "其他语言…");
+    const box = screen.getByRole("textbox", { name: "其他语言" });
+    expect(box).toHaveAttribute("placeholder", "例如：波斯语");
     await user.type(box, "Hebrew{Enter}");
     expect(addDocumentLanguage).toHaveBeenCalledWith({ name: "Hebrew" });
     expect(toast).toHaveBeenCalledWith("Added Hebrew. Output quality depends on how well your model knows it.");
-    expect(screen.getByLabelText("Write documents in")).toHaveDisplayValue("Hebrew");
+    expect(screen.getByLabelText("撰写文档使用的语言")).toHaveDisplayValue("Hebrew");
   });
 
   it("picks a language that's already there without a toast", async () => {
     const user = userEvent.setup();
     vi.mocked(addDocumentLanguage).mockResolvedValueOnce({ ok: true, data: { language: "Dutch", added: false } });
     open();
-    await user.selectOptions(screen.getByLabelText("Write documents in"), "Other language…");
-    await user.type(screen.getByRole("textbox", { name: "Other language" }), "dutch");
+    await user.selectOptions(screen.getByLabelText("撰写文档使用的语言"), "其他语言…");
+    await user.type(screen.getByRole("textbox", { name: "其他语言" }), "dutch");
     await user.click(screen.getByRole("button", { name: "Add" }));
-    expect(screen.getByLabelText("Write documents in")).toHaveDisplayValue("Dutch");
+    expect(screen.getByLabelText("撰写文档使用的语言")).toHaveDisplayValue("Dutch");
     expect(toast).not.toHaveBeenCalled();
   });
 
@@ -115,7 +115,7 @@ describe("Documents settings (E10-3)", () => {
     const user = userEvent.setup();
     open();
     expect(screen.getByRole("status")).toHaveTextContent("Jane Doe – Ledgerly – Resume.pdf");
-    const input = screen.getByLabelText("PDF file name") as HTMLInputElement;
+    const input = screen.getByLabelText("PDF 文件名") as HTMLInputElement;
     input.setSelectionRange(0, 0);
     await user.click(screen.getByRole("button", { name: "{date} Download date" }));
     expect(input).toHaveValue("{date}{name} – {company} – {doc}");

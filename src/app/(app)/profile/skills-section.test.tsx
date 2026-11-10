@@ -58,7 +58,7 @@ function Harness() {
   );
 }
 
-describe("Skills", () => {
+describe("技能", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(removeSkill).mockResolvedValue({ ok: true, data: null });
@@ -67,7 +67,7 @@ describe("Skills", () => {
   it("shows how many roles use each skill", () => {
     render(<Harness />);
     expect(screen.getByText("2 added")).toBeInTheDocument();
-    const chips = within(screen.getByRole("list", { name: "Your skills" })).getAllByRole("listitem");
+    const chips = within(screen.getByRole("list", { name: "你的技能" })).getAllByRole("listitem");
     expect(chips[0]).toHaveTextContent("Figma2 roles");
     expect(chips[1]).toHaveTextContent("User research1 role");
   });
@@ -76,21 +76,21 @@ describe("Skills", () => {
     const user = userEvent.setup();
     vi.mocked(addSkill).mockResolvedValue({ ok: true, data: { added: true, skill: { id: "s3", name: "Accessibility", group: "" } } });
     render(<Harness />);
-    await user.type(screen.getByLabelText("Add a skill"), "Accessibility{Enter}");
+    await user.type(screen.getByLabelText("添加技能"), "Accessibility{Enter}");
     expect(addSkill).toHaveBeenCalledWith({ name: "Accessibility", group: "" });
     expect(await screen.findByText("Accessibility")).toBeInTheDocument();
-    expect(screen.getByLabelText("Add a skill")).toHaveValue("");
+    expect(screen.getByLabelText("添加技能")).toHaveValue("");
     // No roles use it yet, so no count.
-    expect(within(screen.getByRole("list", { name: "Your skills" })).getAllByRole("listitem")[2]).not.toHaveTextContent(/role/);
+    expect(within(screen.getByRole("list", { name: "你的技能" })).getAllByRole("listitem")[2]).not.toHaveTextContent(/role/);
   });
 
   it("ignores a skill that's already there, in any case", async () => {
     const user = userEvent.setup();
     render(<Harness />);
-    await user.type(screen.getByLabelText("Add a skill"), "figma{Enter}");
+    await user.type(screen.getByLabelText("添加技能"), "figma{Enter}");
     expect(addSkill).not.toHaveBeenCalled();
     expect(toast).toHaveBeenCalledWith("“Figma” is already in your skills.");
-    expect(within(screen.getByRole("list", { name: "Your skills" })).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(screen.getByRole("list", { name: "你的技能" })).getAllByRole("listitem")).toHaveLength(2);
   });
 
   it("removes a skill from the profile and from every role", async () => {
@@ -104,11 +104,11 @@ describe("Skills", () => {
 
   it("puts a failed removal back", async () => {
     const user = userEvent.setup();
-    vi.mocked(removeSkill).mockResolvedValue({ ok: false, error: "Something went wrong on the server. Please try again." });
+    vi.mocked(removeSkill).mockResolvedValue({ ok: false, error: "服务器出错了，请重试。" });
     render(<Harness />);
     await user.click(screen.getByRole("button", { name: "Remove Figma" }));
     await waitFor(() => expect(screen.getByText("Figma")).toBeInTheDocument());
-    expect(toast).toHaveBeenCalledWith("Something went wrong on the server. Please try again.");
+    expect(toast).toHaveBeenCalledWith("服务器出错了，请重试。");
   });
 });
 
@@ -127,9 +127,9 @@ describe("Skill order (public issue 62)", () => {
     expect(screen.getByRole("menuitem", { name: "Move left" })).toHaveAttribute("aria-disabled", "true");
     await user.click(screen.getByRole("menuitem", { name: "Move right" }));
     expect(reorderSkills).toHaveBeenCalledWith({ ids: ["s2", "s1"] });
-    expect(within(screen.getByRole("list", { name: "Your skills" })).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["User research1 role×", "Figma2 roles×"]);
+    expect(within(screen.getByRole("list", { name: "你的技能" })).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["User research1 role×", "Figma2 roles×"]);
     expect(latest.skills.map((skill) => skill.id)).toEqual(["s2", "s1"]);
-    expect(screen.getByText("In your own order, which tailored resumes keep.")).toBeInTheDocument();
+    expect(screen.getByText("使用自定义顺序，定制简历会沿用此顺序。")).toBeInTheDocument();
     expect(screen.getByText("“Figma” moved to position 2 of 2.")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Most relevant first" }));
@@ -139,12 +139,12 @@ describe("Skill order (public issue 62)", () => {
 
   it("puts a move back when it isn't saved", async () => {
     const user = userEvent.setup();
-    vi.mocked(reorderSkills).mockResolvedValue({ ok: false, error: "The list changed in the meantime. Reload the page and try again." });
+    vi.mocked(reorderSkills).mockResolvedValue({ ok: false, error: "列表在此期间发生了变化。请刷新页面后重试。" });
     render(<Harness />);
     await user.click(screen.getByRole("button", { name: "Figma: move it" }));
     await user.click(screen.getByRole("menuitem", { name: "Move right" }));
     await waitFor(() => expect(latest.skills.map((skill) => skill.id)).toEqual(["s1", "s2"]));
-    expect(toast).toHaveBeenCalledWith("The list changed in the meantime. Reload the page and try again.");
+    expect(toast).toHaveBeenCalledWith("列表在此期间发生了变化。请刷新页面后重试。");
     expect(screen.getByText(/Drag a skill, or move it from its menu/)).toBeInTheDocument();
   });
 });
@@ -159,7 +159,7 @@ describe("Skill groups (#280)", () => {
 
   const newGroup = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
     await user.click(screen.getByRole("button", { name: "+ New group" }));
-    await user.type(screen.getByLabelText("Name of the new group"), `${name}{Enter}`);
+    await user.type(screen.getByLabelText("新分组的名称"), `${name}{Enter}`);
   };
 
   it("makes a group, which is saved with its first skill, in a field of its own", async () => {
@@ -177,9 +177,9 @@ describe("Skill groups (#280)", () => {
     const user = userEvent.setup();
     render(<Harness />);
     await newGroup(user, "Tools: design");
-    expect(toast).toHaveBeenCalledWith("A group's name can't have “:” or “·” in it.");
-    await user.clear(screen.getByLabelText("Name of the new group"));
-    await user.type(screen.getByLabelText("Name of the new group"), "Tools{Enter}");
+    expect(toast).toHaveBeenCalledWith("分组名称不能包含“:”或“·”。");
+    await user.clear(screen.getByLabelText("新分组的名称"));
+    await user.type(screen.getByLabelText("新分组的名称"), "Tools{Enter}");
     await newGroup(user, "tools");
     expect(toast).toHaveBeenLastCalledWith("There's a group called tools already.");
   });
@@ -194,10 +194,10 @@ describe("Skill groups (#280)", () => {
     expect(setSkillGroup).toHaveBeenCalledWith({ id: "s1", group: "Design" });
     expect(within(screen.getByRole("list", { name: "Skills in Design" })).getByText("Figma")).toBeInTheDocument();
 
-    await user.type(screen.getByLabelText("Add a skill"), "figma{Enter}");
+    await user.type(screen.getByLabelText("添加技能"), "figma{Enter}");
     expect(setSkillGroup).toHaveBeenLastCalledWith({ id: "s1", group: "" });
     expect(toast).toHaveBeenCalledWith("Moved “Figma” out of Design.");
-    expect(within(screen.getByRole("list", { name: "Your skills" })).getByText("Figma")).toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: "你的技能" })).getByText("Figma")).toBeInTheDocument();
   });
 
   it("renames a group, moving its skills with it", async () => {
@@ -214,7 +214,7 @@ describe("Skill groups (#280)", () => {
   });
 });
 
-describe("Languages", () => {
+describe("语言", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(setLanguageLevel).mockResolvedValue({ ok: true, data: null });
@@ -236,8 +236,8 @@ describe("Languages", () => {
     const user = userEvent.setup();
     vi.mocked(addLanguage).mockResolvedValue({ ok: true, data: { added: true, language: { id: "l2", name: "French", level: "B1" } } });
     render(<Harness />);
-    expect(screen.getByLabelText("Level")).toHaveValue("B1");
-    await user.type(screen.getByLabelText("Language"), "French{Enter}");
+    expect(screen.getByLabelText("水平")).toHaveValue("B1");
+    await user.type(screen.getByLabelText("语言"), "French{Enter}");
     expect(addLanguage).toHaveBeenCalledWith({ name: "French", level: "B1" });
     expect(await screen.findByLabelText("French level")).toHaveValue("B1");
   });
@@ -246,8 +246,8 @@ describe("Languages", () => {
     const user = userEvent.setup();
     vi.mocked(addLanguage).mockResolvedValue({ ok: true, data: { added: false, language: { id: "l1", name: "Dutch", level: "C1" } } });
     render(<Harness />);
-    await user.selectOptions(screen.getByLabelText("Level"), "Advanced (C1)");
-    await user.type(screen.getByLabelText("Language"), "dutch");
+    await user.selectOptions(screen.getByLabelText("水平"), "高级（C1）");
+    await user.type(screen.getByLabelText("语言"), "dutch");
     await user.click(screen.getByRole("button", { name: "Add" }));
     expect(toast).toHaveBeenCalledWith("Updated Dutch to Advanced (C1).");
     await waitFor(() => expect(latest.languages).toEqual([{ id: "l1", name: "Dutch", level: "C1" }]));

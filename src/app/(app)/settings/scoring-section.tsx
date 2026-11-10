@@ -58,12 +58,12 @@ export function ScoringSection({ initial }: { initial: ScoringView }) {
 
   return (
     <>
-      <SettingsSectionIntro title="Scoring">
-        How Score in Find jobs and the job agent judge how well a posting fits your profile. Drafts are always written by your AI model.
+      <SettingsSectionIntro title="评分">
+        “找工作”中的评分和求职助手如何判断职位与你的档案有多匹配。草稿始终由你的 AI 模型撰写。
       </SettingsSectionIntro>
 
       <RadioGroup.Root
-        aria-label="Score postings with"
+        aria-label="评分方式"
         value={view.scorer}
         onValueChange={(value) => void choose(value as Scorer)}
         className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3"
@@ -96,32 +96,31 @@ export function ScoringSection({ initial }: { initial: ScoringView }) {
       {view.scorer === "JEV" && (
         <>
           <p role="note" className="rounded-card bg-warning-surface px-4 py-3 text-meta text-warning">
-            Each posting you score goes to TypeSafe with your profile, without your name or contact details. Jev reads English best: postings in other languages are
-            judged less well.
+            你评分的每个职位会连同档案一起发送到 TypeSafe，但不包含你的姓名和联系方式。Jev 最擅长英文：其他语言的职位判断会差一些。
           </p>
 
           <Card className="flex flex-col gap-5">
             <KeyField
-              label="TypeSafe key"
+              label="TypeSafe 密钥"
               keyState={view.keyState}
               envName="DOSSIER_TYPESAFE_KEY"
-              getKey={{ href: TYPESAFE_KEY_URL, text: "the TypeSafe console" }}
+              getKey={{ href: TYPESAFE_KEY_URL, text: "TypeSafe 控制台" }}
               onSave={saveKey}
             />
             <div className="flex flex-wrap items-center gap-3.5 pt-1">
               <Button variant="secondary" onClick={() => void test()} disabled={connection.status === "testing"}>
-                {connection.status === "testing" ? "Testing…" : "Test connection"}
+                {connection.status === "testing" ? "正在测试…" : "测试连接"}
               </Button>
               <ConnectionStatus connection={connection} />
             </div>
           </Card>
 
           <p className="text-sm text-muted">
-            Jev&apos;s scores and your AI model&apos;s aren&apos;t on the same scale. If the job agent queues too many postings or too few, change its minimum score in{" "}
+            Jev 的评分与你的 AI 模型的评分不在同一量纲上。如果求职助手排队的职位过多或过少，请在{" "}
             <Link href="/settings?section=agent" className="underline underline-offset-2 hover:text-ink">
-              Settings → Job agent
+              设置 → 求职助手
             </Link>
-            .
+            中调整最低分。
           </p>
         </>
       )}
@@ -132,12 +131,12 @@ export function ScoringSection({ initial }: { initial: ScoringView }) {
 function ConnectionStatus({ connection }: { connection: Connection }) {
   const [dot, text, message] =
     connection.status === "connected"
-      ? ["bg-success", "text-success", `Connected · ${connection.model} answered in ${connection.seconds.toLocaleString("en-US")} s`]
+      ? ["bg-success", "text-success", `已连接 · ${connection.model} 用时 ${connection.seconds.toLocaleString("zh-CN")} 秒`]
       : connection.status === "failed"
         ? ["bg-error", "text-error", connection.message]
         : connection.status === "testing"
-          ? ["bg-status-offer", "text-muted", "Asking Jev one short question…"]
-          : ["bg-faint", "text-muted", "Not tested since your last change · a test costs a few dozen tokens"];
+          ? ["bg-status-offer", "text-muted", "正在向 Jev 提一个简短问题…"]
+          : ["bg-faint", "text-muted", "上次修改后尚未测试 · 测试会消耗几十个 token"];
   return (
     <p role="status" className={cn("flex items-center gap-2 text-control", text)}>
       <span aria-hidden className={cn("size-2 flex-none rounded-full", dot)} />

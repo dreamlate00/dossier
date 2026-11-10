@@ -16,8 +16,8 @@ export function SummarySection({ basics, onChange }: { basics: Basics; onChange:
   return (
     <Card>
       <Textarea
-        label="A few lines about you"
-        placeholder="What you do, what you're good at, what you're looking for."
+        label="关于你的几句话"
+        placeholder="你做什么、擅长什么、在寻找什么。"
         rows={6}
         value={basics.summary}
         onChange={(event) => onChange({ ...basics, summary: event.target.value })}

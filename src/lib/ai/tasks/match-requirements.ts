@@ -84,17 +84,17 @@ function classify(
     // Years of experience are paid roles' (#294).
     const paid = paidRoles(profile.experience);
     const dated = paid.filter((entry) => entry.startYear !== null);
-    if (dated.length === 0) return { ...base, result: "gap", note: "Add your experience to check this" };
+    if (dated.length === 0) return { ...base, result: "gap", note: "添加工作经历后才能核对" };
     const first = dated.reduce(
       (earliest, entry) => (entry.startYear! * 12 + (entry.startMonth ?? 1) < earliest.startYear! * 12 + (earliest.startMonth ?? 1) ? entry : earliest),
       dated[0],
     );
     const count = paid.length;
-    const roles = `${count} ${count === 1 ? "role" : "roles"} in your profile, since ${formatMonthYear(first.startYear, first.startMonth)}`;
+    const roles = `档案中有 ${count} 段工作经历，起于 ${formatMonthYear(first.startYear, first.startMonth)}`;
     const years = Math.floor(experienceMonths(profile, today) / 12);
     return years >= (requirement.years ?? 0)
       ? { ...base, result: "covered", note: roles }
-      : { ...base, result: "gap", note: `${roles} (about ${years} ${years === 1 ? "year" : "years"})` };
+      : { ...base, result: "gap", note: `${roles}（约 ${years} 年）` };
   }
 
   // Names must be the profile's own: a model can't add a skill by misspelling one.
@@ -104,7 +104,7 @@ function classify(
   if (requirement.kind === "language" || (language && !mapped?.skill)) {
     return language
       ? { ...base, result: "covered", skill: language.name, note: `${language.name}: ${languageLevelLabel(language.level)}` }
-      : { ...base, result: "gap", note: "Not in your profile" };
+      : { ...base, result: "gap", note: "档案中没有" };
   }
 
   // A certification the profile has, by its own name: a model can't add one by misspelling it (#364).
@@ -119,7 +119,7 @@ function classify(
     return {
       ...base,
       result: "gap",
-      note: requirement.kind === "skill" ? "Not in your profile yet" : "Nothing in your profile for this yet",
+      note: requirement.kind === "skill" ? "档案中还没有" : "档案中暂无相关内容",
     };
   }
   const roles = profile.experience.filter((entry) => entry.skillIds.includes(skill.id));
@@ -129,9 +129,9 @@ function classify(
         result: "covered",
         skill: skill.name,
         experienceIds: roles.map((entry) => entry.id),
-        note: `Used at ${[...new Set(roles.map((entry) => entry.company || entry.role))].join(", ")}`,
+        note: `用于 ${[...new Set(roles.map((entry) => entry.company || entry.role))].join("、")}`,
       }
-    : { ...base, result: "partial", skill: skill.name, note: "In your skills, but not linked to a role yet" };
+    : { ...base, result: "partial", skill: skill.name, note: "在技能中，但尚未关联到职位" };
 }
 
 /** Certifications with a name, whether or not they're shown on resumes: all are the user's own. */
@@ -145,7 +145,7 @@ function certified(base: Omit<Item, "result">, certification: CertificationItem,
   const expired =
     expiryYear !== null && expiryYear * 12 + (expiryMonth ?? 12) < today.getFullYear() * 12 + today.getMonth() + 1;
   return expired
-    ? { ...base, result: "partial", note: `${evidence}, expired ${formatMonthYear(expiryYear, expiryMonth)}` }
+    ? { ...base, result: "partial", note: `${evidence}，已于 ${formatMonthYear(expiryYear, expiryMonth)} 过期` }
     : { ...base, result: "covered", note: evidence };
 }
 

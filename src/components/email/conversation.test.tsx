@@ -71,7 +71,7 @@ describe("Conversation (E15-3, E15-4)", () => {
     const user = userEvent.setup();
     render(<Conversation emails={[email()]} aiReady timeZone="Europe/Berlin" />);
     expect(screen.getByText("Invites you to a call and asks your notice period.")).toBeInTheDocument();
-    expect(screen.getByText("Interview invite")).toBeInTheDocument();
+    expect(screen.getByText("面试邀请")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Move to Interview" }));
     expect(applySuggestedStatus).toHaveBeenCalledWith({ emailId: "e1", accept: true });
     await waitFor(() => expect(router.refresh).toHaveBeenCalled());
@@ -82,17 +82,17 @@ describe("Conversation (E15-3, E15-4)", () => {
     render(<Conversation emails={[email()]} aiReady timeZone="Europe/Berlin" />);
     const times = await screen.findByRole("group", { name: "Times to offer" });
     await user.click(within(times).getByRole("button", { name: "Wed 21 Oct, 14:00–14:45" }));
-    await user.type(screen.getByRole("textbox", { name: "Tell the AI" }), "Notice is 3 months");
-    await user.click(screen.getByRole("button", { name: "Draft an answer" }));
+    await user.type(screen.getByRole("textbox", { name: "告诉 AI" }), "Notice is 3 months");
+    await user.click(screen.getByRole("button", { name: "起草回复" }));
     expect(startDraftingReply).toHaveBeenCalledWith({ emailId: "e1", note: "Notice is 3 months", slots: ["2026-10-20T08:00:00.000Z"] });
 
     act(() => jobs.listener?.({ id: "job-1", status: "DONE", result: { body: "Hi Anna,\n\nTuesday works. My notice is […].", gaps: ["Start date?"], unverified: [], slots: [] } }));
-    expect(screen.getByRole("textbox", { name: "Your answer" })).toHaveValue("Hi Anna,\n\nTuesday works. My notice is […].");
+    expect(screen.getByRole("textbox", { name: "你的回复" })).toHaveValue("Hi Anna,\n\nTuesday works. My notice is […].");
     expect(screen.getByText("Start date?")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Review and send" }));
-    expect(toast).toHaveBeenCalledWith("Fill in the parts marked […] first.");
-    const answer = screen.getByRole("textbox", { name: "Your answer" });
+    expect(toast).toHaveBeenCalledWith("请先补全标有 […] 的部分。");
+    const answer = screen.getByRole("textbox", { name: "你的回复" });
     await user.clear(answer);
     await user.type(answer, "Hi Anna, Tuesday works.");
     await user.click(screen.getByRole("button", { name: "Review and send" }));
@@ -104,7 +104,7 @@ describe("Conversation (E15-3, E15-4)", () => {
     const user = userEvent.setup();
     render(<Conversation emails={[email({ confirmedAt: new Date("2026-10-22T12:00:00Z"), suggestedStatus: null })]} aiReady timeZone="Europe/Berlin" />);
     expect(screen.getByRole("heading", { name: "Interview on 22 Oct, 14:00" })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Add interview" }));
+    await user.click(screen.getByRole("button", { name: "添加面试" }));
     expect(confirmInterview).toHaveBeenCalledWith({ emailId: "e1", start: "2026-10-22T12:00:00.000Z", moveToInterview: true });
     expect(loadFreeSlots).not.toHaveBeenCalledTimes(2);
   });
@@ -112,7 +112,7 @@ describe("Conversation (E15-3, E15-4)", () => {
   it("reads an unread mail on request, and reopens an answered one", async () => {
     const user = userEvent.setup();
     const { rerender } = render(<Conversation emails={[email({ read: false, kind: null })]} aiReady />);
-    await user.click(screen.getByRole("button", { name: "Read it now" }));
+    await user.click(screen.getByRole("button", { name: "立即读取" }));
     expect(rereadEmail).toHaveBeenCalledWith({ emailId: "e1" });
     rerender(<Conversation emails={[email({ handled: true, kind: "REJECTION", suggestedStatus: null })]} aiReady />);
     expect(screen.getByText(/No answer needed\./)).toBeInTheDocument();
@@ -125,7 +125,7 @@ describe("Conversation (E15-3, E15-4)", () => {
     const sent = email({ id: "out", direction: "OUTGOING", body: "I'm applying.", summary: "", kind: null, handled: true, sentAt: new Date("2026-10-12T09:00:00Z") });
     render(<Conversation emails={[sent, email()]} aiReady={false} />);
     const [first] = screen.getAllByRole("button", { expanded: false });
-    expect(first).toHaveTextContent("You");
+    expect(first).toHaveTextContent("你");
     await user.click(first);
     expect(screen.getByText("I'm applying.")).toBeInTheDocument();
   });

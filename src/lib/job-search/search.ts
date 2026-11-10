@@ -27,23 +27,23 @@ export const DEFAULT_RADIUS_KM: RadiusKm = 25;
 
 /** How recent the postings must be, with the days each choice allows. */
 export const POSTED_WITHIN = [
-  { value: "any", label: "Any time", days: null },
-  { value: "day", label: "Past day", days: 1 },
-  { value: "3days", label: "Past 3 days", days: 3 },
-  { value: "week", label: "Past week", days: 7 },
-  { value: "month", label: "Past month", days: 30 },
+  { value: "any", label: "不限时间", days: null },
+  { value: "day", label: "过去 24 小时", days: 1 },
+  { value: "3days", label: "过去 3 天", days: 3 },
+  { value: "week", label: "过去一周", days: 7 },
+  { value: "month", label: "过去一个月", days: 30 },
 ] as const;
 export type PostedWithin = (typeof POSTED_WITHIN)[number]["value"];
 const POSTED_VALUES = POSTED_WITHIN.map((option) => option.value) as [PostedWithin, ...PostedWithin[]];
 
 /** The experience level a search asks for (public issue 59); "any" or none leaves it open. */
 export const EXPERIENCE_LEVELS = [
-  { value: "any", label: "Any level" },
-  { value: "intern", label: "Internship" },
-  { value: "junior", label: "Entry level" },
-  { value: "mid", label: "Mid level" },
-  { value: "senior", label: "Senior" },
-  { value: "lead", label: "Lead or director" },
+  { value: "any", label: "不限级别" },
+  { value: "intern", label: "实习" },
+  { value: "junior", label: "初级" },
+  { value: "mid", label: "中级" },
+  { value: "senior", label: "高级" },
+  { value: "lead", label: "负责人或总监" },
 ] as const;
 export type ExperienceLevel = (typeof EXPERIENCE_LEVELS)[number]["value"];
 const LEVEL_VALUES = EXPERIENCE_LEVELS.map((option) => option.value) as [ExperienceLevel, ...ExperienceLevel[]];
@@ -97,7 +97,7 @@ export const foundPostingSchema = z.object({
   url: z
     .string()
     .max(2000)
-    .refine((url) => url === "" || safeLink(url) !== "", "Not a web address."),
+    .refine((url) => url === "" || safeLink(url) !== "", "不是网页地址。"),
   /** Where the source found it, e.g. "LinkedIn"; empty when it's the source's own. */
   via: z.string().max(100),
   /** Plain text. */
@@ -151,10 +151,10 @@ export type PastSearchDay = {
 
 /** "product designer · Hamburg, 25 km · Remote only · Past week": a search in a line, without the km for a source that has no radius. */
 export function describeSearch(query: SearchQuery, countryName: string, source?: JobSource | null): string {
-  const where = query.place ? (source && !SOURCE_INFO[source].radius ? query.place : `${query.place}, ${query.radiusKm} km`) : countryName;
+  const where = query.place ? (source && !SOURCE_INFO[source].radius ? query.place : `${query.place}，${query.radiusKm} 公里`) : countryName;
   const posted = POSTED_WITHIN.find((option) => option.value === query.postedWithin);
   const level = EXPERIENCE_LEVELS.find((option) => option.value === experienceAskedFor(query));
-  return [query.keywords, where, query.remoteOnly ? "Remote only" : "", posted && posted.value !== "any" ? posted.label : "", level?.label ?? ""].filter(Boolean).join(" · ");
+  return [query.keywords, where, query.remoteOnly ? "仅远程" : "", posted && posted.value !== "any" ? posted.label : "", level?.label ?? ""].filter(Boolean).join(" · ");
 }
 
 /** Identifies a posting across searches. */
@@ -269,10 +269,10 @@ export function postedAgo(postedAt: string | null, now: Date): string {
   if (!postedAt) return "";
   const posted = new Date(postedAt);
   const days = daysBetween(posted, now, "UTC");
-  if (days <= 0) return "Today";
-  if (days === 1) return "Yesterday";
-  if (days < 7) return `${days} days ago`;
-  if (days < 31) return days < 14 ? "1 week ago" : `${Math.floor(days / 7)} weeks ago`;
+  if (days <= 0) return "今天";
+  if (days === 1) return "昨天";
+  if (days < 7) return `${days} 天前`;
+  if (days < 31) return days < 14 ? "1 周前" : `${Math.floor(days / 7)} 周前`;
   return formatShortCalendarDate(posted, now);
 }
 

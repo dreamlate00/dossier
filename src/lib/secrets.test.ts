@@ -19,7 +19,7 @@ describe("secrets", () => {
   });
 
   it("refuses malformed values without revealing anything", () => {
-    expect(() => decryptSecret(JOB_SOURCE_KEY, "v1.only-two")).toThrow("A saved secret can't be read.");
+    expect(() => decryptSecret(JOB_SOURCE_KEY, "v1.only-two")).toThrow("保存的密钥无法读取。");
   });
 
   it("applies a change", () => {

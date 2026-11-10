@@ -93,7 +93,7 @@ describe("startWritingDocuments", () => {
   it("needs a finished reading", async () => {
     expect(await startWritingDocuments({ readJobId: "gone", details, match, tone: "WARM", note: "" })).toMatchObject({
       ok: false,
-      error: "That reading of the posting is no longer available. Read the posting again.",
+      error: "该职位描述的读取结果已不可用。请重新读取职位描述。",
     });
   });
 });
@@ -120,7 +120,7 @@ describe("createApplication", () => {
       tone: "FORMAL",
       language: "English",
     });
-    // "Anything I should know?" is the application's first fact (APP-15).
+    // "有什么需要我知道的？" is the application's first fact (APP-15).
     expect(await prisma().fact.findMany({ where: { applicationId: id }, select: { text: true } })).toEqual([{ text: "Relocating in January." }]);
     expect(application.deadline?.toISOString().slice(0, 10)).toBe("2026-10-20");
     // Sorted here: SQLite sorts enums by name, PostgreSQL in their order.
@@ -211,7 +211,7 @@ describe("createApplication", () => {
     await prisma().job.update({ where: { id: "write-job" }, data: { status: "RUNNING" } });
     expect(await createApplication({ writeJobId: "write-job", details, postingUrl: "" })).toMatchObject({
       ok: false,
-      error: "Those documents aren't ready. Try creating the application again.",
+      error: "文档尚未准备好。请重新创建这份申请。",
     });
     expect(await prisma().application.count()).toBe(0);
   });

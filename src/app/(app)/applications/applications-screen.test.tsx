@@ -49,11 +49,11 @@ beforeEach(() => {
 describe("the Applications screen (E9-1)", () => {
   it("has the summary, the views and a way to start a new application", () => {
     render(<ApplicationsScreen {...props} />);
-    expect(screen.getByRole("heading", { level: 1, name: "Applications" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "申请" })).toBeInTheDocument();
     expect(screen.getByText(props.summary)).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Board" })).toBeChecked();
     expect(screen.getByRole("link", { name: "+ New application" })).toHaveAttribute("href", "/new?fresh=1");
-    expect(screen.getByText("Drag a card to reorder it or change its status")).toBeInTheDocument();
+    expect(screen.getByText("拖动卡片可调整顺序或更改状态")).toBeInTheDocument();
   });
 
   it("filters with counts, through the URL", async () => {
@@ -76,7 +76,7 @@ describe("the Applications screen (E9-1)", () => {
     try {
       const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
       render(<ApplicationsScreen {...props} />);
-      await user.type(screen.getByRole("searchbox", { name: "Search applications" }), "ledg");
+      await user.type(screen.getByRole("searchbox", { name: "搜索申请" }), "ledg");
       expect(router.replace).not.toHaveBeenCalled();
       act(() => vi.advanceTimersByTime(300));
       expect(router.replace).toHaveBeenCalledTimes(1);
@@ -97,7 +97,7 @@ describe("the Applications screen (E9-1)", () => {
     const { rerender } = render(<ApplicationsScreen {...props} rows={[]} params={{ ...params, q: "zzz" }} />);
     expect(screen.getByText("No applications match “zzz”.")).toBeInTheDocument();
     rerender(<ApplicationsScreen {...props} rows={[]} params={{ ...params, filter: "closed" }} />);
-    expect(screen.getByText("Nothing in this view yet.")).toBeInTheDocument();
+    expect(screen.getByText("这个视图里还没有内容。")).toBeInTheDocument();
   });
 
   it("points a new user to their first application", () => {

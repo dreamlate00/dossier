@@ -75,7 +75,7 @@ describe("Find jobs actions", () => {
     stubFetch(() => json(jsearchV2LastPage));
     expect(await showMorePostings({ searchId: id })).toEqual({ ok: true, data: { ok: true, postings: [], next: null } });
 
-    expect(await removeJobSearch({ id })).toEqual({ ok: true, data: null, toast: "Search removed. Saved postings from it stay in Saved." });
+    expect(await removeJobSearch({ id })).toEqual({ ok: true, data: null, toast: "搜索已删除。它保存的职位仍保留在「已保存」中。" });
     expect(await prisma().postingSearch.count()).toBe(0);
   });
 
@@ -85,11 +85,11 @@ describe("Find jobs actions", () => {
   });
 
   it("saves, dismisses and brings back a posting, with a toast where one helps", async () => {
-    expect(await savePostingForLater({ posting })).toEqual({ ok: true, data: { postingId: expect.any(String) }, toast: "Saved for later." });
+    expect(await savePostingForLater({ posting })).toEqual({ ok: true, data: { postingId: expect.any(String) }, toast: "已保存，稍后再看。" });
     expect(await dismissFoundPosting({ posting })).toEqual({ ok: true, data: { wasSaved: true } });
     expect(await restorePosting({ source: "JSEARCH", externalId: "job-1", saved: true })).toEqual({ ok: true, data: null });
     expect(await prisma().posting.findFirstOrThrow()).toMatchObject({ savedAt: expect.any(Date), dismissedAt: null });
-    expect(await unsavePosting({ source: "JSEARCH", externalId: "job-1" })).toEqual({ ok: true, data: null, toast: "Removed from Saved." });
+    expect(await unsavePosting({ source: "JSEARCH", externalId: "job-1" })).toEqual({ ok: true, data: null, toast: "已从「已保存」中移除。" });
     expect(await prisma().posting.count()).toBe(0);
   });
 
@@ -133,7 +133,7 @@ describe("Score (#208)", () => {
 
   it("says when there's no AI provider to score with", async () => {
     ai.ready = false;
-    expect(await startScoringPosting({ posting })).toEqual({ ok: false, error: "Choose an AI provider in Settings → AI provider first." });
+    expect(await startScoringPosting({ posting })).toEqual({ ok: false, error: "请先在 设置 → AI 服务 中选择 AI 服务。" });
   });
 
   it("hands it to a Claude chat instead, with the connector on (#221)", async () => {
@@ -149,7 +149,7 @@ describe("Score (#208)", () => {
     const { startJob } = await import("@/lib/jobs/runner");
     ai.ready = false;
     await saveSettings({ scorer: "JEV", connectorEnabledAt: "2026-10-23T09:00:00.000Z" });
-    expect(await startScoringPosting({ posting })).toEqual({ ok: false, error: "Enter your TypeSafe key in Settings → Scoring first." });
+    expect(await startScoringPosting({ posting })).toEqual({ ok: false, error: "请先在 设置 → 评分 中输入 TypeSafe 密钥。" });
 
     await saveSettings({ typesafeKeyEnc: encryptSecret(TYPESAFE_KEY, "ts_secret") });
     expect(await startScoringPosting({ posting })).toEqual({ ok: true, data: { jobId: "score-job" } });

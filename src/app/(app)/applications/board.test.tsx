@@ -74,7 +74,7 @@ describe("the board (E9-2)", () => {
 
   it("shows only the filter's columns", () => {
     open({ params: { ...params, filter: "closed" }, rows: [] });
-    expect(screen.getByText("Nothing in this view yet.")).toBeInTheDocument();
+    expect(screen.getByText("这个视图里还没有内容。")).toBeInTheDocument();
     open({ params: { ...params, filter: "closed" }, rows: [row("q", { status: "DECLINED" })] });
     expect(screen.getAllByRole("region")).toHaveLength(3);
   });

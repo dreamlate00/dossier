@@ -128,8 +128,8 @@ export const saveJobSource = action(
     const accepting = source === "ARBEITSAGENTUR" && accepted === true;
     if (source === "ARBEITSAGENTUR") {
       const { arbeitsagentur } = await loadJobSearchConfig();
-      if (!arbeitsagentur.offered) throw new ActionError("The Bundesagentur für Arbeit isn't offered on this server.");
-      if (!accepting && !arbeitsagentur.acceptedAt) throw new ActionError("Tick “I understand” under the note about the Bundesagentur für Arbeit first.");
+      if (!arbeitsagentur.offered) throw new ActionError("这台服务器未提供 Bundesagentur für Arbeit。");
+      if (!accepting && !arbeitsagentur.acceptedAt) throw new ActionError("请先在 Bundesagentur für Arbeit 的说明下方勾选“我明白”。");
     }
     await saveSettings({ jobSource: source, ...(accepting ? { arbeitsagenturAcceptedAt: new Date().toISOString() } : {}) });
     return loadView();
@@ -165,7 +165,7 @@ export const saveJobSourceKey = action(
 /** "Test connection": the smallest request the chosen source takes, timed. */
 export const testJobSource = action(z.object({}), async () => {
   const config = await loadJobSearchConfig();
-  if (!config.source) return { connected: false as const, message: "Choose a source first." };
+  if (!config.source) return { connected: false as const, message: "请先选择来源。" };
   const started = performance.now();
   try {
     await testSource(config.source, credentialsFor(config, config.source), requestContext(config.source));
@@ -235,7 +235,7 @@ export const updateSettings = action(
     /** One of the built-in languages, or null for English. */
     resumeLanguage: z
       .string()
-      .refine((name) => DOCUMENT_LANGUAGES.some((language) => language.name === name), "Pick a language from the list.")
+      .refine((name) => DOCUMENT_LANGUAGES.some((language) => language.name === name), "请从列表中选择一种语言。")
       .nullable()
       .optional(),
     fileNamePattern: z.string().max(200).optional(),
@@ -256,7 +256,7 @@ export const updateSettings = action(
  * documents in it. A name already in the list, in any case, is just picked.
  */
 export const addDocumentLanguage = action(
-  z.object({ name: z.string().trim().min(1, "Type a language first.").max(60) }),
+  z.object({ name: z.string().trim().min(1, "请先输入语言。").max(60) }),
   async ({ name }) => {
     const { customLanguages } = await loadSettings();
     const known = [...DOCUMENT_LANGUAGES.map((language) => language.name), ...customLanguages];
@@ -269,7 +269,7 @@ export const addDocumentLanguage = action(
 /** "Download all PDFs" (E10-5): zips every tailored document in the background. */
 export const startZippingPdfs = action(z.object({}), async () => {
   const documents = await countTailoredDocuments();
-  if (documents === 0) throw new ActionError("There are no tailored documents to download yet.");
+  if (documents === 0) throw new ActionError("还没有可下载的定制文档。");
   return { jobId: await startJob(zipPdfsJob, {}), documents };
 });
 
@@ -346,9 +346,9 @@ export const setConnector = action(z.object({ on: z.boolean() }), async ({ on })
 
 /** "Disconnect all apps": the connector stays on, but Claude and every other app have to connect again. */
 export const disconnectApps = action(z.object({}), async (_input, { toast }) => {
-  if (!(await loadSettings()).connectorEnabledAt) throw new ActionError("The MCP connector is off already.");
+  if (!(await loadSettings()).connectorEnabledAt) throw new ActionError("MCP 连接器已经是关闭状态。");
   await saveSettings({ connectorEnabledAt: new Date().toISOString() });
-  toast("Every app is disconnected. Connect again from an app to use Dossier there.");
+  toast("所有应用已断开。如要在某个应用中使用 Dossier，请从该应用重新连接。");
   return null;
 });
 
@@ -356,7 +356,7 @@ const MAX_REDIRECTS = 10;
 
 /** Lets another MCP app sign in, by the address it comes back to (#281). */
 export const addConnectorRedirect = action(
-  z.object({ uri: z.string().trim().min(1, "Paste the app's callback address first.").max(2000) }),
+  z.object({ uri: z.string().trim().min(1, "请先粘贴应用的回调地址。").max(2000) }),
   async ({ uri }) => {
     const problem = redirectProblem(uri);
     if (problem) throw new ActionError(problem);

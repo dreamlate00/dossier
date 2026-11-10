@@ -47,20 +47,20 @@ export function refineSuggestions({
 
   return {
     resume: [
-      ...(hasSummary ? ["Make the summary shorter"] : []),
+      ...(hasSummary ? ["让简介更短"] : []),
       strongest ? `Emphasize ${strongest}` : "Emphasize leadership",
       // Something the profile lacks shows how the AI declines to invent it (APP-9).
       gap ? `Mention ${gap}` : "Mention accessibility",
     ],
     letter: [
-      tone === Tone.FORMAL ? "Make it warmer" : "Make it more formal",
-      "Shorter, under 200 words",
-      ...(gap ? [`Handle the ${gap} gap differently`] : []),
+      tone === Tone.FORMAL ? "让它更温暖" : "让它更正式",
+      "更短，200 字以内",
+      ...(gap ? [`换一种方式处理 ${gap} 的差距`] : []),
     ],
     email: [
-      "Shorter, under 100 words",
-      tone === Tone.FORMAL ? "Make it warmer" : "Make it more formal",
-      strongest ? `Lead with ${strongest}` : "Make the subject line stand out",
+      "更短，100 字以内",
+      tone === Tone.FORMAL ? "让它更温暖" : "让它更正式",
+      strongest ? `以 ${strongest} 开头` : "让主题更醒目",
     ],
   };
 }

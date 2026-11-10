@@ -79,13 +79,13 @@ describe("ResumeWorkspace", () => {
     it("lists a sidebar's sections apart in a sidebar theme", () => {
       render(<ResumeWorkspace {...props} initialPanel="sections" />);
       expect(screen.getByText("Sidebar")).toBeInTheDocument();
-      expect(screen.getByText("Main column")).toBeInTheDocument();
+      expect(screen.getByText("主栏")).toBeInTheDocument();
     });
   });
 
   it("has the header, its actions and the preview in the base theme (RES-1)", () => {
     render(<ResumeWorkspace {...props} />);
-    expect(screen.getByRole("heading", { level: 1, name: "Base resume" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "基础简历" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Edit profile" })).toHaveAttribute("href", "/profile");
     expect(screen.getByRole("link", { name: "Download PDF" })).toHaveAttribute("href", "/api/pdf?doc=base");
     expect(previewLabel()).toBe("Modern");
@@ -141,8 +141,8 @@ describe("ResumeWorkspace", () => {
   it("previews the draft while you customise, and discards it on Cancel (RES-3)", async () => {
     render(<ResumeWorkspace {...props} />);
     await userEvent.click(screen.getByRole("tab", { name: "Customize" }));
-    expect(previewLabel()).toBe("My theme");
-    await userEvent.click(within(screen.getByRole("radiogroup", { name: "Accent" })).getByRole("radio", { name: "Plum" }));
+    expect(previewLabel()).toBe("我的主题");
+    await userEvent.click(within(screen.getByRole("radiogroup", { name: "强调色" })).getByRole("radio", { name: "梅紫" }));
     const page = screen.getByRole("article", { name: "Resume" });
     expect(page.style.getPropertyValue("--accent")).toBe("#6b4f8a");
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
@@ -159,10 +159,10 @@ describe("ResumeWorkspace", () => {
     }));
     render(<ResumeWorkspace {...props} />);
     await userEvent.click(screen.getByRole("button", { name: /Make your own theme/ }));
-    await userEvent.clear(screen.getByLabelText("Theme name"));
-    await userEvent.type(screen.getByLabelText("Theme name"), "Blue airy");
-    await userEvent.click(within(screen.getByRole("radiogroup", { name: "Spacing" })).getByRole("radio", { name: "Airy" }));
-    await userEvent.click(screen.getByRole("button", { name: "Save theme" }));
+    await userEvent.clear(screen.getByLabelText("主题名称"));
+    await userEvent.type(screen.getByLabelText("主题名称"), "Blue airy");
+    await userEvent.click(within(screen.getByRole("radiogroup", { name: "Spacing" })).getByRole("radio", { name: "宽松" }));
+    await userEvent.click(screen.getByRole("button", { name: "保存主题" }));
 
     expect(saveTheme).toHaveBeenCalledWith(
       expect.objectContaining({ id: null, name: "Blue airy", headFont: "GEIST", density: "AIRY" }),
@@ -176,9 +176,9 @@ describe("ResumeWorkspace", () => {
     vi.mocked(saveTheme).mockResolvedValue({ ok: false, error: "Something went wrong." });
     render(<ResumeWorkspace {...props} />);
     await userEvent.click(screen.getByRole("tab", { name: "Customize" }));
-    await userEvent.click(screen.getByRole("button", { name: "Save theme" }));
+    await userEvent.click(screen.getByRole("button", { name: "保存主题" }));
     expect(toast).toHaveBeenCalledWith("Something went wrong.");
-    expect(screen.getByLabelText("Theme name")).toHaveValue("My theme");
+    expect(screen.getByLabelText("主题名称")).toHaveValue("我的主题");
   });
 });
 
@@ -206,7 +206,7 @@ describe("managing themes (E5-7)", () => {
     await user.click(screen.getByRole("button", { name: "Delete Quiet green…" }));
     const dialog = screen.getByRole("alertdialog", { name: "Delete “Quiet green”?" });
     expect(dialog).toHaveTextContent("2 applications use it; their documents will use your base theme instead. Editorial becomes your base theme.");
-    await user.click(within(dialog).getByRole("button", { name: "Delete theme" }));
+    await user.click(within(dialog).getByRole("button", { name: "删除主题" }));
     expect(deleteTheme).toHaveBeenCalledWith({ id: "c1" });
     expect(screen.queryByRole("button", { name: /Quiet green theme/ })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Editorial theme, in use" })).toBeInTheDocument();
@@ -238,7 +238,7 @@ describe("managing themes (E5-7)", () => {
     expect(screen.getByRole("button", { name: "Shared theme, in use" })).toBeInTheDocument();
 
     await user.upload(input, new File(["{\"hello\":1}"], "other.json", { type: "application/json" }));
-    expect(toast).toHaveBeenCalledWith("That file isn't a Dossier theme.");
+    expect(toast).toHaveBeenCalledWith("这个文件不是 Dossier 主题。");
     expect(importTheme).toHaveBeenCalledTimes(1);
   });
 });
@@ -248,19 +248,19 @@ describe("Fit to one page (public issue 69)", () => {
     const user = userEvent.setup();
     vi.mocked(setFitBaseResume).mockResolvedValue({ ok: true, data: null });
     render(<ResumeWorkspace {...props} />);
-    const toggle = screen.getByRole("switch", { name: "Fit to one page" });
-    expect(toggle).toHaveAccessibleDescription("Off. The resume takes the pages it needs.");
+    const toggle = screen.getByRole("switch", { name: "压缩到一页" });
+    expect(toggle).toHaveAccessibleDescription("关闭。简历需要几页就用几页。");
     await user.click(toggle);
     expect(setFitBaseResume).toHaveBeenCalledWith({ fit: true });
     // jsdom lays nothing out, so the preview counts one page and nothing is squeezed.
-    expect(toggle).toHaveAccessibleDescription("On. It fits as it is.");
+    expect(toggle).toHaveAccessibleDescription("开启。当前内容正好放得下。");
   });
 
   it("switches back when the choice isn't saved", async () => {
     const user = userEvent.setup();
-    vi.mocked(setFitBaseResume).mockResolvedValue({ ok: false, error: "Something went wrong on the server. Please try again." });
+    vi.mocked(setFitBaseResume).mockResolvedValue({ ok: false, error: "服务器出错了，请重试。" });
     render(<ResumeWorkspace {...props} />);
-    await user.click(screen.getByRole("switch", { name: "Fit to one page" }));
-    await waitFor(() => expect(screen.getByRole("switch", { name: "Fit to one page" })).toHaveAttribute("aria-checked", "false"));
+    await user.click(screen.getByRole("switch", { name: "压缩到一页" }));
+    await waitFor(() => expect(screen.getByRole("switch", { name: "压缩到一页" })).toHaveAttribute("aria-checked", "false"));
   });
 });

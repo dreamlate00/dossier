@@ -158,7 +158,7 @@ describe("resumeContent", () => {
       {
         id: "c1",
         name: "Certified Accessibility Specialist",
-        issuer: "Inclusive Design Institute",
+        issuer: "无障碍设计学院",
         date: "Jun 2022",
         details: ["Valid until Jun 2028", "Credential ID IDI-20481"],
         link: "verify.example.org/IDI-20481",

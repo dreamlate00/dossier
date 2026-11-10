@@ -16,7 +16,7 @@ const updates = { daily: true, available: null };
 const ping: UsagePingView = { host: "telemetry.example.com", choice: "on", source: "app", id: "6f1c0e5a-9b1d-4c3e-8f2a-1d2e3f4a5b6c", production: true };
 const release = { version: "0.2.0", url: "https://github.com/AienTech/dossier/releases/tag/v0.2.0" };
 const facts = [
-  { label: "Version", value: "0.1.0" },
+  { label: "版本", value: "0.1.0" },
   { label: "Database", value: "PostgreSQL · 9.0 MB" },
 ];
 
@@ -25,8 +25,8 @@ beforeEach(() => vi.clearAllMocks());
 describe("About (E10-9)", () => {
   it("lists the install's facts", () => {
     render(<AboutSection facts={facts} usagePing={ping} updates={updates} />);
-    expect(screen.getByRole("heading", { name: "About this install" })).toBeInTheDocument();
-    expect(screen.getByText("Free and open source. No accounts, no subscriptions.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "关于此安装" })).toBeInTheDocument();
+    expect(screen.getByText("免费且开源。无需账户，无订阅。")).toBeInTheDocument();
     expect(screen.getAllByRole("definition").map((value) => value.textContent)).toEqual(["0.1.0", "PostgreSQL · 9.0 MB"]);
     expect(screen.getByText("PostgreSQL · 9.0 MB")).toHaveClass("font-mono");
     expect(checkUpdates).not.toHaveBeenCalled();
@@ -35,7 +35,7 @@ describe("About (E10-9)", () => {
   it("says what the usage ping sends, with the install ID, and switches it off (#172)", async () => {
     const user = userEvent.setup();
     render(<AboutSection facts={facts} usagePing={ping} updates={updates} />);
-    const toggle = screen.getByRole("switch", { name: "Send the daily usage ping" });
+    const toggle = screen.getByRole("switch", { name: "发送每日使用情况统计" });
     expect(toggle).toHaveAttribute("aria-checked", "true");
     expect(toggle).toHaveAccessibleDescription(
       "On. Once on each day Dossier is used, the server sends telemetry.example.com this install's ID (6f1c0e5a-9b1d-4c3e-8f2a-1d2e3f4a5b6c) and the version number. Nothing else.",
@@ -43,7 +43,7 @@ describe("About (E10-9)", () => {
     await user.click(toggle);
     expect(chooseUsagePing).toHaveBeenCalledWith({ send: false });
     expect(toggle).toHaveAttribute("aria-checked", "false");
-    expect(toggle).toHaveAccessibleDescription("Off. Nothing is sent, and this install's ID is forgotten.");
+    expect(toggle).toHaveAccessibleDescription("已关闭。不会发送任何内容，本安装的 ID 會被遗忘。");
     await user.click(toggle);
     expect(chooseUsagePing).toHaveBeenLastCalledWith({ send: true });
     expect(screen.getByText(/only goes once you agree/)).toHaveTextContent("send the ID to dossier.app@pm.me");
@@ -51,39 +51,39 @@ describe("About (E10-9)", () => {
 
   it("says when nobody has answered yet", () => {
     render(<AboutSection facts={facts} usagePing={{ ...ping, choice: null, source: null }} updates={updates} />);
-    expect(screen.getByRole("switch", { name: "Send the daily usage ping" })).toHaveAccessibleDescription("Not answered yet, so nothing is sent.");
+    expect(screen.getByRole("switch", { name: "发送每日使用情况统计" })).toHaveAccessibleDescription("尚未回答，因此不会发送任何内容。");
   });
 
   it("leaves the switch to DOSSIER_TELEMETRY while it's set, and off in development", () => {
     const { unmount } = render(<AboutSection facts={facts} usagePing={{ ...ping, choice: "off", source: "env", id: null }} updates={updates} />);
-    const toggle = screen.getByRole("switch", { name: "Send the daily usage ping" });
+    const toggle = screen.getByRole("switch", { name: "发送每日使用情况统计" });
     expect(toggle).toBeDisabled();
     expect(toggle).toHaveAttribute("aria-checked", "false");
     expect(toggle).toHaveAccessibleDescription("Set with DOSSIER_TELEMETRY=off on the server, which decides while it's set. Change it there.");
     unmount();
     render(<AboutSection facts={facts} usagePing={{ ...ping, production: false }} updates={updates} />);
-    expect(screen.getByRole("switch", { name: "Send the daily usage ping" })).toBeDisabled();
-    expect(screen.getByRole("switch", { name: "Send the daily usage ping" })).toHaveAccessibleDescription("Development servers never send it.");
+    expect(screen.getByRole("switch", { name: "发送每日使用情况统计" })).toBeDisabled();
+    expect(screen.getByRole("switch", { name: "发送每日使用情况统计" })).toHaveAccessibleDescription("开发服务器从不发送。");
   });
 
   it("checks for updates daily unless switched off", async () => {
     const user = userEvent.setup();
     render(<AboutSection facts={facts} usagePing={ping} updates={updates} />);
-    const toggle = screen.getByRole("switch", { name: "Check for updates daily" });
+    const toggle = screen.getByRole("switch", { name: "每日检查更新" });
     expect(toggle).toHaveAttribute("aria-checked", "true");
     expect(toggle).toHaveAccessibleDescription(/asks GitHub for the latest release, and the sidebar says when a newer one is out/);
     await user.click(toggle);
     expect(updateSettings).toHaveBeenCalledWith({ updateCheck: false });
-    expect(toggle).toHaveAccessibleDescription("Off. Dossier only checks when you press Check for updates.");
+    expect(toggle).toHaveAccessibleDescription("已关闭。只有你点击“检查更新”时才会检查。");
   });
 
   it("switches back when the change isn't saved", async () => {
     const user = userEvent.setup();
     vi.mocked(updateSettings).mockResolvedValueOnce({ ok: false, error: "You seem to be offline." });
     render(<AboutSection facts={facts} usagePing={ping} updates={updates} />);
-    await user.click(screen.getByRole("switch", { name: "Check for updates daily" }));
+    await user.click(screen.getByRole("switch", { name: "每日检查更新" }));
     expect(toast).toHaveBeenCalledWith("You seem to be offline.");
-    expect(screen.getByRole("switch", { name: "Check for updates daily" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("switch", { name: "每日检查更新" })).toHaveAttribute("aria-checked", "true");
   });
 
   it("shows a newer version a check already found, with how to update", () => {

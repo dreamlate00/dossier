@@ -39,12 +39,12 @@ export type BackupStatus = {
 type Summary = { applications: number; roles: number; skills: number; themes: number; notes: number };
 type Preview = { file: File; incoming: Summary; current: Summary; exportedAt: string };
 
-const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const count = (n: number, unit: string) => `${n} ${unit}`;
 /** "8 applications, 3 roles, 12 skills and 1 custom theme" */
 function describe({ applications, roles, skills, themes }: Summary): string {
-  const parts = [count(applications, "application", "applications"), count(roles, "role", "roles"), count(skills, "skill", "skills")];
-  if (themes > 0) parts.push(count(themes, "custom theme", "custom themes"));
-  return `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
+  const parts = [count(applications, "份申请"), count(roles, "段工作经历"), count(skills, "项技能")];
+  if (themes > 0) parts.push(count(themes, "个自定义主题"));
+  return parts.join("、");
 }
 
 /** An import request's answer: the JSON, or a plain error. */
@@ -56,11 +56,11 @@ async function send(file: File, preview: boolean): Promise<{ ok: true; data: Rec
       body: file,
     });
     const body = (await response.json().catch(() => null)) as Record<string, unknown> | null;
-    if (response.status === 413) return { ok: false, error: typeof body?.error === "string" ? body.error : "That file is too big for this server to accept." };
-    if (!response.ok || !body) return { ok: false, error: typeof body?.error === "string" ? body.error : "The import didn't work. Try again." };
+    if (response.status === 413) return { ok: false, error: typeof body?.error === "string" ? body.error : "这个文件太大，服务器无法接收。" };
+    if (!response.ok || !body) return { ok: false, error: typeof body?.error === "string" ? body.error : "导入失败，请重试。" };
     return { ok: true, data: body };
   } catch {
-    return { ok: false, error: "You seem to be offline. Try again when you're connected." };
+    return { ok: false, error: "你似乎离线了。请在网络恢复后重试。" };
   }
 }
 
@@ -93,10 +93,10 @@ export function DataSection({
 
   // E10-5: follow the zip; when it's ready, offer it.
   const zip = useJob<ZipResult>(zipJob, 0, (job: JobView<ZipResult>) => {
-    if (job.status === "FAILED") toast(job.error ?? "The zip couldn't be made. Try again.");
+    if (job.status === "FAILED") toast(job.error ?? "无法创建压缩包，请重试。");
     if (job.status === "DONE" && job.result) {
-      toast(`${job.result.fileName} is ready.`, {
-        action: { label: "Download", onClick: () => downloadFrom(`/api/downloads/${job.id}`) },
+      toast(`${job.result.fileName} 已准备好。`, {
+        action: { label: "下载", onClick: () => downloadFrom(`/api/downloads/${job.id}`) },
       });
     }
   });
@@ -116,11 +116,11 @@ export function DataSection({
 
   const runImport = async (file: File) => {
     setImporting(true);
-    toast("Backing up your data, then importing…");
+    toast("正在备份你的数据，然后导入…");
     const result = await send(file, false);
     setImporting(false);
     if (!result.ok) return toast(result.error);
-    toast(`Imported. Your previous data is backed up as ${String(result.data.backup)}.`);
+    toast(`已导入。你之前的数据已备份为 ${String(result.data.backup)}。`);
     router.refresh();
   };
 
@@ -151,51 +151,50 @@ export function DataSection({
     setStarting(false);
     if (!result.ok) return toast(result.error);
     setZipJob(result.data.jobId);
-    toast(`Zipping ${result.data.documents} documents. This takes a moment.`);
+    toast(`正在压缩 ${result.data.documents} 份文档，稍等片刻。`);
   };
 
   return (
     <>
-      <SettingsSectionIntro title="Your data">
-        Everything you enter lives in one database on your server, and nothing is sold: there&apos;s no one to sell it to. What leaves it goes to
-        the AI provider and job source you choose, Google if you connect Gmail, and the daily usage ping and update check (see About).
+      <SettingsSectionIntro title="你的数据">
+        你输入的所有内容都保存在这台服务器的一个数据库里，绝不出售：也没有人可卖。离开服务器的内容只会发往你选择的 AI 服务和职位来源、你连接的 Google（如果连接了 Gmail），以及每日使用统计和更新检查（见“关于”）。
       </SettingsSectionIntro>
       <Card padding="none" className="flex flex-col px-7 pt-1.5 pb-2.5">
         <DataRow
-          title="Export everything"
-          description="Profile, applications, documents and themes in one JSON file. Handy for backups or moving servers."
+          title="导出全部数据"
+          description="档案、申请、文档和主题，全部打包为一个 JSON 文件。便于备份或迁移服务器。"
           action={
             <DownloadPdfButton
               variant="secondary"
               size="sm"
               href={`/api/export${includeKey ? "?apiKey=1" : ""}`}
               held={false}
-              progress={`Preparing ${exportName}…`}
+              progress={`正在准备 ${exportName}…`}
             >
-              Export
+              导出
             </DownloadPdfButton>
           }
         >
           {hasApiKey && (
             <Checkbox
               className="pt-1"
-              label="Include my API keys"
+              label="包含我的 API 密钥"
               checked={includeKey}
               onChange={(event) => setIncludeKey(event.target.checked)}
               hint={
                 includeKey
-                  ? "Your API keys (AI provider and job search) go into the file in plain text, so anyone with the file can use them. Keep it somewhere safe."
-                  : "Left out by default: another server couldn't read the encrypted copy anyway."
+                  ? "你的 API 密钥（AI 服务和职位搜索）会以明文写入文件，任何拿到文件的人都能使用。请妥善保管。"
+                  : "默认不包含：另一个服务器本来也无法读取加密副本。"
               }
             />
           )}
         </DataRow>
         <DataRow
-          title="Download all PDFs"
-          description="Every tailored resume and cover letter, zipped and sorted by company."
+          title="下载全部 PDF"
+          description="所有定制简历和求职信，按公司分类打包。"
           action={
             <Button variant="secondary" size="sm" aria-disabled={zipping || undefined} onClick={() => !zipping && void zipAll()}>
-              {zipping ? "Zipping…" : "Download"}
+              {zipping ? "正在压缩…" : "下载"}
             </Button>
           }
         >
@@ -207,14 +206,14 @@ export function DataSection({
           {zip?.status === "DONE" && zip.result && (
             <p>
               <a href={`/api/downloads/${zip.id}`} download className={buttonClassName("text", "sm", "underline underline-offset-2")}>
-                Download {zip.result.fileName}
+                下载 {zip.result.fileName}
               </a>
             </p>
           )}
         </DataRow>
         <DataRow
-          title="Import"
-          description="Restore from an export file. Your current data is backed up first."
+          title="导入"
+          description="从导出文件恢复。当前数据会先备份。"
           action={
             <>
               <input
@@ -227,17 +226,17 @@ export function DataSection({
                 onChange={(event) => void chooseFile(event.target.files?.[0])}
               />
               <Button variant="secondary" size="sm" aria-disabled={importing || undefined} onClick={() => !importing && fileInput.current?.click()}>
-                {importing ? "Importing…" : "Choose file"}
+                {importing ? "正在导入…" : "选择文件"}
               </Button>
             </>
           }
         />
         <DataRow
-          title="Keep task data for"
-          description="What the AI was given and wrote for a task: a posting, your resume's text, drafts you didn't turn into an application. It's kept for reloads and Undo, then deleted. Applications keep their own documents until you delete them."
+          title="保留任务数据"
+          description="AI 为某项任务收到和撰写的内容：职位描述、简历文本、未转成申请的草稿。它们会保留一段时间供刷新和撤销使用，之后删除。申请会一直保留自己的文档，直到你删除它们。"
           action={
             <Select
-              aria-label="Keep task data for"
+              aria-label="保留任务数据"
               value={retention}
               onChange={(event) => changeRetention(Number(event.target.value))}
             >
@@ -251,20 +250,20 @@ export function DataSection({
         />
         <div className="flex flex-col gap-2 border-t border-line py-4">
           <Toggle
-            label="Nightly backups"
+            label="每晚备份"
             description={
               nightly
-                ? `Kept for ${backups.retentionDays} days in ${backups.dir}. ${
-                    backups.lastRun ? `Last one ran ${backups.lastRun}.` : "The first one runs tonight at 03:00."
-                  }${backups.onlyWhileOpen ? " On this computer, they only run while Dossier is open: a night it was closed is made up soon after you open it." : ""}`
-                : "Off. You'll only have what you export yourself."
+                ? `在 ${backups.dir} 中保留 ${backups.retentionDays} 天。${
+                    backups.lastRun ? `上次运行于 ${backups.lastRun}。` : "第一次将在今晚 03:00 运行。"
+                  }${backups.onlyWhileOpen ? " 在本机上，仅在 Dossier 打开时运行：如果某晚关闭了，会在你打开后不久补上。" : ""}`
+                : "已关闭。你将只有自己导出的数据。"
             }
             checked={nightly}
             onCheckedChange={switchBackups}
           />
           {nightly && backups.problem && (
             <p role="alert" className="rounded-control bg-danger-surface px-3 py-2 text-meta text-error">
-              The last backup failed: {backups.problem}
+              上次备份失败：{backups.problem}
             </p>
           )}
         </div>
@@ -274,15 +273,14 @@ export function DataSection({
         <ConfirmDialog
           open
           onOpenChange={(open) => !open && setPreview(null)}
-          title="Replace everything with this export?"
+          title="用这份导出替换全部数据？"
           description={
             <>
-              The file, exported {new Date(preview.exportedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}, has{" "}
-              {describe(preview.incoming)}. It replaces your profile, settings and {describe(preview.current)}. Your current data is
-              backed up first.
+              该文件导出于 {new Date(preview.exportedAt).toLocaleDateString("zh-CN", { day: "numeric", month: "long", year: "numeric" })}，包含{" "}
+              {describe(preview.incoming)}。它将替换你的档案、设置以及 {describe(preview.current)}。当前数据会先备份。
             </>
           }
-          confirmLabel="Import and replace"
+          confirmLabel="导入并替换"
           onConfirm={() => void runImport(preview.file)}
         />
       )}
@@ -326,7 +324,7 @@ function DangerZone() {
   const ready = typed === CONFIRMATION;
 
   const deleteAll = async () => {
-    if (!ready) return toast("Type DELETE in capitals to confirm.");
+    if (!ready) return toast("请输入大写的 DELETE 以确认。");
     setDeleting(true);
     // On success the action takes you to the empty dashboard.
     const result = await deleteEverything({ confirm: CONFIRMATION });
@@ -341,18 +339,17 @@ function DangerZone() {
     >
       <div className="flex flex-col gap-1">
         <h3 id="danger-heading" className="text-[15px] font-medium text-error-strong">
-          Delete everything
+          删除全部数据
         </h3>
         <p className="text-control text-muted">
-          Removes your profile, all applications and documents, your settings and the backups from this server. This can&apos;t be
-          undone, so export first if you might want it back.
+          从这台服务器删除你的档案、所有申请和文档、设置以及备份。此操作无法撤销，如果可能想恢复，请先导出。
         </p>
       </div>
       {confirming ? (
         <div className="flex flex-wrap items-center gap-2">
           <input
-            aria-label="Type DELETE to confirm"
-            placeholder="Type DELETE to confirm"
+            aria-label="输入 DELETE 以确认"
+            placeholder="输入 DELETE 以确认"
             // Opened on request, so the box takes focus.
             autoFocus
             autoComplete="off"
@@ -372,7 +369,7 @@ function DangerZone() {
             onClick={() => !deleting && void deleteAll()}
             className={ready ? undefined : "bg-danger-disabled hover:bg-danger-disabled"}
           >
-            {deleting ? "Deleting…" : "Delete for good"}
+            {deleting ? "正在删除…" : "永久删除"}
           </Button>
           <Button
             variant="text"
@@ -383,13 +380,13 @@ function DangerZone() {
               setTyped("");
             }}
           >
-            Cancel
+            取消
           </Button>
         </div>
       ) : (
         <div>
           <Button variant="danger-outline" size="sm" onClick={() => setConfirming(true)}>
-            Delete everything…
+            删除全部数据…
           </Button>
         </div>
       )}

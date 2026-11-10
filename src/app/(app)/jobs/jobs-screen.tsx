@@ -80,8 +80,8 @@ export function JobsScreen({
   const header = (
     <>
       <PageHeader
-        title="Find jobs"
-        description={`Search ${source ? SOURCE_INFO[source].name : "job postings"} for postings near you, then start an application from the one you like.`}
+        title="找工作"
+        description={source ? `在 ${SOURCE_INFO[source].name} 中搜索你附近的职位，然后从喜欢的职位开始申请。` : "搜索你附近的职位，然后从喜欢的职位开始申请。"}
       />
       <ViewTabs view={view} counts={counts} />
     </>
@@ -140,7 +140,7 @@ export function JobsScreen({
       <SearchForm source={source} countries={countries} query={query} pending={pending} onSearch={run} />
       {/* Announces each new set of results; the list itself is replaced. */}
       <p role="status" className="sr-only">
-        {pending ? "Searching…" : failed ? failed.problem.message : search ? `${search.postings.length} postings found.` : ""}
+      {pending ? "正在搜索…" : failed ? failed.problem.message : search ? `找到 ${search.postings.length} 个职位。` : ""}
       </p>
       <div className={cn("flex flex-1 flex-col motion-safe:transition-opacity", pending && "opacity-60")} aria-busy={pending || undefined}>
         {failed ? (
@@ -158,8 +158,8 @@ export function JobsScreen({
         ) : (
           <p className="px-10 pb-16 text-sm text-muted">
             {missingSearch
-              ? "That search is no longer kept. Search again, or open one from Past searches."
-              : "Search for a role, a skill or a company. Every search is kept with what it found, so you can come back to it without spending another search."}
+              ? "那次搜索已不再保留。请重新搜索，或从“历史搜索”中打开一个。"
+              : "搜索职位、技能或公司。每次搜索都会连同结果一起保留，你可以随时回来查看，而不用再消耗一次搜索。"}
           </p>
         )}
       </div>
@@ -197,8 +197,8 @@ function SearchForm({
     event.preventDefault();
     if (pending) return;
     const problems = {
-      keywords: form.keywords.trim() ? undefined : "Type what you're looking for.",
-      country: form.country ? uncovered : "Choose a country.",
+      keywords: form.keywords.trim() ? undefined : "请输入你想找的内容。",
+      country: form.country ? uncovered : "请选择国家。",
     };
     setErrors(problems);
     if (problems.keywords || problems.country) return;
@@ -208,7 +208,7 @@ function SearchForm({
   return (
     <form
       role="search"
-      aria-label="Search postings"
+      aria-label="搜索职位"
       noValidate
       onSubmit={submit}
       className="mx-10 mb-7 grid grid-cols-1 items-start gap-x-4 gap-y-4 rounded-panel border border-line-card bg-card p-6 sm:grid-cols-2 lg:grid-cols-[2fr_1.5fr_1.3fr_1fr_1fr_1fr]"
@@ -217,7 +217,7 @@ function SearchForm({
       <div className="flex flex-wrap items-center justify-between gap-4 sm:col-span-2 lg:col-span-6">
         <RemoteOnlyField value={form} onChange={set} source={source} />
         <Button type="submit" aria-disabled={pending || undefined}>
-          {pending ? "Searching…" : "Search"}
+          {pending ? "正在搜索…" : "搜索"}
         </Button>
       </div>
     </form>
@@ -228,13 +228,13 @@ function SearchForm({
 function ViewTabs({ view, counts }: { view: JobsView; counts: { searches: number; saved: number; dismissed: number } }) {
   const tabs = [
     // The latest search, as it was kept.
-    { view: "search", label: "Search", href: "/jobs", count: null },
-    { view: "history", label: "Past searches", href: viewHref("history"), count: counts.searches },
-    { view: "saved", label: "Saved", href: viewHref("saved"), count: counts.saved },
-    { view: "dismissed", label: "Dismissed", href: viewHref("dismissed"), count: counts.dismissed },
+    { view: "search", label: "搜索", href: "/jobs", count: null },
+    { view: "history", label: "历史搜索", href: viewHref("history"), count: counts.searches },
+    { view: "saved", label: "已收藏", href: viewHref("saved"), count: counts.saved },
+    { view: "dismissed", label: "已忽略", href: viewHref("dismissed"), count: counts.dismissed },
   ] as const;
   return (
-    <nav aria-label="Find jobs views" className="flex flex-wrap gap-1.5 px-10 pb-[18px]">
+    <nav aria-label="找工作视图" className="flex flex-wrap gap-1.5 px-10 pb-[18px]">
       {tabs.map((tab) => (
         <Link
           key={tab.view}
@@ -257,13 +257,12 @@ function ViewTabs({ view, counts }: { view: JobsView; counts: { searches: number
 function NoSource() {
   return (
     <div className="mx-10 mb-16 flex max-w-[640px] flex-col items-start gap-3 rounded-panel border border-line-card bg-card px-7 py-7">
-      <h2 className="font-serif text-section">Choose where to search</h2>
+      <h2 className="font-serif text-section">选择搜索来源</h2>
       <p className="text-sm text-muted">
-        Find jobs searches one job source for you, such as JSearch (LinkedIn, Indeed and more) or Adzuna. Pick one in Settings. Until then,
-        nothing is sent anywhere.
+        “找工作”会通过一个职位来源为你搜索，例如 JSearch（LinkedIn、Indeed 等）或 Adzuna。请在设置中选择一个。在此之前，不会向任何地方发送数据。
       </p>
       <Link href={SETTINGS_HREF} className={buttonClassName("primary", "md", "mt-1 hover:text-on-primary")}>
-        Set up job search
+        设置职位搜索
       </Link>
     </div>
   );
@@ -277,11 +276,11 @@ function SearchProblem({ problem, message, onRetry }: { problem: Problem["proble
       <p className="text-sm">{message}</p>
       {toSettings ? (
         <Link href={SETTINGS_HREF} className={buttonClassName("secondary", "sm")}>
-          Open Settings → Job search
+          打开 设置 → 职位搜索
         </Link>
       ) : problem === "unavailable" ? (
         <Button variant="secondary" size="sm" onClick={onRetry}>
-          Try again
+          重试
         </Button>
       ) : null}
     </div>

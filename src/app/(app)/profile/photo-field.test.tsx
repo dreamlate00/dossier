@@ -32,9 +32,9 @@ describe("PhotoField (#224)", () => {
 
   it("offers to add a photo, for resumes only", () => {
     render(<Harness initial={null} />);
-    expect(screen.getByRole("button", { name: "Add a photo" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "添加照片" })).toBeInTheDocument();
     expect(screen.getByText(/never sent to the AI/)).toBeInTheDocument();
-    expect(screen.getByLabelText("Photo file")).toHaveAttribute("accept", "image/jpeg,image/png,image/webp");
+    expect(screen.getByLabelText("照片文件")).toHaveAttribute("accept", "image/jpeg,image/png,image/webp");
     expect(screen.queryByRole("button", { name: "Remove" })).not.toBeInTheDocument();
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
   });
@@ -43,9 +43,9 @@ describe("PhotoField (#224)", () => {
     const user = userEvent.setup();
     render(<Harness initial={{ src: png, onResumes: true }} />);
     expect(screen.getByRole("img", { name: "Your photo" })).toHaveAttribute("src", png);
-    expect(screen.getByRole("button", { name: "Change photo" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "更换照片" })).toBeInTheDocument();
 
-    await user.click(screen.getByRole("checkbox", { name: "Show on resumes" }));
+    await user.click(screen.getByRole("checkbox", { name: "在简历上显示" }));
     expect(setPhotoOnResumes).toHaveBeenCalledWith({ onResumes: false });
     expect(latest).toEqual({ src: png, onResumes: false });
   });
@@ -56,10 +56,10 @@ describe("PhotoField (#224)", () => {
     await user.click(screen.getByRole("button", { name: "Remove" }));
     expect(removePhoto).toHaveBeenCalled();
     expect(latest).toBeNull();
-    expect(screen.getByRole("button", { name: "Add a photo" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "添加照片" })).toBeInTheDocument();
 
     const [message, options] = vi.mocked(toast).mock.calls[0];
-    expect(message).toBe("Removed your photo.");
+    expect(message).toBe("已删除照片。");
     await options!.action!.onClick();
     expect(savePhoto).toHaveBeenCalledWith({ src: png, onResumes: false });
     expect(await screen.findByRole("img", { name: "Your photo" })).toBeInTheDocument();

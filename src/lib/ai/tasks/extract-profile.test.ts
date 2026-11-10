@@ -101,7 +101,7 @@ const answer = {
     { citation: "Doe, J. (2025). An invented paper.", link: null },
     { citation: " ", link: null },
   ],
-  references: [{ name: "Jane Doe", relation: "Former manager", company: "Fieldnote", email: null, phone: null }],
+  references: [{ name: "Jane Doe", relation: "前经理", company: "Fieldnote", email: null, phone: null }],
 };
 
 describe("extractProfile (E4-10)", () => {
@@ -263,7 +263,7 @@ describe("extractProfile (E4-10)", () => {
       { citation: "Doe, J. (2025). An invented paper.", link: "", unverified: ["Doe, J. (2025). An invented paper."] },
     ]);
     // Not in the resume: marked for checking.
-    expect(data.references).toEqual([{ name: "Jane Doe", relation: "Former manager", company: "Fieldnote", email: "", phone: "", unverified: ["Jane Doe"] }]);
+    expect(data.references).toEqual([{ name: "Jane Doe", relation: "前经理", company: "Fieldnote", email: "", phone: "", unverified: ["Jane Doe"] }]);
   });
 
   it("drops a date of birth that isn't a whole, real date", async () => {

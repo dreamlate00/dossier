@@ -56,7 +56,7 @@ describe("askJev (#274)", () => {
 
     const limited = await failure(ask(fakeFetch(json({}, 429), json({}, 429), json({}, 429))));
     expect(limited).toMatchObject({ kind: "rate-limited", message: "TypeSafe is limiting requests right now. Wait a minute and try again.", detail: "TypeSafe 429" });
-    expect(await failure(ask(fakeFetch(json({}, 529)), { retryDelaysMs: [] }))).toMatchObject({ kind: "busy", message: "TypeSafe is overloaded right now. Try again in a moment." });
+    expect(await failure(ask(fakeFetch(json({}, 529)), { retryDelaysMs: [] }))).toMatchObject({ kind: "busy", message: "TypeSafe 当前负载过高。请稍后再试。" });
   });
 
   it("waits as long as Retry-After asks, within ten seconds", async () => {
@@ -72,13 +72,13 @@ describe("askJev (#274)", () => {
 
   it("fails at once on anything else, without showing TypeSafe's own message", async () => {
     const cases: [Response, string, string][] = [
-      [json({ detail: "bad key ts-k***" }, 401), "auth", "TypeSafe didn't accept the key. Check it in Settings → Scoring."],
-      [json({}, 403), "auth", "TypeSafe didn't accept the key. Check it in Settings → Scoring."],
+      [json({ detail: "bad key ts-k***" }, 401), "auth", "TypeSafe 没有接受该密钥。请在 设置 → 评分 中检查。"],
+      [json({}, 403), "auth", "TypeSafe 没有接受该密钥。请在 设置 → 评分 中检查。"],
       [json({ error: "max_tokens_exceeded" }, 400), "too-long", "The posting and your profile are more than Jev can read at once. Try a shorter posting."],
       [json({}, 413), "too-long", "The posting and your profile are more than Jev can read at once. Try a shorter posting."],
-      [json({ detail: [{ loc: ["questions"] }] }, 422), "provider", "TypeSafe couldn't score this posting. Try again in a moment."],
-      [json({}, 400), "provider", "TypeSafe couldn't score this posting. Try again in a moment."],
-      [json({}, 500), "provider", "TypeSafe couldn't score this posting. Try again in a moment."],
+      [json({ detail: [{ loc: ["questions"] }] }, 422), "provider", "TypeSafe 无法为这条职位评分。请稍后再试。"],
+      [json({}, 400), "provider", "TypeSafe 无法为这条职位评分。请稍后再试。"],
+      [json({}, 500), "provider", "TypeSafe 无法为这条职位评分。请稍后再试。"],
     ];
     for (const [response, kind, message] of cases) {
       const fetchImpl = fakeFetch(response);
@@ -90,7 +90,7 @@ describe("askJev (#274)", () => {
   });
 
   it("says when TypeSafe can't be reached, was cancelled or took too long", async () => {
-    expect(await failure(ask(fakeFetch(new TypeError("fetch failed"))))).toMatchObject({ kind: "unreachable", message: "Couldn't reach TypeSafe. Check that the server can reach the internet." });
+    expect(await failure(ask(fakeFetch(new TypeError("fetch failed"))))).toMatchObject({ kind: "unreachable", message: "无法连接 TypeSafe。请检查服务器能否访问互联网。" });
 
     const controller = new AbortController();
     controller.abort();
@@ -98,7 +98,7 @@ describe("askJev (#274)", () => {
 
     const hanging: typeof fetch = (_url, init) =>
       new Promise((_resolve, reject) => init?.signal?.addEventListener("abort", () => reject(new DOMException("timed out", "TimeoutError"))));
-    expect(await failure(ask(hanging, { timeoutMs: 5 }))).toMatchObject({ kind: "timeout", message: "TypeSafe took too long to answer. Try again." });
+    expect(await failure(ask(hanging, { timeoutMs: 5 }))).toMatchObject({ kind: "timeout", message: "TypeSafe 回答超时。请重试。" });
   });
 
   it("stops waiting to try again when cancelled", async () => {

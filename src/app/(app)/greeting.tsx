@@ -7,6 +7,12 @@ import { dayPeriod, TIME_ZONE_COOKIE, type DayPeriod } from "@/lib/greeting";
 const never = () => () => {};
 const YEAR_SECONDS = 365 * 24 * 60 * 60;
 
+const GREETINGS: Record<DayPeriod, string> = {
+  morning: "早上好",
+  afternoon: "下午好",
+  evening: "晚上好",
+};
+
 /**
  * "Good afternoon, Jane" (DSH-1) in the browser's local time. The server
  * greets from the time zone it was told last time; the browser corrects it
@@ -22,8 +28,8 @@ export function Greeting({ name, serverPeriod }: { name: string; serverPeriod: D
 
   return (
     <>
-      Good {period}
-      {name && `, ${name}`}
+      {GREETINGS[period]}
+      {name && `，${name}`}
     </>
   );
 }

@@ -84,7 +84,7 @@ describe("saveTheme", () => {
   });
 
   it("names an unnamed theme “My theme”", async () => {
-    expect(await saveTheme({ ...draft, name: "   " })).toMatchObject({ ok: true, data: { name: "My theme" } });
+    expect(await saveTheme({ ...draft, name: "   " })).toMatchObject({ ok: true, data: { name: "我的主题" } });
   });
 
   it("never changes a built-in theme", async () => {
@@ -129,7 +129,7 @@ describe("managing themes (E5-7)", () => {
     if (!copy.ok) throw new Error(copy.error);
     await setBaseTheme({ id: "technical" });
     expect(await deleteTheme({ id: copy.data.id })).toMatchObject({ ok: true, data: { baseThemeId: "technical" } });
-    expect(await deleteTheme({ id: "editorial" })).toEqual({ ok: false, error: "Built-in themes can't be deleted." });
+    expect(await deleteTheme({ id: "editorial" })).toEqual({ ok: false, error: "内置主题不能删除。" });
   });
 
   it("imports a theme file, checked again on the server", async () => {

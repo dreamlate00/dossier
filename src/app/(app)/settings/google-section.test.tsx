@@ -38,8 +38,8 @@ describe("GoogleSection (E15-1)", () => {
   it("explains the setup while the server has no Google client", () => {
     render(<GoogleSection client={client} connection={{ status: "not-configured" }} initial={settings} browserTimeZone="Europe/Berlin" redirectUri={redirect} />);
     expect(screen.getByText(redirect)).toBeInTheDocument();
-    expect(screen.getByLabelText("Client ID")).toBeInTheDocument();
-    expect(screen.getByLabelText("Client secret")).toHaveAttribute("type", "password");
+    expect(screen.getByLabelText("客户端 ID")).toBeInTheDocument();
+    expect(screen.getByLabelText("客户端密钥")).toHaveAttribute("type", "password");
   });
 
   it("offers to connect", () => {
@@ -48,7 +48,7 @@ describe("GoogleSection (E15-1)", () => {
   });
 
   it("asks to connect again once Google refuses the saved access (#136)", () => {
-    const problem = "Google no longer accepts Dossier's access. Connect your Google account again.";
+    const problem = "Google 不再接受 Dossier 的访问授权。请重新连接你的 Google 账号。";
     render(
       <GoogleSection
         client={client}
@@ -79,18 +79,18 @@ describe("GoogleSection (E15-1)", () => {
 
     await user.click(screen.getByRole("radio", { name: "Every new email" }));
     expect(saveGoogleSettings).toHaveBeenLastCalledWith({ gmailScope: "all" });
-    await user.click(screen.getByRole("button", { name: "Sat" }));
+    await user.click(screen.getByRole("button", { name: "六" }));
     expect(saveGoogleSettings).toHaveBeenLastCalledWith({ workDays: [1, 2, 3, 4, 5, 6] });
-    await user.selectOptions(screen.getByRole("combobox", { name: "Interview length" }), "60");
+    await user.selectOptions(screen.getByRole("combobox", { name: "面试时长" }), "60");
     expect(saveGoogleSettings).toHaveBeenLastCalledWith({ slotMinutes: 60 });
-    await user.type(screen.getByRole("textbox", { name: "Time zone" }), "America/New_York");
+    await user.type(screen.getByRole("textbox", { name: "时区" }), "America/New_York");
     await user.tab();
     expect(saveGoogleSettings).toHaveBeenLastCalledWith({ workTimeZone: "America/New_York" });
 
-    await user.click(screen.getByRole("button", { name: "Check now" }));
+    await user.click(screen.getByRole("button", { name: "立即检查" }));
     expect(checkInbox).toHaveBeenCalled();
-    await user.click(screen.getByRole("button", { name: "Disconnect" }));
-    await user.click(screen.getByRole("button", { name: "Disconnect" }));
+    await user.click(screen.getByRole("button", { name: "断开连接" }));
+    await user.click(screen.getByRole("button", { name: "断开连接" }));
     expect(disconnectGoogleAccount).toHaveBeenCalled();
   });
 });

@@ -38,7 +38,7 @@ export async function refreshStartups(
     { source: "HN", fetch: () => fetchHnStartups(place, signal) },
   ];
 
-  await step("Asking Y Combinator and Hacker News");
+  await step("正在查询 Y Combinator 和 Hacker News");
   const results = await Promise.allSettled(sources.map((entry) => entry.fetch()));
   signal.throwIfAborted();
   const outcomes = results.map((result, index) => {
@@ -50,13 +50,13 @@ export async function refreshStartups(
   });
   const found = results.flatMap((result) => (result.status === "fulfilled" ? result.value : []));
 
-  await step(`Scoring ${found.length} ${found.length === 1 ? "startup" : "startups"} against your profile`);
+  await step(`正在对照你的档案为 ${found.length} 家初创公司评分`);
   const added = await upsertStartups(found, now);
   // Ones this refresh didn't find again are scored against today's profile too.
   await rescoreStartups(now);
   await sweepStartups(now);
 
-  await step("Looking for application addresses on their own sites");
+  await step("正在各公司网站上查找申请邮箱");
   const toCheck = await prisma.startup.findMany({
     where: { status: { in: ["NEW", "SAVED"] }, emailsCheckedAt: null, website: { not: "" }, noApplicationsFrom: "" },
     orderBy: { score: "desc" },

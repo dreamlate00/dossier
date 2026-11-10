@@ -14,9 +14,9 @@ import { updateSettings } from "./actions";
 type Behaviour = { creativity: Creativity; strict: boolean; showDiff: boolean };
 
 const CREATIVITY_OPTIONS: { value: Creativity; label: string }[] = [
-  { value: "FAITHFUL", label: "Faithful" },
-  { value: "BALANCED", label: "Balanced" },
-  { value: "EXPRESSIVE", label: "Expressive" },
+  { value: "FAITHFUL", label: "忠实" },
+  { value: "BALANCED", label: "均衡" },
+  { value: "EXPRESSIVE", label: "灵活" },
 ];
 
 /**
@@ -40,10 +40,10 @@ export function AiBehaviour({ initial }: { initial: Behaviour }) {
       <div className="flex flex-wrap items-center gap-5 py-4">
         <div className="flex min-w-[220px] flex-1 flex-col gap-[3px]">
           <span id="creativity-label" className="text-field">
-            Creativity
+            创造力
           </span>
           <p id="creativity-description" className="text-meta text-muted">
-            Lower keeps drafts close to your own wording. Higher takes more liberties with phrasing, but never with facts.
+            越低，草稿越贴近你自己的措辞；越高，措辞上更自由，但绝不会篡改事实。
           </p>
         </div>
         <SegmentedControl
@@ -57,21 +57,21 @@ export function AiBehaviour({ initial }: { initial: Behaviour }) {
       </div>
       <div className="flex flex-col gap-2 border-t border-line py-4">
         <Toggle
-          label="Never invent experience"
-          description="Drafts may only use facts from your profile. If a job asks for something you don't have, I'll say so instead of making it up."
+          label="绝不编造经历"
+          description="草稿只能使用你档案中的事实。如果职位要求你并不具备的内容，我会如实说明，而不是编造。"
           checked={behaviour.strict}
           onCheckedChange={(strict) => change({ strict })}
         />
         {!behaviour.strict && (
           <p role="status" className="rounded-control bg-warning-surface px-3 py-2 text-meta text-warning">
-            Heads up: drafts may now stretch beyond your profile. Double-check before sending.
+            注意：草稿现在可能超出你的档案范围。发送前请仔细检查。
           </p>
         )}
       </div>
       <Toggle
         className="border-t border-line py-4"
-        label="Show what changed"
-        description="After each draft, list what was tailored compared with your base resume."
+        label="显示改动内容"
+        description="每份草稿之后，列出相对于基础简历定制了哪些内容。"
         checked={behaviour.showDiff}
         onCheckedChange={(showDiff) => change({ showDiff })}
       />

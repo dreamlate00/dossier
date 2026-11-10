@@ -12,7 +12,7 @@ import { userTimeZone } from "@/lib/time-zone";
 
 import { JobsScreen } from "./jobs-screen";
 
-export const metadata: Metadata = { title: "Find jobs" };
+export const metadata: Metadata = { title: "找工作" };
 
 /**
  * Find jobs (E14-6). Every search is kept with what it found (E14-10):

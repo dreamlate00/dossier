@@ -24,9 +24,9 @@ const cells = (task: string) =>
 describe("UsageScreen (#290)", () => {
   it("lists every task with its requests and tokens, most used first, and the sum", () => {
     render(<UsageScreen figures={figures} period="30d" countingSince={new Date("2026-11-01T09:00:00Z")} timeZone="UTC" />);
-    expect(screen.getByRole("heading", { level: 1, name: "Usage" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "用量" })).toBeInTheDocument();
     expect(screen.getByRole("table", { name: "Tokens by task, last 30 days" })).toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: "Last 30 days" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "近 30 天" })).toBeChecked();
     const tasks = screen.getAllByRole("rowheader").map((header) => header.querySelector("span")?.textContent ?? header.textContent);
     expect(tasks.slice(0, 2)).toEqual(["Writing resumes", "Scoring postings with Jev"]);
     expect(tasks).toHaveLength(14);
@@ -46,7 +46,7 @@ describe("UsageScreen (#290)", () => {
 
   it("says nothing's counted yet before the first request", () => {
     render(<UsageScreen figures={usageFigures([])} period="all" countingSince={null} />);
-    expect(screen.getByText("Nothing counted yet. Every AI request counts from now on.")).toBeInTheDocument();
+    expect(screen.getByText("还没有统计。此后的每次 AI 请求都会被计入。")).toBeInTheDocument();
     expect(cells("All tasks")).toEqual(["0", "0", "0", "0"]);
   });
 });

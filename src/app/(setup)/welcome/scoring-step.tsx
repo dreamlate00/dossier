@@ -19,15 +19,15 @@ type Status = { state: "idle" } | { state: "checking" } | { state: "connected" }
 const OPTIONS: readonly { value: Scorer; name: string; description: string; tag: string }[] = [
   {
     value: "AI",
-    name: "Your AI",
-    description: "The AI you chose scores each posting and says in its own words why it fits. Nothing more to set up.",
-    tag: "Recommended",
+    name: "你的 AI",
+    description: "你选择的 AI 会为每个职位评分，并用自己的话说明匹配原因。无需额外设置。",
+    tag: "推荐",
   },
   {
     value: "JEV",
-    name: "Jev by TypeSafe",
-    description: "A model made for quick yes-or-no judgments. Dossier builds the score from its answers, and the reasons quote the posting's own lines.",
-    tag: "Needs a TypeSafe key · in early access",
+    name: "TypeSafe 的 Jev",
+    description: "一个擅长快速是/否判断的模型。Dossier 根据它的回答构建评分，理由引用职位原文。",
+    tag: "需要 TypeSafe 密钥 · 早期访问",
   },
 ];
 
@@ -60,23 +60,22 @@ export function ScoringStep({ initial }: { initial: ScoringView }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <ChoiceCards label="Score postings with" options={OPTIONS} value={scorer} onChange={(next) => void choose(next)} />
+      <ChoiceCards label="评分方式" options={OPTIONS} value={scorer} onChange={(next) => void choose(next)} />
       {scorer === "JEV" && (
         <Card className="flex flex-col gap-6">
           <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[140px_1fr]">
-            <dt className="font-medium">What it costs</dt>
-            <dd className="text-pretty text-muted">You pay TypeSafe for each posting it reads. It&apos;s in early access, so a new account may have to wait for a key.</dd>
-            <dt className="font-medium">Your data</dt>
+            <dt className="font-medium">费用</dt>
+            <dd className="text-pretty text-muted">你为 TypeSafe 读取的每个职位付费。它处于早期访问阶段，新账户可能需要等待密钥。</dd>
+            <dt className="font-medium">你的数据</dt>
             <dd className="text-pretty text-muted">
-              Each posting you score goes to TypeSafe with your profile, without your name, contact details or references. TypeSafe doesn&apos;t train on it. Jev
-              reads English best.
+              你评分的每个职位会连同档案一起发送到 TypeSafe，但不包含姓名、联系方式或推荐人。TypeSafe 不会用它训练。Jev 最擅长英文。
             </dd>
           </dl>
           <InstructionList
-            label="Setting up Jev"
+            label="设置 Jev"
             steps={[
-              { text: "Sign up for TypeSafe, then open the console's keys and create one.", link: { href: TYPESAFE_KEY_URL, label: "the TypeSafe console" } },
-              { text: "Copy the key and paste it below." },
+              { text: "注册 TypeSafe，然后打开控制台的密钥页面并创建一个密钥。", link: { href: TYPESAFE_KEY_URL, label: "TypeSafe 控制台" } },
+              { text: "复制密钥并粘贴到下方。" },
             ]}
           />
           <form
@@ -87,24 +86,24 @@ export function ScoringStep({ initial }: { initial: ScoringView }) {
             }}
           >
             <Input
-              label="TypeSafe key"
+              label="TypeSafe 密钥"
               type="password"
               autoComplete="off"
-              placeholder={initial.keyState === "set" ? "Saved · paste a new one to replace it" : "Paste it here"}
-              hint="Stored encrypted on your server, and never shown again."
+              placeholder={initial.keyState === "set" ? "已保存 · 粘贴新的可替换" : "粘贴到这里"}
+              hint="加密保存在你的服务器上，之后不会再显示。"
               value={key}
               onChange={(event) => setKey(event.target.value)}
             />
             <Button type="submit" className="self-start" aria-disabled={status.state === "checking" || undefined}>
-              {status.state === "checking" ? "Checking…" : "Check it"}
+              {status.state === "checking" ? "正在检查…" : "检查"}
             </Button>
           </form>
           <div role="status" className="text-sm empty:hidden">
-            {status.state === "connected" && <p className="text-success">It works: Jev answered.</p>}
+            {status.state === "connected" && <p className="text-success">可用：Jev 已响应。</p>}
             {status.state === "failed" && <p className="rounded-card bg-warning-surface px-4 py-3 font-medium text-warning">{status.message}</p>}
           </div>
           <a href={`${WIKI}/Choosing-an-AI-provider#scoring-with-jev`} target="_blank" rel="noopener noreferrer" className="self-start text-meta text-muted underline underline-offset-2 hover:text-ink">
-            More help on the wiki <span className="sr-only">(opens in a new tab)</span>
+            wiki 上的更多帮助 <span className="sr-only">（在新标签页打开）</span>
           </a>
         </Card>
       )}

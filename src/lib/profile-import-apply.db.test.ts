@@ -62,7 +62,7 @@ async function existingProfile() {
   await prisma().project.create({ data: { name: "Payout simulator", bullets: "My own project bullets", startYear: 2023, sort: 0 } });
   await prisma().publication.create({ data: { citation: "**Doe, J.** (2024). *Calm payouts.*", onResumes: false, sort: 0 } });
   await prisma().certification.create({
-    data: { name: "Certified Accessibility Specialist", issuer: "Inclusive Design Institute", year: 2022, month: 6, expiryYear: 2028, expiryMonth: 6, onResumes: false, sort: 0 },
+    data: { name: "Certified Accessibility Specialist", issuer: "无障碍设计学院", year: 2022, month: 6, expiryYear: 2028, expiryMonth: 6, onResumes: false, sort: 0 },
   });
 }
 
@@ -113,7 +113,7 @@ describe("applyImportedProfile (E4-10)", () => {
         select: { name: true, issuer: true, year: true, month: true, expiryYear: true, expiryMonth: true, credentialId: true, onResumes: true },
       }),
     ).toEqual([
-      { name: "certified accessibility specialist", issuer: "Inclusive Design Institute", year: 2022, month: 6, expiryYear: 2030, expiryMonth: 1, credentialId: "IDI-99", onResumes: false },
+      { name: "certified accessibility specialist", issuer: "无障碍设计学院", year: 2022, month: 6, expiryYear: 2030, expiryMonth: 1, credentialId: "IDI-99", onResumes: false },
       { name: "First aid", issuer: "Red Cross", year: 2019, month: null, expiryYear: null, expiryMonth: null, credentialId: "", onResumes: true },
     ]);
 

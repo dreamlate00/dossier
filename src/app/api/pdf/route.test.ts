@@ -146,13 +146,13 @@ describe("POST /api/pdf, then GET /api/pdf/{id}", () => {
     vi.mocked(prisma.application.findUnique).mockResolvedValue(null);
     const response = await post("?doc=letter&application=gone");
     expect(response.status).toBe(404);
-    expect(await response.json()).toEqual({ error: "That application no longer exists." });
+    expect(await response.json()).toEqual({ error: "该申请已不存在。" });
   });
 
   it("says when a held PDF isn't there any more", async () => {
     const response = await getHeld("/api/pdf/not-held");
     expect(response.status).toBe(404);
-    expect(await response.json()).toEqual({ error: "That PDF isn't here any more. Download it again." });
+    expect(await response.json()).toEqual({ error: "该 PDF 已不存在。请重新下载。" });
   });
 
   it("needs a session and the app's own origin", async () => {

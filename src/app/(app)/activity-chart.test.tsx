@@ -42,7 +42,7 @@ describe("the weekly activity chart (E9-8)", () => {
 
   it("says so when there's nothing in the period", () => {
     render(<ActivityChart weeks={[]} />);
-    expect(screen.getByText("Nothing to show yet.")).toBeInTheDocument();
+    expect(screen.getByText("暂无数据。")).toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "Legend" })).not.toBeInTheDocument();
     expect(screen.queryByText("Show the numbers")).not.toBeInTheDocument();
   });

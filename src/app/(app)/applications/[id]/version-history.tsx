@@ -27,19 +27,19 @@ export function versionTime(iso: string): string {
 export function versionLabel({ cause, detail }: Pick<Version, "cause" | "detail">): string {
   switch (cause) {
     case "WRITTEN":
-      return "Written by the AI";
+      return "由 AI 撰写";
     case "TRIMMED":
-      return "Trimmed to fit the page limit";
+      return "为符合页数限制而删减";
     case "REGENERATED":
-      return detail ? `Rewrote “${detail}”` : "Rewrote a part";
+      return detail ? `重写“${detail}”` : "重写了一个部分";
     case "REFINED":
-      return detail ? `Changed from the chat: “${detail}”` : "Changed from the chat";
+      return detail ? `通过对话修改：“${detail}”` : "通过对话修改";
     case "UNDONE":
-      return "Undid an AI change";
+      return "撤销了一次 AI 修改";
     case "BEFORE_RESTORE":
-      return "As it was before a restore";
+      return "恢复前的版本";
     case "RESTORED":
-      return detail ? `Brought back the version from ${versionTime(detail)}` : "Brought back an earlier version";
+      return detail ? `恢复 ${versionTime(detail)} 的版本` : "恢复了较早的版本";
   }
 }
 
@@ -92,38 +92,38 @@ export function VersionHistory({
         <Dialog.Content className="fixed top-0 right-0 z-50 flex h-full w-[min(400px,100vw)] flex-col gap-4 overflow-auto border-l border-line-popover bg-card p-6 shadow-menu">
           <div className="flex items-start justify-between gap-4">
             <div className="flex flex-col gap-1">
-              <Dialog.Title className="font-serif text-[22px] leading-tight">History of the {name}</Dialog.Title>
+              <Dialog.Title className="font-serif text-[22px] leading-tight">编辑历史：{name}</Dialog.Title>
               <Dialog.Description className="text-sm text-muted">
-                A version is saved with each AI change and before each restore. Your own edits are in the current version.
+                每次 AI 修改和每次恢复前都会保存一个版本。你自己的编辑会体现在当前版本中。
               </Dialog.Description>
             </div>
-            <Dialog.Close className="rounded-control px-2 py-1 text-sm text-muted hover:bg-hover hover:text-ink">Close</Dialog.Close>
+            <Dialog.Close className="rounded-control px-2 py-1 text-sm text-muted hover:bg-hover hover:text-ink">关闭</Dialog.Close>
           </div>
           {versions === null ? (
             <p role="status" className="text-sm text-muted">
-              Loading the history…
+              正在加载历史…
             </p>
           ) : versions.length === 0 ? (
-            <p className="text-sm text-muted">No versions yet. The next AI change saves the first one.</p>
+            <p className="text-sm text-muted">还没有历史版本。下次 AI 修改时会保存第一个版本。</p>
           ) : (
-            <ol aria-label="Versions" className="flex flex-col">
+            <ol aria-label="版本" className="flex flex-col">
               {versions.map((version, index) => (
                 <li key={version.id} className="flex items-start justify-between gap-3 border-t border-line py-3">
                   <span className="flex min-w-0 flex-col gap-0.5">
                     <span className="text-sm break-words">{versionLabel(version)}</span>
                     <span className="text-meta text-muted tabular-nums">
                       {versionTime(version.createdAt)}
-                      {index === 0 && " · the newest"}
+                      {index === 0 && " · 最新"}
                     </span>
                   </span>
                   <Button
                     variant="secondary"
                     size="sm"
-                    aria-label={`Look at the version from ${versionTime(version.createdAt)}`}
+                    aria-label={`查看 ${versionTime(version.createdAt)} 的版本`}
                     aria-disabled={opening !== null || undefined}
                     onClick={() => void (opening ? undefined : view(version))}
                   >
-                    {opening === version.id ? "Opening…" : "Look"}
+                    {opening === version.id ? "正在打开…" : "查看"}
                   </Button>
                 </li>
               ))}

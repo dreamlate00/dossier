@@ -22,7 +22,7 @@ export const sourceRequestsInPastDay = (runs: readonly AgentRun[], now: Date) =>
 
 export function interruptedRunMessage(run: AgentRun): string {
   const requests = run.sourceRequests ?? 1;
-  return `The agent scan was interrupted. All ${requests} reserved source ${requests === 1 ? "request still counts" : "requests still count"} toward the 24-hour limit, including any not sent.`;
+  return `求职助手扫描已中断。预留的 ${requests} 次来源请求仍计入 24 小时限额，包括尚未发出的请求。`;
 }
 
 /** Whole-run admission: wait until all enabled searches fit, never run a subset. */
@@ -59,11 +59,11 @@ export async function reconcileInterruptedRuns(): Promise<void> {
 
 export function runLimitProblem(runs: readonly AgentRun[], now: Date, { manual, requests = 1, timeZone = "UTC" }: { manual: boolean; requests?: number; timeZone?: string }): string | null {
   const free = nextSourceBudgetAt(runs, now, requests);
-  if (free > now) return `The agent needs ${requests} source ${requests === 1 ? "request" : "requests"}, but may use only ${AGENT_MAX_SOURCE_REQUESTS_PER_DAY} in 24 hours. Next eligible: ${formatDateTime(free, timeZone, now)} (${timeZone}).`;
+  if (free > now) return `求职助手需要 ${requests} 次来源请求，但 24 小时内只能使用 ${AGENT_MAX_SOURCE_REQUESTS_PER_DAY} 次。下次可用时间：${formatDateTime(free, timeZone, now)}（${timeZone}）。`;
   const last = runs[0];
   if (manual && last && Date.parse(last.at) + AGENT_MANUAL_INTERVAL_MS > now.getTime()) {
     const minutes = Math.ceil((Date.parse(last.at) + AGENT_MANUAL_INTERVAL_MS - now.getTime()) / 60_000);
-    return `The agent ran less than an hour ago. Try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`;
+    return `求职助手在不到一小时前运行过。请在 ${minutes} 分钟后再试。`;
   }
   return null;
 }
@@ -73,7 +73,7 @@ export function runLimitProblem(runs: readonly AgentRun[], now: Date, { manual, 
  * wakes at expiry so a daily run doesn't drift by a tick per day.
  */
 export async function reserveRun(now: Date, manual: boolean, requests: number, timeZone = "UTC"): Promise<AgentRun | string> {
-  if (!Number.isInteger(requests) || requests < 1 || requests > AGENT_MAX_SOURCE_REQUESTS_PER_DAY) throw new Error("Invalid Agent source reservation");
+  if (!Number.isInteger(requests) || requests < 1 || requests > AGENT_MAX_SOURCE_REQUESTS_PER_DAY) throw new Error("无效的求职助手来源预留");
   return prisma.$transaction(async (tx) => {
     await lockForTransaction(tx, RUNS_LOCK);
     const runs = settingsFromRows(await tx.setting.findMany({ where: { key: "agentRuns" } })).agentRuns;
@@ -92,7 +92,7 @@ export async function recordSourceRequest(run: AgentRun, index: number, now: Dat
     await lockForTransaction(tx, RUNS_LOCK);
     const runs = settingsFromRows(await tx.setting.findMany({ where: { key: "agentRuns" } })).agentRuns;
     const entry = runs.find((entry) => entry.at === run.at);
-    if (!entry || index < 0 || index >= (entry.sourceRequests ?? 1)) throw new Error("Agent source reservation no longer exists");
+    if (!entry || index < 0 || index >= (entry.sourceRequests ?? 1)) throw new Error("求职助手来源预留已不存在");
     const times = requestTimes(entry);
     times[index] = now.toISOString();
     entry.sourceRequestAts = times;

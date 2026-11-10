@@ -17,14 +17,14 @@ export type StatusInfo = {
 
 /** All statuses, in board and menu order. */
 export const STATUSES: readonly StatusInfo[] = [
-  { value: ApplicationStatus.DRAFT, label: "Draft", color: "var(--color-status-draft)", group: "in-progress", toast: "Moved back to draft." },
-  { value: ApplicationStatus.SENT, label: "Sent", color: "var(--color-status-sent)", group: "in-progress", toast: "Marked as sent. Fingers crossed!" },
-  { value: ApplicationStatus.SCREENING, label: "Screening", color: "var(--color-status-screening)", group: "in-progress", toast: "In screening. They're taking a look." },
-  { value: ApplicationStatus.INTERVIEW, label: "Interview", color: "var(--color-status-interview)", group: "in-progress", toast: "An interview! You've got this." },
-  { value: ApplicationStatus.OFFER, label: "Offer", color: "var(--color-status-offer)", group: "in-progress", toast: "An offer. Congratulations!" },
-  { value: ApplicationStatus.ACCEPTED, label: "Accepted", color: "var(--color-status-accepted)", group: "closed", toast: "Accepted. Huge congratulations!" },
-  { value: ApplicationStatus.REJECTED, label: "Rejected", color: "var(--color-status-rejected)", group: "closed", toast: "Sorry, that's a tough one. On to the next." },
-  { value: ApplicationStatus.DECLINED, label: "Declined", color: "var(--color-status-declined)", group: "closed", toast: "Declined. Good on you for choosing well." },
+  { value: ApplicationStatus.DRAFT, label: "草稿", color: "var(--color-status-draft)", group: "in-progress", toast: "已移回草稿。" },
+  { value: ApplicationStatus.SENT, label: "已投递", color: "var(--color-status-sent)", group: "in-progress", toast: "已标记为已投递。祝你好运！" },
+  { value: ApplicationStatus.SCREENING, label: "筛选中", color: "var(--color-status-screening)", group: "in-progress", toast: "进入筛选阶段，对方正在查看。" },
+  { value: ApplicationStatus.INTERVIEW, label: "面试", color: "var(--color-status-interview)", group: "in-progress", toast: "拿到面试了！你可以的。" },
+  { value: ApplicationStatus.OFFER, label: "录用", color: "var(--color-status-offer)", group: "in-progress", toast: "收到录用通知，恭喜！" },
+  { value: ApplicationStatus.ACCEPTED, label: "已接受", color: "var(--color-status-accepted)", group: "closed", toast: "已接受，太棒了！" },
+  { value: ApplicationStatus.REJECTED, label: "已拒绝", color: "var(--color-status-rejected)", group: "closed", toast: "很遗憾，这次没能成。继续下一个。" },
+  { value: ApplicationStatus.DECLINED, label: "已回绝", color: "var(--color-status-declined)", group: "closed", toast: "已回绝。你做出了合适的选择。" },
 ];
 
 export function statusInfo(status: ApplicationStatus): StatusInfo {

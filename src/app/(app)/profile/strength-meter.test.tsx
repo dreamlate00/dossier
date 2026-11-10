@@ -19,7 +19,7 @@ describe("StrengthMeter", () => {
     );
     const bar = screen.getByRole("progressbar", { name: "Profile strength" });
     expect(bar).toHaveAttribute("aria-valuenow", "37"); // 1/6 × 40 = 6.7 → plus 30
-    expect(bar).toHaveAccessibleDescription("A good start. Experience matters most.");
+    expect(bar).toHaveAccessibleDescription("好的开始。工作经历最重要。");
     expect(screen.getByText("37%")).toBeInTheDocument();
   });
 

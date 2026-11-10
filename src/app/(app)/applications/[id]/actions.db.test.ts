@@ -94,7 +94,7 @@ describe("setFollowThemeLayout (E8-2)", () => {
   });
 
   it("says so when the application is gone", async () => {
-    expect(await setFollowThemeLayout({ id: "gone", follow: true })).toEqual({ ok: false, error: "That application no longer exists." });
+    expect(await setFollowThemeLayout({ id: "gone", follow: true })).toEqual({ ok: false, error: "该申请已不存在。" });
   });
 });
 
@@ -255,9 +255,9 @@ describe("setApplicationTheme (#226)", () => {
   it("says so when the theme or the application is gone", async () => {
     expect(await setApplicationTheme({ id: "app-1", themeId: "deleted" })).toEqual({
       ok: false,
-      error: "That theme doesn't exist anymore. Reload the page to see your themes.",
+      error: "该主题已不存在。请刷新页面查看你的主题。",
     });
-    expect(await setApplicationTheme({ id: "gone", themeId: "classic" })).toEqual({ ok: false, error: "That application no longer exists." });
+    expect(await setApplicationTheme({ id: "gone", themeId: "classic" })).toEqual({ ok: false, error: "该申请已不存在。" });
     expect(await themeOf()).toEqual({ RESUME: "editorial", COVER_LETTER: null, EMAIL: null });
   });
 });
@@ -284,7 +284,7 @@ describe("setShowPhoto (#224)", () => {
   });
 
   it("says so when the application is gone", async () => {
-    expect(await setShowPhoto({ id: "gone", show: true })).toEqual({ ok: false, error: "That application no longer exists." });
+    expect(await setShowPhoto({ id: "gone", show: true })).toEqual({ ok: false, error: "该申请已不存在。" });
   });
 });
 
@@ -295,20 +295,20 @@ describe("setInterviewDate (E9-9)", () => {
     expect(await setInterviewDate({ id: "app-1", at: "2026-10-01T12:00:00.000Z" })).toEqual({
       ok: true,
       data: null,
-      toast: "Interview date saved. It'll show on your dashboard.",
+      toast: "面试日期已保存。它会显示在总览中。",
     });
     expect(await saved()).toEqual(new Date("2026-10-01T12:00:00Z"));
-    expect(await setInterviewDate({ id: "app-1", at: null })).toMatchObject({ ok: true, toast: "Interview date removed." });
+    expect(await setInterviewDate({ id: "app-1", at: null })).toMatchObject({ ok: true, toast: "面试日期已删除。" });
     expect(await saved()).toBeNull();
   });
 
   it("says when the calendar followed, and when it couldn't", async () => {
     const { GoogleError } = await import("@/lib/google/errors");
     calendar.sync.mockResolvedValueOnce({ inCalendar: true, eventLink: "https://calendar.google.com/event?eid=1" });
-    expect(await setInterviewDate({ id: "app-1", at: "2026-10-01T12:00:00.000Z" })).toMatchObject({ ok: true, toast: "Interview date saved, in your calendar too." });
+    expect(await setInterviewDate({ id: "app-1", at: "2026-10-01T12:00:00.000Z" })).toMatchObject({ ok: true, toast: "面试日期已保存，也已写入你的日历。" });
     expect(calendar.sync).toHaveBeenLastCalledWith("app-1");
     calendar.sync.mockResolvedValueOnce({ inCalendar: true, eventLink: null });
-    expect(await setInterviewDate({ id: "app-1", at: null })).toMatchObject({ ok: true, toast: "Interview date removed, from your calendar too." });
+    expect(await setInterviewDate({ id: "app-1", at: null })).toMatchObject({ ok: true, toast: "面试日期已删除，也已从你的日历中移除。" });
     calendar.sync.mockRejectedValueOnce(new GoogleError("unavailable", "Couldn't reach Google. Try again in a moment."));
     expect(await setInterviewDate({ id: "app-1", at: "2026-10-02T12:00:00.000Z" })).toMatchObject({
       ok: true,
@@ -320,7 +320,7 @@ describe("setInterviewDate (E9-9)", () => {
   it("refuses what isn't a moment, and says so when the application is gone", async () => {
     expect(await setInterviewDate({ id: "app-1", at: "next Tuesday" })).toMatchObject({ ok: false });
     expect(await saved()).toBeNull();
-    expect(await setInterviewDate({ id: "gone", at: null })).toEqual({ ok: false, error: "That application no longer exists." });
+    expect(await setInterviewDate({ id: "gone", at: null })).toEqual({ ok: false, error: "该申请已不存在。" });
   });
 });
 
@@ -344,7 +344,7 @@ describe("saveUnit (E8-3)", () => {
   });
 
   it("refuses an empty text", async () => {
-    expect(await saveUnit({ ...edit, text: "  " })).toEqual({ ok: false, error: "Write something first, or cancel to keep it as it was." });
+    expect(await saveUnit({ ...edit, text: "  " })).toEqual({ ok: false, error: "请先写点内容，或取消以保持原样。" });
   });
 
   it("says so when the part is gone", async () => {
@@ -410,7 +410,7 @@ describe("startRegenerating (E8-4)", () => {
 
   it("leaves the letter's sender, date and signature to editing (E8-11)", async () => {
     for (const unitId of ["sender", "date", "signature"]) {
-      expect(await startRegenerating({ id: "app-1", document: "COVER_LETTER", unitId })).toEqual({ ok: false, error: "This part isn't written by the AI. Edit it instead." });
+      expect(await startRegenerating({ id: "app-1", document: "COVER_LETTER", unitId })).toEqual({ ok: false, error: "这一部分不是由 AI 撰写的。请直接编辑。" });
     }
   });
 
@@ -421,7 +421,7 @@ describe("startRegenerating (E8-4)", () => {
 
   it("leaves the email's recipient to editing", async () => {
     await prisma().document.create({ data: { applicationId: "app-1", kind: "EMAIL", units: [{ id: "to", label: "Recipient", text: "john@example.com" }] } });
-    expect(await startRegenerating({ id: "app-1", document: "EMAIL", unitId: "to" })).toEqual({ ok: false, error: "This part isn't written by the AI. Edit it instead." });
+    expect(await startRegenerating({ id: "app-1", document: "EMAIL", unitId: "to" })).toEqual({ ok: false, error: "这一部分不是由 AI 撰写的。请直接编辑。" });
   });
 });
 
@@ -464,7 +464,7 @@ describe("sendMessage (E8-5)", () => {
     expect(await sendMessage({ id: "app-1", text: "Change the salary", viewing: null, target: null })).toEqual({ ok: true, data: { jobId: null } });
     expect((await messages()).map(({ role, text }) => [role, text])).toEqual([
       ["USER", "Change the salary"],
-      ["AI", "I can change the resume, the cover letter or the email. Switch to one of them, or hover a section and pick “Ask AI”."],
+      ["AI", "我可以修改简历、求职信或邮件。请切换到其中一个，或把鼠标移到某个部分上并选择「询问 AI」。"],
     ]);
   });
 
@@ -593,8 +593,8 @@ describe("notes (E8-9)", () => {
 
   it("only touches this application's notes", async () => {
     await prisma().application.create({ data: { id: "app-2", notes: { create: { id: "other", body: "Theirs" } } } });
-    expect(await updateNote({ id: "app-1", noteId: "other", body: "Mine" })).toEqual({ ok: false, error: "That note no longer exists." });
-    expect(await deleteNote({ id: "app-1", noteId: "other" })).toEqual({ ok: false, error: "That note no longer exists." });
+    expect(await updateNote({ id: "app-1", noteId: "other", body: "Mine" })).toEqual({ ok: false, error: "该备注已不存在。" });
+    expect(await deleteNote({ id: "app-1", noteId: "other" })).toEqual({ ok: false, error: "该备注已不存在。" });
   });
 });
 
@@ -722,7 +722,7 @@ describe("versions (E8-10)", () => {
 describe("the email", () => {
   const email = [
     { id: "to", label: "Recipient", text: "john@example.com" },
-    { id: "subject", label: "Subject", text: "Application" },
+    { id: "主题", label: "主题", text: "Application" },
     { id: "body", label: "Message", text: "Dear John,\n\nHello." },
   ];
   const rewritten = email.map((unit) => (unit.id === "body" ? { ...unit, text: "Dear John,\n\nHi again." } : unit));
@@ -743,7 +743,7 @@ describe("the email", () => {
   });
 
   it("needs an AI provider and the application", async () => {
-    expect(await startWritingEmail({ id: "gone" })).toEqual({ ok: false, error: "That application no longer exists." });
+    expect(await startWritingEmail({ id: "gone" })).toEqual({ ok: false, error: "该申请已不存在。" });
     ai.ready = false;
     expect(await startWritingEmail({ id: "app-1" })).toMatchObject({ ok: false, error: expect.stringMatching(/needs an AI provider/) });
   });
@@ -751,8 +751,8 @@ describe("the email", () => {
   it("lets the recipient be emptied, but nothing else", async () => {
     await prisma().document.create({ data: { applicationId: "app-1", kind: "EMAIL", units: email } });
     expect(await saveUnit({ id: "app-1", document: "EMAIL", unitId: "to", text: "  ", expected: "john@example.com" })).toMatchObject({ ok: true });
-    expect(await saved()).toMatchObject([{ id: "to", text: "" }, { id: "subject" }, { id: "body" }]);
-    expect(await saveUnit({ id: "app-1", document: "EMAIL", unitId: "subject", text: "", expected: "Application" })).toMatchObject({ ok: false });
+    expect(await saved()).toMatchObject([{ id: "to", text: "" }, { id: "主题" }, { id: "body" }]);
+    expect(await saveUnit({ id: "app-1", document: "EMAIL", unitId: "主题", text: "", expected: "Application" })).toMatchObject({ ok: false });
   });
 
   it("puts back the email a rewrite replaced, with a version", async () => {

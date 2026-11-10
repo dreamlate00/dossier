@@ -40,7 +40,7 @@ export function PastSearches({ days, countries }: { days: PastSearchDay[]; count
   if (shown.length === 0) {
     return (
       <div className="mx-10 mb-16 max-w-[860px] rounded-panel border border-line-card bg-card px-5 py-9 text-center text-sm text-muted">
-        No searches yet. Each search you run is kept here with what it found, so you can open it again without spending another search.
+        还没有搜索记录。你每次搜索都会连同结果保留在这里，可以再次打开，而不必再消耗一次搜索。
       </div>
     );
   }
@@ -58,11 +58,11 @@ export function PastSearches({ days, countries }: { days: PastSearchDay[]; count
                   <Link href={searchRunHref(search.id)} className="flex min-w-0 flex-col gap-0.5 text-ink hover:text-ink">
                     <span className="truncate text-field font-medium">{what}</span>
                     <span className="text-meta text-muted">
-                      {search.time} · {search.found === 1 ? "1 posting" : `${search.found} postings`} · {SOURCE_INFO[search.source].name}
+                      {search.time} · {search.found === 1 ? "1 个职位" : `${search.found} 个职位`} · {SOURCE_INFO[search.source].name}
                     </span>
                   </Link>
-                  <Button variant="text" size="sm" aria-label={`Remove the search “${what}” from ${search.time}`} onClick={() => void remove(search.id)}>
-                    Remove
+                  <Button variant="text" size="sm" aria-label={`移除 ${search.time} 的搜索“${what}”`} onClick={() => void remove(search.id)}>
+                    移除
                   </Button>
                 </li>
               );

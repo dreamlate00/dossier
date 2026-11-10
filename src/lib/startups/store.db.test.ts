@@ -164,7 +164,7 @@ describe("keeping startups (#222)", () => {
     web.emails = [address("jobs@acme.io")];
     const looked = await lookUpStartup(row.id, { now });
     expect(looked).toMatchObject({ emails: [{ email: "jobs@acme.io" }], emailsCheckedAt: now.toISOString(), peopleCheckedAt: null });
-    expect(looked?.reasons).toContain("Publishes an address for applications");
+    expect(looked?.reasons).toContain("公布了申请邮箱");
 
     web.emails = [address("jane@acme.io", { label: "Person", onRequest: true })];
     web.noApplicationsFrom = "“No unsolicited applications.” (acme.io/careers)";
@@ -235,7 +235,7 @@ describe("refreshing startups (#222)", () => {
       ],
       emailsFound: 1,
     });
-    expect(steps).toEqual(["Asking Y Combinator and Hacker News", "Scoring 2 startups against your profile", "Looking for application addresses on their own sites"]);
+    expect(steps).toEqual(["正在查询 Y Combinator 和 Hacker News", "Scoring 2 startups against your profile", "正在各公司网站上查找申请邮箱"]);
     expect(web.looked).toEqual(["https://acme.io"]);
     expect((await loadSettings()).startupsLastRefresh).toEqual(result);
 

@@ -54,7 +54,7 @@ describe("the table (E9-3)", () => {
       "Actions",
     ]);
     expect(screen.getByRole("columnheader", { name: /Updated/ })).toHaveAttribute("aria-sort", "descending");
-    expect(screen.getByText("Click a row to open it")).toBeInTheDocument();
+    expect(screen.getByText("点击一行打开详情")).toBeInTheDocument();
   });
 
   it("shows each row's own status, match, location and dates", () => {
@@ -65,7 +65,7 @@ describe("the table (E9-3)", () => {
     expect(within(kestrel).getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
       "Product Designer, MobileKestrel Maps",
       expect.stringContaining("Sent"),
-      "Not matched",
+      "未匹配",
       "Not scored",
       "Amsterdam",
       "20 Sep",

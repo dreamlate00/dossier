@@ -64,13 +64,13 @@ function CitationField({
     <div className="col-span-2 flex flex-col gap-[7px]">
       <div className="flex items-end justify-between gap-3">
         <label htmlFor={id} className="text-label font-medium text-ink">
-          Citation
+          引用
         </label>
-        <span className="flex gap-1" role="group" aria-label="Formatting">
-          <button type="button" className={cn(markButton, "font-bold")} title="Bold (Ctrl+B)" aria-label="Bold" onClick={() => mark("bold")}>
+        <span className="flex gap-1" role="group" aria-label="格式">
+          <button type="button" className={cn(markButton, "font-bold")} title="加粗（Ctrl+B）" aria-label="加粗" onClick={() => mark("bold")}>
             B
           </button>
-          <button type="button" className={cn(markButton, "font-serif italic")} title="Italic (Ctrl+I)" aria-label="Italic" onClick={() => mark("italic")}>
+          <button type="button" className={cn(markButton, "font-serif italic")} title="斜体（Ctrl+I）" aria-label="斜体" onClick={() => mark("italic")}>
             I
           </button>
         </span>
@@ -80,7 +80,7 @@ function CitationField({
         id={id}
         aria-describedby={`${id}-hint`}
         rows={3}
-        placeholder="Doe, J., & Roe, R. (2025). A study of things. *Journal of Studies*, 12(3), 45–67."
+        placeholder="张三, 李四. (2025). 关于某某的研究. *研究杂志*, 12(3), 45–67."
         value={value}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={onKeyDown}
@@ -88,12 +88,11 @@ function CitationField({
         className="w-full resize-y rounded-control border border-line-input bg-input px-3 py-[11px] text-field leading-[1.6] text-ink shadow-control focus:border-primary"
       />
       <p id={`${id}-hint`} className="text-label text-muted">
-        In any citation style. Select words and press B or I to set them in bold or italics, like your name or the journal:
-        here they show as **bold** and *italic*.
+        任何引用格式都可以。选中文字后按 B 或 I 设为粗体或斜体，例如你的姓名或期刊名：这里显示为 **粗体** 和 *斜体*。
       </p>
       {value.trim() && (
         <p className="rounded-control bg-paper px-3 py-2.5 text-sm text-pretty">
-          <span className="sr-only">How it looks: </span>
+          <span className="sr-only">预览效果：</span>
           <CitationText text={value} />
         </p>
       )}
@@ -122,11 +121,11 @@ function PublicationForm({
         className="col-span-2"
         label={
           <>
-            Link <span className="font-normal text-muted">(optional)</span>
+            Link <span className="font-normal text-muted">（选填）</span>
           </>
         }
-        placeholder="doi.org/10.1000/xyz123, or just the DOI"
-        hint="A DOI on its own becomes its doi.org link. On a PDF, the link can be clicked."
+        placeholder="doi.org/10.1000/xyz123，或只填 DOI"
+        hint="单独的 DOI 会自动变成 doi.org 链接。PDF 中的链接可以点击。"
         value={entry.link}
         onChange={(event) => set({ link: event.target.value })}
         onBlur={() => {
@@ -136,8 +135,8 @@ function PublicationForm({
       />
       <Checkbox
         className="col-span-2"
-        label="Show on resumes"
-        hint="Off keeps it in your profile, but leaves it off every resume and out of what the AI reads."
+        label="在简历上显示"
+        hint="关闭后仍保留在档案中，但不会出现在任何简历上，AI 也不会读取。"
         checked={entry.onResumes}
         onChange={(event) => set({ onResumes: event.target.checked })}
       />
@@ -154,12 +153,12 @@ export function PublicationsSection({ profile, update }: { profile: ProfileData;
     <EntryList
       items={profile.publications}
       setItems={(change) => update((current) => ({ ...current, publications: change(current.publications) }))}
-      addLabel="Add a publication"
+      addLabel="添加出版物"
       ordering={{ mode: "manual", save: (ids) => reorderPublications({ ids }) }}
       summary={(entry) => ({
-        title: citationExcerpt(entry.citation, 80) || "New publication",
-        subtitle: displayLink(publicationLink(entry.link)) || (entry.citation.trim() ? "No link" : ""),
-        meta: entry.onResumes ? undefined : "Not on resumes",
+        title: citationExcerpt(entry.citation, 80) || "新出版物",
+        subtitle: displayLink(publicationLink(entry.link)) || (entry.citation.trim() ? "无链接" : ""),
+        meta: entry.onResumes ? undefined : "不在简历上显示",
       })}
       create={() => createPublication({})}
       remove={(entry) => removePublication({ id: entry.id })}

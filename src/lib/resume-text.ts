@@ -13,9 +13,9 @@ export const MAX_RESUME_CHARACTERS = 30_000;
 const MIN_CHARACTERS = 80;
 
 export const RESUME_MESSAGES = {
-  tooBig: "That file is over 5 MB. A resume is usually much smaller: export it again without images.",
+  tooBig: "文件超过 5 MB。简历通常要小得多：请去掉图片后重新导出。",
   wrongType: "Choose a PDF, a Word (.docx) or a Markdown (.md) file.",
-  unreadable: "That file couldn't be read. Try exporting it from the program you wrote it in, as PDF or .docx.",
+  unreadable: "无法读取该文件。请从你撰写它的程序中重新导出为 PDF 或 .docx。",
   noText: "There's no text in this file to read, so it's probably a scan. Export your resume from the program you wrote it in instead.",
   tooShort: "There's hardly any text in that file. Choose the one with your whole resume.",
 };

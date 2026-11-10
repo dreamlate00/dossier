@@ -138,14 +138,14 @@ describe("preparing a draft (E16-5)", () => {
 
     const empty = await candidate({ ...posting, externalId: "empty", url: "https://jobs.example/empty", complete: false, description: " " });
     source.text = null;
-    await expect(draftCandidate(empty.id, context())).rejects.toThrow("That posting has no text to write from. Open it and start an application by hand.");
+    await expect(draftCandidate(empty.id, context())).rejects.toThrow("这条职位没有可用来撰写的内容。请打开它并手动开始一份申请。");
     expect(await prisma().agentCandidate.findUniqueOrThrow({ where: { id: empty.id } })).toMatchObject({ status: "SCORED" });
   });
 
   it("can be prepared again after a restart interrupted it", async () => {
     const { id } = await candidate();
     await prisma().agentCandidate.update({ where: { id }, data: { status: "DRAFTING" } });
-    await expect(draftCandidate(id, context())).rejects.toThrow("That posting is no longer waiting for a draft.");
+    await expect(draftCandidate(id, context())).rejects.toThrow("这条职位已不再等待生成草稿。");
     await resetInterruptedDrafts();
     expect(await draftCandidate(id, context())).toBeTruthy();
   });
@@ -164,7 +164,7 @@ describe("drafts waiting for review (#195)", () => {
     expect(await prisma().application.findUniqueOrThrow({ where: { id: applicationId } })).toMatchObject({ awaitingReview: false, status: "DRAFT" });
     expect((await loadApplicationRows({ archived: false, sort: DEFAULT_SORT })).map((row) => row.id)).toEqual([applicationId]);
     expect((await postingStates([posting])).get("JSEARCH:ledgerly-1")).toMatchObject({ applicationId });
-    await expect(approveCandidate(id)).rejects.toThrow("That draft isn't ready to approve.");
+    await expect(approveCandidate(id)).rejects.toThrow("该草稿尚未准备好批准。");
   });
 });
 
@@ -241,7 +241,7 @@ describe("dismissing (E16-5)", () => {
     const { id } = await candidate();
     await draftCandidate(id, context());
     await approveCandidate(id);
-    await expect(dismissCandidate(id)).rejects.toThrow("That draft was approved: it's in Applications now.");
+    await expect(dismissCandidate(id)).rejects.toThrow("该草稿已获批准：现在位于「申请」中。");
     expect(await prisma().application.count()).toBe(1);
   });
 });

@@ -23,7 +23,7 @@ describe("the dashboard's period filter (E9-8)", () => {
       </PeriodFilter>,
     );
     const filter = screen.getByRole("radiogroup", { name: "Showing" });
-    expect(screen.getByRole("radio", { name: "Last 90 days" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "近 90 天" })).toBeChecked();
     expect(filter.compareDocumentPosition(screen.getByText("The figures")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
@@ -34,7 +34,7 @@ describe("the dashboard's period filter (E9-8)", () => {
         <p>The figures</p>
       </PeriodFilter>,
     );
-    await user.click(screen.getByRole("radio", { name: "Last 30 days" }));
+    await user.click(screen.getByRole("radio", { name: "近 30 天" }));
     expect(rememberDashboardPeriod).toHaveBeenCalledWith({ period: "30d" });
     expect(router.replace).toHaveBeenCalledWith("/?period=30d", { scroll: false });
   });
@@ -47,7 +47,7 @@ describe("the dashboard's period filter (E9-8)", () => {
         <p>The figures</p>
       </PeriodFilter>,
     );
-    await user.click(screen.getByRole("radio", { name: "Last 90 days" }));
+    await user.click(screen.getByRole("radio", { name: "近 90 天" }));
     expect(router.replace).toHaveBeenCalledWith("/?date=2026-11-01&period=90d", { scroll: false });
   });
 

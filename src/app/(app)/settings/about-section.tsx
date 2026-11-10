@@ -68,14 +68,14 @@ export function AboutSection({ facts, usagePing, updates }: { facts: AboutFacts;
   };
   const fromEnv = usagePing.source === "env";
   const pingDescription = !usagePing.production
-    ? "Development servers never send it."
+    ? "开发服务器从不发送。"
     : fromEnv
-      ? `Set with DOSSIER_TELEMETRY=${usagePing.choice} on the server, which decides while it's set. Change it there.`
+      ? `由服务器上的 DOSSIER_TELEMETRY=${usagePing.choice} 设置，设置期间以此为准。请在那里修改。`
       : pinging
-        ? `On. Once on each day Dossier is used, the server sends ${usagePing.host} ${usagePing.id ? `this install's ID (${usagePing.id})` : "this install's ID, made with the first ping,"} and the version number. Nothing else.`
+        ? `已开启。Dossier 每个使用日会向 ${usagePing.host} 发送一次${usagePing.id ? `本安装的 ID（${usagePing.id}）` : "本安装的 ID（在首次发送时生成）"}和版本号。仅此而已。`
         : answered
-          ? "Off. Nothing is sent, and this install's ID is forgotten."
-          : "Not answered yet, so nothing is sent.";
+          ? "已关闭。不会发送任何内容，本安装的 ID 會被遗忘。"
+          : "尚未回答，因此不会发送任何内容。";
 
   const run = async () => {
     setCheck({ status: "checking" });
@@ -95,7 +95,7 @@ export function AboutSection({ facts, usagePing, updates }: { facts: AboutFacts;
 
   return (
     <>
-      <SettingsSectionIntro title="About this install">Free and open source. No accounts, no subscriptions.</SettingsSectionIntro>
+      <SettingsSectionIntro title="关于此安装">免费且开源。无需账户，无订阅。</SettingsSectionIntro>
       <Card padding="none" className="px-7 py-2">
         <dl>
           {facts.map(({ label, value }) => (
@@ -108,16 +108,16 @@ export function AboutSection({ facts, usagePing, updates }: { facts: AboutFacts;
       </Card>
       <Card padding="none" className="flex flex-wrap items-center justify-between gap-3 px-7 py-4">
         <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium">Setup guide</span>
-          <span className="text-meta text-muted">Walks through the AI, job search, scoring, Gmail and Calendar, and your profile, one step at a time.</span>
+          <span className="text-sm font-medium">设置向导</span>
+          <span className="text-meta text-muted">逐步介绍 AI、职位搜索、评分、Gmail 和日历，以及你的档案。</span>
         </div>
         <Link href="/welcome?step=start" className={buttonClassName("secondary", "sm")}>
-          Open the setup guide
+          打开设置向导
         </Link>
       </Card>
       <Card padding="none" className="px-7 py-4">
         <Toggle
-          label="Send the daily usage ping"
+          label="发送每日使用情况统计"
           description={pingDescription}
           checked={usagePing.production && (fromEnv ? usagePing.choice === "on" : pinging)}
           disabled={!usagePing.production || fromEnv}
@@ -126,11 +126,11 @@ export function AboutSection({ facts, usagePing, updates }: { facts: AboutFacts;
       </Card>
       <Card padding="none" className="px-7 py-4">
         <Toggle
-          label="Check for updates daily"
+          label="每日检查更新"
           description={
             daily
-              ? "Once on each day Dossier is used, the server asks GitHub for the latest release, and the sidebar says when a newer one is out."
-              : "Off. Dossier only checks when you press Check for updates."
+              ? "Dossier 每个使用日会向 GitHub 查询最新版本；有新版本时，侧边栏会提示。"
+              : "已关闭。只有你点击“检查更新”时才会检查。"
           }
           checked={daily}
           onCheckedChange={switchDaily}
@@ -138,36 +138,36 @@ export function AboutSection({ facts, usagePing, updates }: { facts: AboutFacts;
       </Card>
       <div className="flex flex-wrap items-center gap-3.5">
         <Button variant="secondary" aria-disabled={check.status === "checking" || undefined} onClick={() => check.status !== "checking" && void run()}>
-          {check.status === "checking" ? "Checking…" : "Check for updates"}
+          {check.status === "checking" ? "正在检查…" : "检查更新"}
         </Button>
         <p role="status" className="text-control text-muted">
-          {check.status === "latest" && "You're on the latest version."}
-          {check.status === "unknown" && "Couldn't check for updates right now."}
+          {check.status === "latest" && "你已是最新版本。"}
+          {check.status === "unknown" && "暂时无法检查更新。"}
           {check.status === "newer" && (
             <>
-              Version {check.version} is available.{" "}
+              版本 {check.version} 已发布。{" "}
               <a href={check.url} target="_blank" rel="noopener noreferrer" className={LINK}>
-                See what&apos;s new{" "}
-                <span className="sr-only">(opens in a new tab)</span>
+                查看更新内容{" "}
+                <span className="sr-only">（在新标签页打开）</span>
               </a>
               {" · "}
               <a href={UPGRADE_GUIDE_URL} target="_blank" rel="noopener noreferrer" className={LINK}>
-                How to update{" "}
-                <span className="sr-only">(opens in a new tab)</span>
+                如何更新{" "}
+                <span className="sr-only">（在新标签页打开）</span>
               </a>
             </>
           )}
         </p>
       </div>
-      <p className="text-meta text-muted">Checking asks GitHub for the latest release and sends nothing about you or this install, daily or when you press it.</p>
+      <p className="text-meta text-muted">检查更新会向 GitHub 查询最新版本，无论每日检查还是手动点击，都不会发送任何关于你或此安装的信息。</p>
       <p className="text-meta text-muted">
-        The usage ping only goes once you agree. It tells the Dossier project&apos;s maintainer, on the project&apos;s own server, how many installs are in use and how often. The ID is random and says nothing about you, and what&apos;s kept is deleted after a year. To have the rows already kept for this install removed sooner, note its ID, switch the ping off, and send the ID to{" "}
+        使用情况统计只在你同意后发送。它告诉 Dossier 项目维护者（在项目自己的服务器上）有多少安装在使用、使用频率如何。ID 是随机的，不包含你的任何信息；保留的数据一年后删除。若想提前删除本安装已保留的记录，请记下其 ID、关闭统计，并把 ID 发送到{" "}
         <a href="mailto:dossier.app@pm.me" className={LINK}>
           dossier.app@pm.me
         </a>
-        ; you get a confirmation once they&apos;re gone.{" "}
+        ；删除后你会收到确认。{" "}
         <a href={USAGE_PING_PRIVACY_URL} target="_blank" rel="noopener noreferrer" className={LINK}>
-          More in Privacy <span className="sr-only">(opens in a new tab)</span>
+          更多隐私说明 <span className="sr-only">（在新标签页打开）</span>
         </a>
       </p>
     </>

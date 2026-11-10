@@ -34,7 +34,7 @@ describe("BasicsSection", () => {
   it("has every Basics field, labelled, with the optional ones marked (#216)", () => {
     render(<Harness />);
     for (const label of [
-      "Full name", "Headline", "Email", "Phone (optional)", "Date of birth (optional)", "Website (optional)",
+      "Full name", "Headline", "邮箱", "Phone (optional)", "Date of birth (optional)", "Website (optional)",
       "Street address (optional)", "City", "Country", "LinkedIn (optional)",
     ]) {
       expect(screen.getByLabelText(label)).toBeInTheDocument();
@@ -44,11 +44,11 @@ describe("BasicsSection", () => {
 
   it("autosaves 500 ms after typing stops", async () => {
     render(<Harness />);
-    fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Jane Doe" } });
+    fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "张三" } });
     await act(async () => vi.advanceTimersByTimeAsync(499));
     expect(saveBasics).not.toHaveBeenCalled();
     await act(async () => vi.advanceTimersByTimeAsync(1));
-    expect(saveBasics).toHaveBeenCalledWith({ ...empty, name: "Jane Doe" });
+    expect(saveBasics).toHaveBeenCalledWith({ ...empty, name: "张三" });
   });
 
   it("saves right away when leaving a field", async () => {
@@ -70,7 +70,7 @@ describe("BasicsSection", () => {
 
   it("hints at malformed email and web addresses once you leave the field, without blocking the save", async () => {
     render(<Harness />);
-    const email = screen.getByLabelText("Email");
+    const email = screen.getByLabelText("邮箱");
     fireEvent.change(email, { target: { value: "jane@" } });
     expect(email).not.toHaveAccessibleDescription();
 

@@ -11,7 +11,7 @@ import { startupFilterFromParams } from "@/lib/startups/types";
 
 import { StartupsScreen } from "./startups-screen";
 
-export const metadata: Metadata = { title: "Startups" };
+export const metadata: Metadata = { title: "初创公司" };
 
 /** Opening the screen counts as using it for this long, so the daily refresh keeps going (#222). */
 const VIEW_MARK_MS = 60 * 60 * 1000;

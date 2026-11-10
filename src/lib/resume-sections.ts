@@ -25,16 +25,16 @@ export type BuiltInSection = (typeof BUILT_IN_SECTIONS)[number];
 
 /** What each built-in section is called on the screens that move them. */
 export const SECTION_NAMES: Record<BuiltInSection, string> = {
-  summary: "Summary",
-  experience: "Experience",
-  volunteering: "Volunteering",
-  projects: "Projects",
-  education: "Education",
-  certifications: "Certifications",
-  publications: "Publications",
-  references: "References",
-  skills: "Skills",
-  languages: "Languages",
+  summary: "简介",
+  experience: "工作经历",
+  volunteering: "志愿服务",
+  projects: "项目",
+  education: "教育经历",
+  certifications: "证书",
+  publications: "出版物",
+  references: "推荐人",
+  skills: "技能",
+  languages: "语言",
 };
 
 /**
@@ -51,7 +51,7 @@ export const isCustomKey = (key: string) => key.startsWith("custom:");
 /** A section's name on the screens that move them. */
 export function sectionName(key: string, customSections: readonly CustomSection[]): string {
   const custom = customSections.find((section) => customKey(section.id) === key);
-  return custom ? custom.title.trim() || "Untitled section" : (SECTION_NAMES[key as BuiltInSection] ?? key);
+  return custom ? custom.title.trim() || "未命名版块" : (SECTION_NAMES[key as BuiltInSection] ?? key);
 }
 
 /** Whether a sidebar layout keeps a section in its sidebar, whatever its place in the order: skills, languages, and custom sections drawn like them. */

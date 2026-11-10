@@ -48,7 +48,7 @@ describe("UpdateNotice", () => {
     await user.click(screen.getByRole("button", { name: "Not now" }));
     expect(dismissUpdate).toHaveBeenCalledWith({ version: "1.6.0" });
     expect(screen.queryByRole("region")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Sign out" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "退出登录" })).toHaveFocus();
   });
 
   it("comes back when that isn't saved", async () => {

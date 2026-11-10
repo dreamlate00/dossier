@@ -30,8 +30,8 @@ export type GoogleConnection =
 
 /** Stored in place of the refresh token once Google refuses it, so nothing asks Google again until a new sign-in. */
 const REFUSED = "";
-const SIGN_IN_AGAIN = "Google no longer accepts Dossier's access. Connect your Google account again.";
-const UNREADABLE = "The saved Google access can't be read, probably since DOSSIER_SECRET changed. Connect your Google account again.";
+const SIGN_IN_AGAIN = "Google 不再接受 Dossier 的访问授权。请重新连接你的 Google 账号。";
+const UNREADABLE = "保存的 Google 访问授权无法读取，可能是因为 DOSSIER_SECRET 已更改。请重新连接你的 Google 账号。";
 
 /**
  * Why the saved refresh token can't be used: Google refused it, or it can't
@@ -114,7 +114,7 @@ const tokens = (globalForTokens.googleTokens ??= new Map());
 /** A valid access token for the connected account, refreshed when it's about to expire. */
 export async function accessToken(group: ScopeGroup, signal?: AbortSignal): Promise<string> {
   const account = await loadGoogleAccount();
-  if (!account) throw new GoogleError("not-connected", "Connect your Google account in Settings → Google first.");
+  if (!account) throw new GoogleError("not-connected", "请先在 设置 → Google 中连接你的 Google 账号。");
   if (!hasScopes(account.scopes, group)) {
     throw new GoogleError("scope", "Dossier doesn't have that permission yet. Allow it in Settings → Google.");
   }
@@ -148,7 +148,7 @@ async function refused(error: GoogleError): Promise<GoogleError> {
 }
 
 const MAX_BYTES = 30 * 1024 * 1024;
-const SLOW_DOWN = "Google asks Dossier to slow down. Try again in a few minutes.";
+const SLOW_DOWN = "Google 要求 Dossier 放慢请求频率。请几分钟后再试。";
 /** Before the second, third and fourth try, when the error passes (public issue 68). */
 const RETRY_DELAYS_MS = [1000, 3000, 9000];
 
@@ -218,19 +218,19 @@ async function googleFetchOnce<T>(
   const path = new URL(url).pathname;
   if (response.status === 401) {
     tokens.delete(ACCOUNT_ID);
-    throw new GoogleError("revoked", "Google no longer accepts Dossier's access. Connect your Google account again.", `${path}: 401`);
+    throw new GoogleError("revoked", "Google 不再接受 Dossier 的访问授权。请重新连接你的 Google 账号。", `${path}: 401`);
   }
   if (response.status === 403) {
     // Gmail says 403 for its per-user rate limit too, not only for a missing permission: the reason tells them apart.
     const reason = await refusalReason(response);
     if (/rateLimit|quota|dailyLimit/i.test(reason)) throw new GoogleError("quota", SLOW_DOWN, `${path}: 403 ${reason}`, 403, retryAfterMs(response));
-    throw new GoogleError("scope", "Google refused that. Check the permissions in Settings → Google.", `${path}: 403${reason ? ` ${reason}` : ""}`, 403);
+    throw new GoogleError("scope", "Google 拒绝了该请求。请在 设置 → Google 中检查权限。", `${path}: 403${reason ? ` ${reason}` : ""}`, 403);
   }
   if (response.status === 429) throw new GoogleError("quota", SLOW_DOWN, `${path}: 429`, 429, retryAfterMs(response));
   if (response.status === 404 || response.status === 410) {
     throw new GoogleError("unavailable", "Google couldn't find that. It may have been deleted.", `${path}: ${response.status}`, response.status);
   }
-  if (!response.ok) throw new GoogleError("unavailable", "Google had a problem with that. Try again in a moment.", `${path}: HTTP ${response.status}`, response.status);
+  if (!response.ok) throw new GoogleError("unavailable", "Google 处理该请求时出了问题。请稍后再试。", `${path}: HTTP ${response.status}`, response.status);
   if (response.status === 204) return undefined as T;
   const length = Number(response.headers.get("content-length") ?? 0);
   if (length > MAX_BYTES) throw new GoogleError("unavailable", "Google's answer was too big.", `${path}: ${length} bytes`);

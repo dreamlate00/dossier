@@ -32,7 +32,7 @@ export const SIGN_OFF_UNIT = "sign-off";
 export const unitsSchema = z
   .array(unitSchema)
   .refine((units) => new Set(units.map((unit) => unit.id)).size === units.length, {
-    error: "Unit ids must be unique.",
+    error: "单元 ID 必须唯一。",
   });
 
 /**

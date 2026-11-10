@@ -27,7 +27,7 @@ describe("the application header (E8-1)", () => {
         actions={null}
       />,
     );
-    const breadcrumb = screen.getByRole("navigation", { name: "Breadcrumb" });
+    const breadcrumb = screen.getByRole("navigation", { name: "面包屑导航" });
     expect(within(breadcrumb).getByRole("link", { name: "Applications" })).toHaveAttribute("href", "/applications");
     expect(screen.getByRole("heading", { level: 1, name: "Senior Product Designer · Ledgerly" })).toBeInTheDocument();
     expect(screen.getByText("Apply by 15 Oct 2026")).toBeInTheDocument();
@@ -35,7 +35,7 @@ describe("the application header (E8-1)", () => {
 
   it("names an application without a title", () => {
     render(<ApplicationHeader title=" " meta={[]} actions={null} />);
-    expect(screen.getByRole("heading", { level: 1, name: "Untitled application" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "未命名申请" })).toBeInTheDocument();
   });
 });
 
@@ -46,7 +46,7 @@ describe("the status control (E8-1)", () => {
     await user.click(screen.getByRole("button", { name: "Status: Interview" }));
 
     const menu = screen.getByRole("menu");
-    expect(within(menu).getByText("Move this application to")).toBeInTheDocument();
+    expect(within(menu).getByText("把这份申请移动到")).toBeInTheDocument();
     const items = within(menu).getAllByRole("menuitemradio");
     expect(items.map((item) => item.textContent)).toEqual([
       "Draft",
@@ -89,11 +89,11 @@ describe("the status control (E8-1)", () => {
   it("offers “Mark as sent” only on a draft", async () => {
     const user = userEvent.setup();
     const { rerender } = render(<StatusControl id="app-1" status="DRAFT" />);
-    await user.click(screen.getByRole("button", { name: "Mark as sent" }));
+    await user.click(screen.getByRole("button", { name: "标记为已投递" }));
     expect(changeStatus).toHaveBeenCalledWith("app-1", "SENT");
 
     rerender(<StatusControl id="app-1" status="SENT" />);
-    expect(screen.queryByRole("button", { name: "Mark as sent" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "标记为已投递" })).not.toBeInTheDocument();
   });
 });
 
@@ -106,12 +106,12 @@ describe("the next interview's date (E9-9)", () => {
     await user.click(screen.getByRole("button", { name: "Status: Screening" }));
     await user.click(screen.getByRole("menuitemradio", { name: /Interview/ }));
 
-    const dialog = await screen.findByRole("dialog", { name: "When's the interview?" });
+    const dialog = await screen.findByRole("dialog", { name: "面试是什么时候？" });
     expect(dialog).toHaveTextContent("Optional. It shows on your dashboard, flagged the day before.");
     expect(within(dialog).getByLabelText("Date and time")).toHaveFocus();
-    await user.click(within(dialog).getByRole("button", { name: "Skip" }));
+    await user.click(within(dialog).getByRole("button", { name: "跳过" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Add the interview date" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "添加面试时间" })).toHaveFocus();
     expect(setInterviewDate).not.toHaveBeenCalled();
     finish();
   });
@@ -127,11 +127,11 @@ describe("the next interview's date (E9-9)", () => {
   it("saves the date and time picked, in the browser's time zone", async () => {
     const user = userEvent.setup();
     render(<StatusControl id="app-1" status="INTERVIEW" />);
-    await user.click(screen.getByRole("button", { name: "Add the interview date" }));
-    const dialog = screen.getByRole("dialog", { name: "Next interview" });
+    await user.click(screen.getByRole("button", { name: "添加面试时间" }));
+    const dialog = screen.getByRole("dialog", { name: "下次面试" });
     expect(within(dialog).queryByRole("button", { name: "Remove" })).not.toBeInTheDocument();
     fireEvent.change(within(dialog).getByLabelText("Date and time"), { target: { value: "2026-10-01T14:00" } });
-    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+    await user.click(within(dialog).getByRole("button", { name: "保存" }));
     expect(setInterviewDate).toHaveBeenCalledWith({ id: "app-1", at: new Date("2026-10-01T14:00").toISOString() });
   });
 
@@ -142,7 +142,7 @@ describe("the next interview's date (E9-9)", () => {
     const pill = screen.getByRole("button", { name: `Next interview: ${formatDateTime(at)}. Change` });
     expect(pill).toHaveTextContent(`Interview ${formatDateTime(at)}`);
     await user.click(pill);
-    const dialog = screen.getByRole("dialog", { name: "Next interview" });
+    const dialog = screen.getByRole("dialog", { name: "下次面试" });
     expect(within(dialog).getByLabelText("Date and time")).toHaveValue(
       new Date(at.getTime() - at.getTimezoneOffset() * 60_000).toISOString().slice(0, 16),
     );

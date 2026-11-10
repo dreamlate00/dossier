@@ -74,7 +74,7 @@ describe("resolveAiConfig", () => {
   it("reports a saved key it can't read instead of failing", () => {
     const saved = { provider: "ANTHROPIC" as const, baseUrl: null, model: null, apiKeyEnc: encryptApiKey("sk", "b".repeat(32)) };
     const config = resolveAiConfig(saved, noEnv);
-    expect(config).toMatchObject({ apiKey: null, apiKeyProblem: "Your saved API key can't be read. Please enter it again." });
+    expect(config).toMatchObject({ apiKey: null, apiKeyProblem: "保存的 API 密钥无法读取。请重新输入。" });
     expect(() => createProvider(config)).toThrow(AiError);
   });
 });

@@ -27,6 +27,6 @@ describe("RepositoryLink", () => {
   });
 
   it("keeps its name and gets a tooltip while the sidebar is collapsed", () => {
-    expect(renderLink(true)).toHaveAttribute("title", "Star on GitHub");
+    expect(renderLink(true)).toHaveAttribute("title", "在 GitHub 上加星");
   });
 });

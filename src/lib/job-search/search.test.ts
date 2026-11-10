@@ -137,11 +137,11 @@ describe("postings", () => {
   it("says how long ago a posting went up", () => {
     const now = new Date("2026-10-03T12:00:00Z");
     expect(postedAgo(null, now)).toBe("");
-    expect(postedAgo("2026-10-03T01:00:00Z", now)).toBe("Today");
-    expect(postedAgo("2026-10-04T01:00:00Z", now)).toBe("Today");
-    expect(postedAgo("2026-10-02T23:00:00Z", now)).toBe("Yesterday");
+    expect(postedAgo("2026-10-03T01:00:00Z", now)).toBe("今天");
+    expect(postedAgo("2026-10-04T01:00:00Z", now)).toBe("今天");
+    expect(postedAgo("2026-10-02T23:00:00Z", now)).toBe("昨天");
     expect(postedAgo("2026-09-28T00:00:00Z", now)).toBe("5 days ago");
-    expect(postedAgo("2026-09-24T00:00:00Z", now)).toBe("1 week ago");
+    expect(postedAgo("2026-09-24T00:00:00Z", now)).toBe("1 周前");
     expect(postedAgo("2026-09-10T00:00:00Z", now)).toBe("3 weeks ago");
     expect(postedAgo("2026-08-01T00:00:00Z", now)).toBe("1 Aug");
     expect(postedAgo("2025-08-01T00:00:00Z", now)).toBe("1 Aug 2025");

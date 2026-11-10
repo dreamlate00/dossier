@@ -314,7 +314,7 @@ describe("tailorResume", () => {
       { id: "certification:c1", label: "Certification “Certified Accessibility Specialist”", text: "Certified Accessibility Specialist" },
     ]);
     const text = prompt(provider);
-    expect(text).toContain(`"certifications": [\n    {\n      "name": "Certified Accessibility Specialist",\n      "issuer": "Inclusive Design Institute",\n      "obtained": "Jun 2022",\n      "validUntil": "Jun 2028"\n    }\n  ]`);
+    expect(text).toContain(`"certifications": [\n    {\n      "name": "Certified Accessibility Specialist",\n      "issuer": "无障碍设计学院",\n      "obtained": "Jun 2022",\n      "validUntil": "Jun 2028"\n    }\n  ]`);
     expect(text).not.toContain("IDI-20481");
     expect(text).not.toContain("Kept off resumes");
     expect(text).toMatch(/certifications, publications and otherSections go on the resume word for word/);
@@ -552,7 +552,7 @@ describe("regenerateUnit", () => {
 describe("refineChat", () => {
   const resume = demoResumeUnits();
   const letter = [...demoLetterUnits(), { id: "sign-off", label: "Sign-off", text: "Warm regards," }];
-  const input = { request: "Make it more formal", history: [], target: null, resume, letter, profile, extracted, tone: "WARM" as const, facts: [], posting };
+  const input = { request: "让它更正式", history: [], target: null, resume, letter, profile, extracted, tone: "WARM" as const, facts: [], posting };
 
   it("returns a reply and edits with what they replace, for Undo (APP-7, APP-8)", async () => {
     const answer = {

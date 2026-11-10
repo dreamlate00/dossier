@@ -18,11 +18,11 @@ export async function archiveApplication(id: string, archived: boolean): Promise
     return false;
   }
   if (archived) {
-    toast("Archived. It's off your board, and still counts on your dashboard.", {
-      action: { label: "Undo", onClick: () => void setArchived({ id, archived: false }).then(toastResult) },
+    toast("已归档。它已离开看板，但仍计入总览统计。", {
+      action: { label: "撤销", onClick: () => void setArchived({ id, archived: false }).then(toastResult) },
     });
   } else {
-    toast("Back on your board.");
+    toast("已回到看板。");
   }
   return true;
 }
@@ -46,14 +46,14 @@ export function DeleteApplicationDialog({
     <ConfirmDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Delete this application?"
-      description="Its tailored resume and cover letter, the chat, your notes, its history and its mail from Gmail go with it. This can't be undone. Archive it instead to keep it out of the way."
-      confirmLabel="Delete application"
+      title="删除这份申请？"
+      description="它的定制简历和求职信、对话记录、你的备注、历史记录以及 Gmail 邮件都会一并删除。此操作无法撤销。若只是想暂时移开，请改为归档。"
+      confirmLabel="删除申请"
       returnFocusTo={returnFocusTo}
       onConfirm={async () => {
         const result = await deleteApplication({ id });
         if (!result.ok) return toast(result.error);
-        toast("Application deleted.");
+        toast("申请已删除。");
         onDeleted?.();
       }}
     />

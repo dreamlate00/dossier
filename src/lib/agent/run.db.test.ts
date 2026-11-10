@@ -147,7 +147,7 @@ describe("runAgentScan (E16-3)", () => {
 
   it("distinguishes an all-disabled collection from no searches without consuming budget", async () => {
     await prisma().agentSearch.updateMany({ data: { enabled: false } });
-    expect((await runAgentScan({ manual: true }, context(), now)).message).toBe("Enable an Agent search in Settings → Job agent first.");
+    expect((await runAgentScan({ manual: true }, context(), now)).message).toBe("请在 设置 → 求职助手 中启用一个搜索。");
     expect((await loadSettings()).agentRuns).toEqual([]);
     expect(fake.searches).toBe(0);
   });
@@ -245,14 +245,14 @@ describe("runAgentScan (E16-3)", () => {
     const running = runAgentScan({ manual: false }, context(), now);
     await started;
     try {
-      expect((await runAgentScan({ manual: true }, context(), new Date(now.getTime() + hour))).message).toBe("An agent scan is already running.");
+      expect((await runAgentScan({ manual: true }, context(), new Date(now.getTime() + hour))).message).toBe("求职助手扫描已在运行。");
       expect((await loadSettings()).agentRuns).toHaveLength(1);
     } finally { release(); await running; }
   });
 
   it("doesn't execute a second scheduled job queued before the first one finished", async () => {
     await runAgentScan({ manual: false }, context(), now);
-    expect((await runAgentScan({ manual: false }, context(), new Date(now.getTime() + hour))).message).toBe("The agent already ran today.");
+    expect((await runAgentScan({ manual: false }, context(), new Date(now.getTime() + hour))).message).toBe("求职助手今天已经运行过。");
     expect(fake.searches).toBe(1);
   });
 
@@ -268,7 +268,7 @@ describe("runAgentScan (E16-3)", () => {
     const run = context();
     const result = await runAgentScan({ manual: false }, run, now);
     expect(fake.searches).toBe(1);
-    expect(run.steps).toEqual(["Searching for new postings", "Scoring 3 postings"]);
+    expect(run.steps).toEqual(["正在搜索新职位", "Scoring 3 postings"]);
     expect(result).toEqual({ found: 3, fresh: 3, scored: 3, drafted: 0, skipped: 0, message: "2 new postings are waiting for a look." });
     const candidates = await prisma().agentCandidate.findMany({ orderBy: { score: "desc" } });
     expect(candidates.map((candidate) => [candidate.externalId, candidate.score, candidate.status])).toEqual([
@@ -286,7 +286,7 @@ describe("runAgentScan (E16-3)", () => {
   it("scores with Jev when Settings → Scoring chose it, without an AI provider (#274)", async () => {
     fake.ai = false;
     await saveSettings({ scorer: "JEV" });
-    expect(await runAgentScan({ manual: false }, context(), now)).toMatchObject({ found: 0, message: "Enter your TypeSafe key in Settings → Scoring first." });
+    expect(await runAgentScan({ manual: false }, context(), now)).toMatchObject({ found: 0, message: "请先在 设置 → 评分 中输入 TypeSafe 密钥。" });
     expect(fake.searches).toBe(0);
 
     await saveSettings({ typesafeKeyEnc: encryptSecret(TYPESAFE_KEY, "ts_secret") });
@@ -310,7 +310,7 @@ describe("runAgentScan (E16-3)", () => {
     const candidates = await prisma().agentCandidate.findMany({ orderBy: { externalId: "asc" } });
     expect(candidates.map((candidate) => [candidate.externalId, candidate.score])).toEqual([["a", 100], ["b", 100], ["c", 0]]);
     expect(candidates[0].reasons).toContain("Covers: Senior Product Designer at Company a.");
-    expect(candidates[2].redFlags).toEqual(["The role's level is far from your experience.", "Missing: Office Manager at Company c."]);
+    expect(candidates[2].redFlags).toEqual(["职位级别与你的经历相差较大。", "Missing: Office Manager at Company c."]);
     expect((await prisma().postingScore.findFirstOrThrow({ where: { externalId: "a" } })).scoredWith).toBe("score-posting-jev@1 (jev-1.14.0)");
   });
 
@@ -326,7 +326,7 @@ describe("runAgentScan (E16-3)", () => {
   it("never brings back what it has seen, from another run or another source", async () => {
     await runAgentScan({ manual: false }, context(), now);
     const again = await runAgentScan({ manual: true }, context(), new Date(now.getTime() + 2 * hour));
-    expect(again).toEqual({ found: 3, fresh: 0, scored: 0, drafted: 0, skipped: 3, message: "No new postings this time." });
+    expect(again).toEqual({ found: 3, fresh: 0, scored: 0, drafted: 0, skipped: 3, message: "这次没有新职位。" });
 
     // The same jobs from Adzuna: one by its link, one by company, title and place.
     fake.postings = [
@@ -351,18 +351,18 @@ describe("runAgentScan (E16-3)", () => {
   it("stops without asking the source when it's off, not set up, or has run 3 times in 24 hours", async () => {
     const stop = async (manual = false) => (await runAgentScan({ manual }, context(), now)).message;
     await saveSettings({ agentEnabled: false });
-    expect(await stop()).toBe("The job agent is off.");
+    expect(await stop()).toBe("求职助手已关闭。");
     await saveSettings({ agentEnabled: true });
     await prisma().agentSearch.deleteMany();
-    expect(await stop()).toBe("Add what to look for in Settings → Job agent first.");
+    expect(await stop()).toBe("请在 设置 → 求职助手 中添加要搜索的内容。");
     const search = await prisma().agentSearch.create({ data: { name: "My search", query: { ...query, country: "" } } });
     expect(await stop()).toBe("Choose a country for “My search” in Settings → Job agent first.");
     await prisma().agentSearch.update({ where: { id: search.id }, data: { query } });
     fake.ai = false;
-    expect(await stop()).toBe("Choose an AI provider in Settings → AI provider first.");
+    expect(await stop()).toBe("请先在 设置 → AI 服务 中选择 AI 服务。");
     fake.ai = true;
     fake.source = null;
-    expect(await stop()).toBe("Choose a job source in Settings → Job search first.");
+    expect(await stop()).toBe("请先在 设置 → 职位搜索 中选择职位来源。");
     // It never searches the Bundesagentur für Arbeit on its own (#223).
     fake.source = "ARBEITSAGENTUR";
     expect(await stop()).toBe("The job agent doesn't search the Bundesagentur für Arbeit. Choose JSearch, Adzuna or FreeHire in Settings → Job search for it.");
@@ -396,7 +396,7 @@ describe("runAgentScan (E16-3)", () => {
     vi.mocked(searchPostings).mockRejectedValueOnce(new Error("socket hang up"));
     const result = await runAgentScan({ manual: false }, context(), now);
     expect(result.message).toContain("My search: The job source couldn't be reached.");
-    expect((await loadSettings()).agentRuns).toEqual([{ at: now.toISOString(), manual: false, message: result.message, sourceRequests: 1, sourceRequestAts: [expect.any(String)], searches: [expect.objectContaining({ found: 0, fresh: 0, error: "The job source couldn't be reached. Try again." })] }]);
+    expect((await loadSettings()).agentRuns).toEqual([{ at: now.toISOString(), manual: false, message: result.message, sourceRequests: 1, sourceRequestAts: [expect.any(String)], searches: [expect.objectContaining({ found: 0, fresh: 0, error: "无法连接职位来源。请重试。" })] }]);
   });
 
   it("goes on when one score fails, and says what failed when none worked", async () => {

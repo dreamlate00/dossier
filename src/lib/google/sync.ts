@@ -78,7 +78,7 @@ export type SyncResult = {
  */
 export async function syncInbox({ signal }: { signal?: AbortSignal } = {}): Promise<SyncResult> {
   const [account, settings] = await Promise.all([loadGoogleAccount(), loadSettings()]);
-  if (!account) throw new GoogleError("not-connected", "Connect your Google account in Settings → Google first.");
+  if (!account) throw new GoogleError("not-connected", "请先在 设置 → Google 中连接你的 Google 账号。");
   try {
     const result = await runSync(account.historyId, account.email, settings.gmailScope, signal);
     const { unread } = result.counts;
@@ -87,7 +87,7 @@ export async function syncInbox({ signal }: { signal?: AbortSignal } = {}): Prom
     return result.counts;
   } catch (error) {
     logServerError("inbox check", error instanceof GoogleError && error.detail ? new GoogleError(error.problem, `${error.message} (${error.detail})`) : error);
-    const message = error instanceof GoogleError ? error.message : "The inbox check failed. It tries again on its own.";
+    const message = error instanceof GoogleError ? error.message : "收件箱检查失败。它会自行重试。";
     await prisma.googleAccount.updateMany({ where: { id: account.id }, data: { syncProblem: message } }).catch(() => {});
     throw error;
   }

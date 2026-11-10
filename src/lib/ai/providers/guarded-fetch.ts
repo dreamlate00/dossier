@@ -4,7 +4,7 @@ import { AiError } from "../errors";
 const MAX_REDIRECTS = 3;
 
 export const REDIRECT_REFUSED =
-  "The AI server sent the request to another address. Dossier won't send your API key there: put that address in Settings → AI provider instead.";
+  "AI 服务器把请求转发到了另一个地址。Dossier 不会把你的 API 密钥发到那里：请改为在 设置 → AI 服务 中填写该地址。";
 
 /**
  * A fetch for requests that carry an API key (E11-5): the AI server's address

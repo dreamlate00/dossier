@@ -31,7 +31,7 @@ export function DownloadPdfButton({
   held = true,
   variant = "primary",
   size = "md",
-  progress = "Rendering your PDF on the server. It'll download in a moment.",
+  progress = "正在服务器上渲染 PDF，马上就会下载。",
   children,
 }: {
   href: string;
@@ -82,7 +82,7 @@ export function DownloadPdfButton({
       }}
       className={buttonClassName(variant, size, variant === "primary" ? "hover:text-on-primary" : undefined)}
     >
-      {busy ? "Rendering…" : children}
+      {busy ? "正在渲染…" : children}
     </a>
   );
 }

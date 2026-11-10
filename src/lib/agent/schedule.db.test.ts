@@ -110,7 +110,7 @@ describe("the schedule (E16-4)", () => {
     await prisma().agentCandidate.create({ data: { source: "JSEARCH", externalId: "job-2", dedupeKey: "k2", status: "DRAFTED" } });
     expect(await resetInterruptedDrafts()).toBe(1);
     expect(await prisma().agentCandidate.findMany({ orderBy: { externalId: "asc" }, select: { status: true, error: true } })).toEqual([
-      { status: "SCORED", error: "Drafting was interrupted. Try again." },
+      { status: "SCORED", error: "草稿撰写已中断。请重试。" },
       { status: "DRAFTED", error: null },
     ]);
   });

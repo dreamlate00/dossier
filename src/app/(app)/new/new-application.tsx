@@ -33,7 +33,7 @@ import { ScoreCard } from "./score-card";
 import { TailoringCard } from "./tailoring-card";
 import { JobProgress, jobStep } from "./job-progress";
 
-const STEPS = ["Paste the posting", "Check the details", "Tailored documents"] as const;
+const STEPS = ["粘贴职位描述", "核对信息", "定制文档"] as const;
 
 /** The editable details of "The application" (NEW-3). */
 export type Details = {
@@ -101,7 +101,7 @@ const EMPTY_DETAILS: Details = { title: "", company: "", role: "", location: "",
 const draftStore = typeof window === "undefined" ? null : createDraftStore<Draft>();
 const noStore = () => () => {};
 
-const LEAVE_WARNING = "Leave now? I'll stop working on this application, and nothing will be created.";
+const LEAVE_WARNING = "现在离开？我会停止处理这份申请，不会创建任何内容。";
 
 /**
  * While `active`, leaving the page asks first (E7-7): the browser's own
@@ -206,10 +206,10 @@ export function NewApplication({
     draftStore?.set({ ...initial, posting: fromPosting.text, postingUrl: fromPosting.url, postingId: fromPosting.id, startupId: fromPosting.startup?.id ?? null });
     toast(
       fromPosting.startup
-        ? `Here's what Startups knows about ${fromPosting.startup.company}, without its addresses. Add the role you're after if it doesn't say, then read it.`
+        ? `这是“初创公司”了解到的 ${fromPosting.startup.company} 信息，不含联系方式。如果没写职位，请补上你要申请的职位，然后再读取。`
         : fromPosting.complete
-          ? "Here's the posting from Find jobs. Check it, then read it."
-          : "Only the start of this posting came through. Paste the rest from the posting's page, then read it.",
+          ? "这是来自“找工作”的职位描述。请检查后读取。"
+          : "只获取到这份职位描述的开头。请从职位页面粘贴其余部分，然后读取。",
     );
     router.replace("/new");
   }, [fromPosting, initial, router]);
@@ -239,7 +239,7 @@ export function NewApplication({
 
   const read = async () => {
     if (!draft.posting.trim()) {
-      toast(samplePosting ? "Paste a job posting first, or try the sample." : "Paste a job posting first.");
+      toast(samplePosting ? "请先粘贴职位描述，或试试示例。" : "请先粘贴职位描述。");
       return;
     }
     // Back and on again with the same posting: keep what was read and edited.
@@ -256,7 +256,7 @@ export function NewApplication({
   // Public issue 66: the posting's score, with its reasons, before anything is written.
   const scoreJob = useJob<PostingFit>(draft.scoreJobId ?? null, 0, (job) => {
     if (job.status !== "DONE" && job.status !== "FAILED") return;
-    if (job.status === "FAILED") toast(job.error ?? "The posting couldn't be scored.");
+    if (job.status === "FAILED") toast(job.error ?? "无法为该职位评分。");
     update({ scoreJobId: null, ...(job.status === "DONE" && job.result ? { score: job.result } : {}) });
   });
   const scoring = Boolean(draft.scoreJobId) && (!scoreJob || scoreJob.status === "QUEUED" || scoreJob.status === "RUNNING");
@@ -270,7 +270,7 @@ export function NewApplication({
   // #221: Claude chat writes it on the user's own Claude plan, through the
   // connector, and saves it here as a Draft application.
   const writeWithClaude = async () => {
-    if (!draft.posting.trim()) return toast("Paste a job posting first.");
+    if (!draft.posting.trim()) return toast("请先粘贴职位描述。");
     // Opened now, while the click still counts: a tab opened after waiting is blocked as a pop-up.
     const chat = openPendingTab();
     setStarting(true);
@@ -278,12 +278,12 @@ export function NewApplication({
     setStarting(false);
     if (!result.ok) return void chat?.close();
     sendPendingTab(chat, result.data.url);
-    toast("Writing it in Claude. It shows up under Applications as a Draft once Claude has saved it.");
+    toast("正在 Claude 中撰写。Claude 保存后，它会以草稿形式出现在“申请”中。");
   };
 
   // E7-8: the posting's text from its link, to check before reading it.
   const fetchFromLink = async () => {
-    if (!draft.postingUrl.trim()) return toast("Enter the link to the posting first.");
+    if (!draft.postingUrl.trim()) return toast("请先填写职位链接。");
     setFetching(true);
     const result = toastResult(await fetchPostingText({ link: draft.postingUrl }));
     setFetching(false);
@@ -292,8 +292,8 @@ export function NewApplication({
     update({ posting: result.data.text });
     const site = new URL(result.data.url).hostname.replace(/^www\./, "");
     toast(
-      `Fetched the posting from ${site}. Check it before reading it.`,
-      previous.trim() ? { action: { label: "Undo", onClick: () => update({ posting: previous }) } } : {},
+      `已从 ${site} 获取职位描述。读取前请检查。`,
+      previous.trim() ? { action: { label: "撤销", onClick: () => update({ posting: previous }) } } : {},
     );
   };
 
@@ -307,7 +307,7 @@ export function NewApplication({
       const items = current.read.match.items.map((item, position) => (position === index ? withSkillAdded(item, name) : item));
       return { ...current, read: { ...current.read, match: { items } } };
     });
-    toast(`Added “${name}” to your skills. Attach it to a role under Experience to make it count.`);
+    toast(`已将“${name}”加入你的技能。在工作经历中把它关联到职位才会生效。`);
   };
 
   // E7-6: write the documents, then create the application from them.
@@ -331,7 +331,7 @@ export function NewApplication({
       setSaveError(result.error);
       return;
     }
-    toast("Your application is ready. Nothing gets sent until you say so.");
+    toast("申请已就绪。在你确认之前不会发送任何内容。");
     draftStore?.clear();
     router.push(`/applications/${result.data}`);
   };
@@ -375,14 +375,14 @@ export function NewApplication({
   return (
     <>
       <PageHeader
-        title="New application"
-        description="Paste a job posting. I'll pull out the details, check it against your profile, and draft a tailored resume and cover letter."
+        title="新建申请"
+        description="粘贴一份职位描述。我会提取信息、对照你的档案匹配，并起草定制简历和求职信。"
       />
       <div className="flex max-w-[816px] flex-col gap-6 px-10 pb-20">
         <Stepper
           steps={STEPS}
           current={draft.step === "creating" ? 2 : draft.step === "review" ? 1 : 0}
-          aria-label="New application steps"
+          aria-label="新建申请步骤"
         />
 
         <div ref={stepArea} className="contents">
@@ -390,27 +390,25 @@ export function NewApplication({
             <>
               {writeInClaude ? (
                 <p role="note" className="rounded-card border border-line-card bg-card px-4 py-3 text-meta text-muted">
-                  Dossier has no AI model of its own, so Claude writes this one: <strong className="text-ink">Write it with Claude</strong> opens a
-                  chat in Claude that uses your Claude plan and the Dossier connector, and saves the resume and cover letter here as a Draft. To
-                  have Dossier write it instead,{" "}
+                  Dossier 没有自己的 AI 模型，因此由 Claude 来撰写：<strong className="text-ink">用 Claude 撰写</strong>会打开一个使用你的 Claude 套餐和 Dossier 连接器的 Claude 对话，并把简历和求职信保存到这里作为草稿。若要让 Dossier 自己撰写，{" "}
                   <Link href="/settings?section=ai" className="font-medium text-ink underline underline-offset-2">
-                    choose a model in Settings → AI provider
+                    请在 设置 → AI 服务 中选择模型
                   </Link>
-                  .
+                  。
                 </p>
               ) : !aiReady && (
                 <p role="note" className="rounded-card bg-warning-surface px-4 py-3 text-meta text-warning">
-                  No AI provider is set up yet, so nothing can read the posting.{" "}
+                  还没有设置 AI 服务，因此无法读取职位描述。{" "}
                   <Link href="/settings?section=ai" className="font-medium text-warning underline underline-offset-2">
-                    Choose one in Settings → AI provider
+                    在 设置 → AI 服务 中选择
                   </Link>
                 </p>
               )}
               <Card className="flex flex-col gap-5">
                 <Textarea
-                  label="Job posting"
+                  label="职位描述"
                   rows={14}
-                  placeholder="Paste the full posting here: title, company, requirements, the lot."
+                  placeholder="把完整的职位描述粘贴到这里：职位、公司、要求等全部内容。"
                   value={draft.posting}
                   onChange={(event) => update({ posting: event.target.value })}
                 />
@@ -420,7 +418,7 @@ export function NewApplication({
                       className="flex-1"
                       label={
                         <>
-                          Link to the posting <span className="text-muted">(optional, saved with the application)</span>
+                          职位链接 <span className="text-muted">（选填，随申请一起保存）</span>
                         </>
                       }
                       type="url"
@@ -435,18 +433,18 @@ export function NewApplication({
                       aria-disabled={fetching || undefined}
                       onClick={() => void (fetching ? undefined : fetchFromLink())}
                     >
-                      {fetching ? "Fetching…" : "Fetch"}
+                      {fetching ? "正在获取…" : "获取"}
                     </Button>
                   </div>
                   <p className="text-meta text-muted">
-                    Fetch asks the job site for the page from your server, so it needs internet access. Check what it brings before reading it.
+                    “获取”会由你的服务器向招聘网站请求该页面，因此需要联网。读取前请检查获取到的内容。
                   </p>
                 </div>
               </Card>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 {samplePosting ? (
                   <Button variant="text" className="underline underline-offset-[3px]" onClick={() => update({ posting: samplePosting })}>
-                    Use a sample posting
+                    使用示例职位描述
                   </Button>
                 ) : (
                   <span />
@@ -455,7 +453,7 @@ export function NewApplication({
                   aria-disabled={!draft.posting.trim() || starting || undefined}
                   onClick={() => void (starting ? undefined : writeInClaude ? writeWithClaude() : read())}
                 >
-                  {writeInClaude ? "Write it with Claude →" : "Read the posting →"}
+                  {writeInClaude ? "用 Claude 撰写 →" : "读取职位描述 →"}
                 </Button>
               </div>
             </>
@@ -463,7 +461,7 @@ export function NewApplication({
 
           {draft.step === "reading" && (
             <JobProgress
-              title="Reading the posting…"
+              title="正在读取职位描述…"
               steps={READ_POSTING_STEPS}
               current={jobStep(READ_POSTING_STEPS, readJob)}
               error={readJob?.status === "FAILED" ? readJob.error : null}
@@ -487,10 +485,10 @@ export function NewApplication({
               />
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <Button variant="text" onClick={() => update({ step: "paste" })}>
-                  ← Back to the posting
+                  ← 返回职位描述
                 </Button>
                 <Button aria-disabled={starting || undefined} onClick={() => void create()}>
-                  Create application →
+                  创建申请 →
                 </Button>
               </div>
             </>
@@ -498,14 +496,14 @@ export function NewApplication({
 
           {draft.step === "creating" && (
             <JobProgress
-              title="Putting your application together…"
+              title="正在整理你的申请…"
               steps={WRITE_DOCUMENTS_STEPS}
               // "Saving the application" is the last step, once the documents are written.
               current={writeJob?.status === "DONE" ? 2 : jobStep(WRITE_DOCUMENTS_STEPS, writeJob)}
               error={writeJob?.status === "FAILED" ? writeJob.error : saveError}
               onRetry={() => void retryCreating()}
               onBack={() => update({ step: "review" })}
-              backLabel="← Back to the details"
+              backLabel="← 返回核对信息"
             />
           )}
         </div>

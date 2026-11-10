@@ -26,7 +26,7 @@ describe("document labels", () => {
     for (const language of ["English", null, undefined, "", "Hebrew", "Klingon"]) {
       expect(documentLabels(language)).toBe(ENGLISH_LABELS);
     }
-    expect(ENGLISH_LABELS.levels[LanguageLevel.B2]).toBe("Upper intermediate (B2)");
+    expect(ENGLISH_LABELS.levels[LanguageLevel.B2]).toBe("中高级（B2）");
   });
 
   it("knows a language by its name, whatever its case, and Farsi as Persian", () => {

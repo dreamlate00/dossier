@@ -21,15 +21,15 @@ export const PROVIDER_OPTIONS: readonly {
 }[] = [
   {
     value: AiProvider.LOCAL,
-    name: "Local model",
+    name: "本地模型",
     vendor: null,
-    description: "Runs on your own hardware through Ollama or llama.cpp.",
-    tag: "Private · free · slower",
+    description: "通过 Ollama 或 llama.cpp 在你自己的硬件上运行。",
+    tag: "私密 · 免费 · 较慢",
     local: true,
     defaultUrl: "http://localhost:11434",
     urlPlaceholder: "http://localhost:11434",
     urlHint:
-      "Dossier in Docker? There, localhost is Dossier's own container: use http://host.docker.internal:11434 for Ollama on this computer, or http://ollama:11434 for the Compose service.",
+      "Dossier 运行在 Docker 中？此时 localhost 指的是 Dossier 容器本身：本机的 Ollama 请用 http://host.docker.internal:11434，Compose 服务请用 http://ollama:11434。",
     defaultModel: "",
     apiKey: null,
   },
@@ -37,52 +37,52 @@ export const PROVIDER_OPTIONS: readonly {
     value: AiProvider.LMSTUDIO,
     name: "LM Studio",
     vendor: null,
-    description: "Models you run in LM Studio, on this computer or your network.",
-    tag: "Private · free · your hardware",
+    description: "在 LM Studio 中运行、位于这台电脑或你网络上的模型。",
+    tag: "私密 · 免费 · 你的硬件",
     local: true,
     // Dossier runs in Docker, where localhost is its own container.
     defaultUrl: "http://host.docker.internal:1234",
     urlPlaceholder: "http://host.docker.internal:1234",
     urlHint:
-      "That's LM Studio on the computer Dossier's Docker runs on; without Docker, use http://localhost:1234. Can't connect? Start the server in LM Studio's Developer tab, and turn on Serve on Local Network there.",
+      "这指向运行 Dossier Docker 的那台电脑上的 LM Studio；不使用 Docker 时请用 http://localhost:1234。连接不上？请在 LM Studio 的 Developer 标签中启动服务器，并开启 Serve on Local Network。",
     defaultModel: "",
-    apiKey: { label: "API token", hint: "Only needed if you've turned on authentication in LM Studio's server settings." },
+    apiKey: { label: "API 令牌", hint: "只有在 LM Studio 服务器设置中开启了身份验证时才需要。" },
   },
   {
     value: AiProvider.OPENAI,
-    name: "OpenAI-compatible",
+    name: "OpenAI 兼容",
     vendor: null,
-    description: "Any server that speaks the OpenAI API, hosted or on your network.",
-    tag: "Bring your own endpoint",
+    description: "任何支持 OpenAI API 的服务器，托管的或在你网络中的。",
+    tag: "自带端点",
     local: false,
     defaultUrl: "",
     urlPlaceholder: "https://api.openai.com/v1",
     defaultModel: "",
-    apiKey: { label: "API key" },
+    apiKey: { label: "API 密钥" },
   },
   {
     value: AiProvider.ANTHROPIC,
     name: "Anthropic",
     vendor: "Anthropic",
-    description: "Claude models through your own API key.",
-    tag: "Hosted · pay per use",
+    description: "通过你自己的 API 密钥使用 Claude 模型。",
+    tag: "托管 · 按使用付费",
     local: false,
     defaultUrl: "https://api.anthropic.com",
     urlPlaceholder: "https://api.anthropic.com",
     defaultModel: "claude-sonnet-5-5",
-    apiKey: { label: "API key" },
+    apiKey: { label: "API 密钥" },
   },
   {
     value: AiProvider.MISTRAL,
     name: "Mistral",
     vendor: "Mistral",
-    description: "Mistral's models through your own API key.",
-    tag: "Hosted · pay per use",
+    description: "通过你自己的 API 密钥使用 Mistral 的模型。",
+    tag: "托管 · 按使用付费",
     local: false,
     defaultUrl: "https://api.mistral.ai/v1",
     urlPlaceholder: "https://api.mistral.ai/v1",
     defaultModel: "mistral-small-2603",
-    apiKey: { label: "API key" },
+    apiKey: { label: "API 密钥" },
   },
 ];
 
@@ -91,7 +91,7 @@ export function providerOption(provider: AiProvider) {
 }
 
 /** What people see when a saved key can't be decrypted, e.g. after DOSSIER_SECRET changed. */
-export const API_KEY_UNREADABLE = "Your saved API key can't be read. Please enter it again.";
+export const API_KEY_UNREADABLE = "保存的 API 密钥无法读取。请重新输入。";
 
 /** What Settings may know about the API key: never the key itself. */
 export type KeyState = "none" | "set" | "unreadable" | "env";

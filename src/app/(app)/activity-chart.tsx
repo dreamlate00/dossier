@@ -12,11 +12,9 @@ import type { WeekActivity } from "@/lib/dashboard";
 // hover, and the numbers as a table for everyone else.
 
 const SERIES = [
-  { key: "created", label: "Started", swatch: "bg-muted" },
-  { key: "sent", label: "Sent", swatch: "bg-status-sent" },
+  { key: "created", label: "新建", swatch: "bg-muted" },
+  { key: "sent", label: "已投递", swatch: "bg-status-sent" },
 ] as const;
-
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
 export function ActivityChart({ weeks }: { weeks: WeekActivity[] }) {
   const [hovered, setHovered] = useState<number | null>(null);
@@ -31,14 +29,14 @@ export function ActivityChart({ weeks }: { weeks: WeekActivity[] }) {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h2 id="activity-heading" className="font-serif text-section">
-            Week by week
+            每周活动
           </h2>
           <p className="text-control text-muted">
-            {weeks.length === 0 ? "Nothing to show yet." : `You started ${plural(started, "application", "applications")} and sent ${sent} in this period.`}
+            {weeks.length === 0 ? "暂无数据。" : `本期你新建了 ${started} 份申请，投递了 ${sent} 份。`}
           </p>
         </div>
         {weeks.length > 0 && (
-          <ul aria-label="Legend" className="flex gap-4 text-meta text-muted">
+          <ul aria-label="图例" className="flex gap-4 text-meta text-muted">
             {SERIES.map((series) => (
               <li key={series.key} className="flex items-center gap-1.5">
                 <span aria-hidden="true" className={`size-2.5 rounded-[2px] ${series.swatch}`} />
@@ -81,10 +79,10 @@ export function ActivityChart({ weeks }: { weeks: WeekActivity[] }) {
                           index < 2 ? "left-0" : index > weeks.length - 3 ? "right-0" : "left-1/2 -translate-x-1/2"
                         }`}
                       >
-                        <span className="block text-muted">Week of {formatShortDate(week.start)}</span>
+                        <span className="block text-muted">周起始 {formatShortDate(week.start)}</span>
                         <span className="block">
-                          <strong className="font-medium text-ink">{week.created}</strong> started ·{" "}
-                          <strong className="font-medium text-ink">{week.sent}</strong> sent
+                          <strong className="font-medium text-ink">{week.created}</strong> 新建 ·{" "}
+                          <strong className="font-medium text-ink">{week.sent}</strong> 投递
                         </span>
                       </span>
                     )}
@@ -102,19 +100,19 @@ export function ActivityChart({ weeks }: { weeks: WeekActivity[] }) {
           </div>
 
           <details className="text-meta text-muted">
-            <summary className="w-fit cursor-pointer hover:text-ink">Show the numbers</summary>
+            <summary className="w-fit cursor-pointer hover:text-ink">显示数字</summary>
             <table className="mt-3 w-full max-w-[420px] text-left tabular-nums">
-              <caption className="sr-only">Applications started and sent per week</caption>
+              <caption className="sr-only">每周新建和投递的申请数</caption>
               <thead>
                 <tr>
                   <th scope="col" className="py-1 font-medium text-ink">
-                    Week of
+                    周起始
                   </th>
                   <th scope="col" className="py-1 text-right font-medium text-ink">
-                    Started
+                    新建
                   </th>
                   <th scope="col" className="py-1 text-right font-medium text-ink">
-                    Sent
+                    已投递
                   </th>
                 </tr>
               </thead>

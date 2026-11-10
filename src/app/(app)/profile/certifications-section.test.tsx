@@ -19,8 +19,8 @@ vi.mock("@/components/toast", () => ({ toast: vi.fn() }));
 
 const specialist: CertificationItem = {
   id: "c1",
-  name: "Certified Accessibility Specialist",
-  issuer: "Inclusive Design Institute",
+  name: "认证无障碍专家",
+  issuer: "无障碍设计学院",
   year: 2022,
   month: 6,
   expiryYear: 2028,
@@ -60,21 +60,21 @@ describe("CertificationsSection (#293)", () => {
 
   it("summarises closed cards: the name, the issuer, when it was obtained, and whether it's on resumes", () => {
     render(<Harness />);
-    expect(header(/^Certified Accessibility Specialist/)).toHaveTextContent("Inclusive Design Institute");
+    expect(header(/^Certified Accessibility Specialist/)).toHaveTextContent("无障碍设计学院");
     expect(header(/^Certified Accessibility Specialist/)).toHaveTextContent("Jun 2022");
-    expect(header(/^First aid/)).toHaveTextContent("Not on resumes");
-    expect(screen.getByText("In your own order. Drag an entry or use its arrows to move it.")).toBeInTheDocument();
+    expect(header(/^First aid/)).toHaveTextContent("不在简历上显示");
+    expect(screen.getByText("使用自定义顺序。拖动条目或使用箭头调整位置。")).toBeInTheDocument();
   });
 
   it("edits a certification's fields and saves them", async () => {
     const user = userEvent.setup();
     render(<Harness />);
     await user.click(header(/^First aid/));
-    expect(screen.getByRole("textbox", { name: "Certification" })).toHaveValue("First aid");
-    expect(screen.getByRole("textbox", { name: "Issued by" })).toHaveValue("Red Cross");
+    expect(screen.getByRole("textbox", { name: "证书" })).toHaveValue("First aid");
+    expect(screen.getByRole("textbox", { name: "颁发机构" })).toHaveValue("Red Cross");
     await user.type(screen.getByLabelText(/^Credential ID/), "RC-1");
     await user.type(screen.getByRole("textbox", { name: "Expires year" }), "2027");
-    await user.click(screen.getByLabelText("Show on resumes"));
+    await user.click(screen.getByLabelText("在简历上显示"));
     await waitFor(() => expect(latest.certifications[1]).toMatchObject({ credentialId: "RC-1", expiryYear: 2027, onResumes: true }));
     await waitFor(() => expect(saveCertification).toHaveBeenLastCalledWith(expect.objectContaining({ id: "c2", credentialId: "RC-1", expiryYear: 2027, onResumes: true })), {
       timeout: 2000,

@@ -10,7 +10,7 @@ import type { WritableKind } from "@/lib/jobs/write-document";
 
 import { startWritingDocument } from "./actions";
 
-const NAMES: Record<WritableKind, string> = { RESUME: "tailored resume", COVER_LETTER: "cover letter" };
+const NAMES: Record<WritableKind, string> = { RESUME: "定制简历", COVER_LETTER: "求职信" };
 
 /**
  * In place of a document the application was created without (#367): it
@@ -35,7 +35,7 @@ export function WriteMissingDocument({
   const job = useJob(jobId, 0, (update) => {
     if (update.status === "DONE") router.refresh();
     if (update.status === "FAILED") {
-      toast(update.error ?? "Writing it didn't work. Try again.");
+      toast(update.error ?? "撰写失败，请重试。");
       setJobId(null);
     }
   });
@@ -53,12 +53,12 @@ export function WriteMissingDocument({
       <div className="flex max-w-[420px] flex-col items-center gap-4 text-center">
         <p className="text-muted">
           {busy
-            ? `${job?.step ?? `Writing the ${NAMES[kind]}`}…`
-            : `This application was created without a ${NAMES[kind]}.${aiReady ? "" : " Writing one needs an AI provider, in Settings → AI provider."}`}
+            ? `正在撰写${NAMES[kind]}…`
+            : `这份申请在创建时没有${NAMES[kind]}。${aiReady ? "" : " 撰写需要 AI 服务，请在 设置 → AI 服务 中配置。"}`}
         </p>
         {aiReady && (
           <Button variant="secondary" disabled={busy} onClick={write}>
-            {busy ? "Writing…" : `Write the ${NAMES[kind]}`}
+            {busy ? "正在撰写…" : `撰写${NAMES[kind]}`}
           </Button>
         )}
       </div>

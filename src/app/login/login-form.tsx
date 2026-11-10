@@ -54,21 +54,21 @@ export function LoginForm({ next }: { next?: string }) {
     >
       {next && <input type="hidden" name="next" value={next} />}
       <div className="flex flex-col gap-1.5">
-        <h1 className="font-serif text-[28px] leading-[1.15] tracking-[-0.01em]">Welcome back</h1>
-        <p className="text-sm text-muted">Sign in to pick up where you left off.</p>
+        <h1 className="font-serif text-[28px] leading-[1.15] tracking-[-0.01em]">欢迎回来</h1>
+        <p className="text-sm text-muted">登录后继续上次的进度。</p>
       </div>
 
       <div className="flex flex-col gap-[7px]">
         <div className="flex justify-between text-label text-muted">
-          <label htmlFor="password">Password</label>
+          <label htmlFor="password">密码</label>
           <button
             type="button"
-            aria-label={visible ? "Hide password" : "Show password"}
+            aria-label={visible ? "隐藏密码" : "显示密码"}
             aria-controls="password"
             onClick={() => setVisible((shown) => !shown)}
             className="underline underline-offset-3 hover:text-ink"
           >
-            {visible ? "Hide" : "Show"}
+            {visible ? "隐藏" : "显示"}
           </button>
         </div>
         <input
@@ -95,14 +95,14 @@ export function LoginForm({ next }: { next?: string }) {
       </div>
 
       <Checkbox
-        label="Keep me signed in for 30 days"
+        label="30 天内保持登录"
         name="remember"
         checked={remember}
         onChange={(event) => setRemember(event.target.checked)}
       />
 
       <Button type="submit" size="lg" disabled={pending}>
-        {pending ? "Signing in…" : "Sign in"}
+        {pending ? "正在登录…" : "登录"}
       </Button>
     </form>
   );

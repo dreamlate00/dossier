@@ -51,12 +51,12 @@ describe("setStatus and undoStatus (E2-5, DSH-6)", () => {
     await setStatus({ id: "app-1", to: "SCREENING" });
     expect(await undoStatus({ eventId: sent.ok ? sent.data.eventId! : "" })).toEqual({
       ok: false,
-      error: "The status has changed again since, so this change can't be undone.",
+      error: "状态此后又发生了变化，因此无法撤销此更改。",
     });
   });
 
   it("says so when the application is gone", async () => {
-    expect(await setStatus({ id: "gone", to: "SENT" })).toEqual({ ok: false, error: "That application no longer exists." });
-    expect(await undoStatus({ eventId: "gone" })).toEqual({ ok: false, error: "That application no longer exists." });
+    expect(await setStatus({ id: "gone", to: "SENT" })).toEqual({ ok: false, error: "该申请已不存在。" });
+    expect(await undoStatus({ eventId: "gone" })).toEqual({ ok: false, error: "该申请已不存在。" });
   });
 });

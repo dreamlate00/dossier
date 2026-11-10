@@ -3,13 +3,13 @@ import type { ProfilePhoto } from "@/lib/photo";
 
 /** Proficiency levels in the order the language select lists them (PRD PRO-4). */
 export const LANGUAGE_LEVELS: readonly { value: LanguageLevel; label: string }[] = [
-  { value: LanguageLevel.NATIVE, label: "Native" },
-  { value: LanguageLevel.C2, label: "Fluent (C2)" },
-  { value: LanguageLevel.C1, label: "Advanced (C1)" },
-  { value: LanguageLevel.B2, label: "Upper intermediate (B2)" },
-  { value: LanguageLevel.B1, label: "Intermediate (B1)" },
-  { value: LanguageLevel.A2, label: "Elementary (A2)" },
-  { value: LanguageLevel.A1, label: "Beginner (A1)" },
+  { value: LanguageLevel.NATIVE, label: "母语" },
+  { value: LanguageLevel.C2, label: "流利（C2）" },
+  { value: LanguageLevel.C1, label: "高级（C1）" },
+  { value: LanguageLevel.B2, label: "中高级（B2）" },
+  { value: LanguageLevel.B1, label: "中级（B1）" },
+  { value: LanguageLevel.A2, label: "初级（A2）" },
+  { value: LanguageLevel.A1, label: "入门（A1）" },
 ];
 
 export function languageLevelLabel(level: LanguageLevel): string {
@@ -158,9 +158,9 @@ export type ReferenceItem = {
 export type CustomItem = DateSpan & { id: string; title: string; subtitle: string; details: string; link: string; onResumes: boolean };
 /** The formats a custom section can have, as the screens that pick one call them. */
 export const CUSTOM_SECTION_FORMATS = [
-  { value: "ENTRIES", label: "Entries", hint: "Each item has a title, where or with whom, dates, bullets and a link, like a role." },
-  { value: "LINES", label: "Lines", hint: "Each item is free text with an optional link, like a publication. One long line makes a paragraph." },
-  { value: "INLINE", label: "Inline", hint: "Items share one line, like “Climbing · Chess · Film photography”." },
+  { value: "ENTRIES", label: "条目", hint: "每个条目有标题、地点或对象、日期、要点和链接，类似一段工作经历。" },
+  { value: "LINES", label: "行", hint: "每个条目是带可选链接的自由文本，类似出版物。一整行长文本会成为一个段落。" },
+  { value: "INLINE", label: "同行", hint: "所有条目共处一行，例如“攀岩 · 国际象棋 · 胶片摄影”。" },
 ] as const satisfies readonly { value: CustomSectionFormat; label: string; hint: string }[];
 
 /** A section the user made (#298), such as Awards. */
@@ -250,12 +250,12 @@ export function profileStrength(profile: {
   );
   const hint =
     percent === 100
-      ? "All set. The optional sections are there if they help."
+      ? "全部填好了。可选版块按需添加即可。"
       : percent >= 90
-        ? "Looking great. The AI has plenty to work with."
+        ? "看起来很不错，AI 有足够的素材可用。"
         : percent >= 50
-          ? "Nice progress. A bit more detail makes tailoring sharper."
-          : "A good start. Experience matters most.";
+          ? "进展不错。再多一点细节，定制会更精准。"
+          : "好的开始。工作经历最重要。";
   return { percent, hint };
 }
 

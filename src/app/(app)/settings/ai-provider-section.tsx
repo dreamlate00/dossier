@@ -33,7 +33,7 @@ const looksLikeUrl = (value: string) => /^https?:\/\/\S+$/i.test(value.trim());
 
 /** What a hosted model is sent (profileForPrompt and the tasks in src/lib/ai/tasks; PRIVACY.md). */
 const SENT_TO_HOSTED =
-  "your profile without contact details, your facts about you, the postings you add and the facts you give for each one, and, when you refine, the drafts and your chat messages. Importing a resume sends its whole text, contact details included. With Gmail connected, it also gets each reply it reads or answers, with earlier mail in the thread. The notes you keep on an application are never sent.";
+  "你的档案（不含联系方式）、你的补充信息、你添加的职位描述与为每份申请提供的补充信息，以及微调时发送的草稿和对话消息。导入简历会发送其全文，包括联系方式。连接 Gmail 后，还会发送它读取或回复的每封邮件，以及同一邮件串中较早的邮件。你在申请上保留的备注绝不会被发送。";
 
 /**
  * Settings → AI provider (E6-3, SET-1, SET-2). Each field saves on its own:
@@ -131,12 +131,12 @@ export function AiProviderSection({ initial }: { initial: AiSettingsView }) {
 
   return (
     <>
-      <SettingsSectionIntro title="AI provider">
-        This is what reads job postings and writes your drafts. A local model keeps everything on your machine.
+      <SettingsSectionIntro title="AI 服务">
+        由它读取职位描述并撰写你的草稿。使用本地模型时，所有内容都留在你自己的机器上。
       </SettingsSectionIntro>
 
       <RadioGroup.Root
-        aria-label="Provider"
+        aria-label="服务商"
         value={provider}
         onValueChange={(value) => chooseProvider(value as AiProvider)}
         className="grid grid-cols-1 gap-3 sm:grid-cols-2"
@@ -169,15 +169,15 @@ export function AiProviderSection({ initial }: { initial: AiSettingsView }) {
       {!option.local && (
         <p role="note" className="rounded-card bg-warning-surface px-4 py-3 text-meta text-warning">
           {option.vendor
-            ? `${option.vendor} receives what each task needs: ${SENT_TO_HOSTED} How long it's kept and where it's processed depend on your account with ${option.vendor}.`
-            : `This server receives what each task needs: ${SENT_TO_HOSTED} If it isn't on your own network, all this leaves your server, and how long it's kept is up to whoever runs it.`}
+            ? `${option.vendor} 会收到每项任务所需的内容：${SENT_TO_HOSTED} 保留多久、在哪里处理，取决于你在 ${option.vendor} 的账户设置。`
+            : `这台服务器会收到每项任务所需的内容：${SENT_TO_HOSTED} 如果它不在你自己的网络中，这些内容都会离开你的服务器，保留多久由运营方决定。`}
         </p>
       )}
 
       <Card className="grid grid-cols-1 gap-x-[18px] gap-y-5 sm:grid-cols-2">
         <Input
           className="sm:col-span-2"
-          label="Server address"
+          label="服务器地址"
           inputClassName="font-mono text-[13.5px]"
           value={baseUrl}
           placeholder={option.urlPlaceholder}
@@ -193,14 +193,14 @@ export function AiProviderSection({ initial }: { initial: AiSettingsView }) {
           }}
           hint={
             urlLeft && baseUrl.trim() && !looksLikeUrl(baseUrl)
-              ? "Start the address with http:// or https://."
+              ? "地址需以 http:// 或 https:// 开头。"
               : option.urlHint
           }
         />
 
         <div className="flex flex-col gap-2.5">
           <Select
-            label="Model"
+            label="模型"
             value={otherModel ? OTHER_MODEL : model}
             onChange={(event) => {
               if (event.target.value === OTHER_MODEL) {
@@ -212,21 +212,21 @@ export function AiProviderSection({ initial }: { initial: AiSettingsView }) {
               changed();
               setSaveNow((count) => count + 1);
             }}
-            hint={!modelList.loading && modelList.problem ? `Couldn't list the models: ${modelList.problem}` : undefined}
+            hint={!modelList.loading && modelList.problem ? `无法列出模型：${modelList.problem}` : undefined}
           >
-            {!model && !otherModel && <option value="">{modelList.loading ? "Loading models…" : "Choose a model"}</option>}
+            {!model && !otherModel && <option value="">{modelList.loading ? "正在加载模型…" : "选择模型"}</option>}
             {models.map((name) => (
               <option key={name} value={name}>
                 {name}
               </option>
             ))}
-            <option value={OTHER_MODEL}>Other model…</option>
+            <option value={OTHER_MODEL}>其他模型…</option>
           </Select>
           {otherModel && (
             <Input
-              label="Model name"
+              label="模型名称"
               value={model}
-              placeholder="e.g. llama3.1:8b"
+              placeholder="例如 llama3.1:8b"
               spellCheck={false}
               autoFocus
               onChange={(event) => {
@@ -248,10 +248,10 @@ export function AiProviderSection({ initial }: { initial: AiSettingsView }) {
               value={keyInput}
               placeholder={
                 keyState === "set"
-                  ? "Saved · type a new key to replace it"
+                  ? "已保存 · 输入新密钥可替换"
                   : keyState === "env"
-                    ? "Using DOSSIER_AI_KEY · type one to save it here"
-                    : "Stored encrypted on your server"
+                    ? "正在使用 DOSSIER_AI_KEY · 输入可保存到此处"
+                    : "加密保存在你的服务器上"
               }
               error={keyState === "unreadable" ? API_KEY_UNREADABLE : undefined}
               onChange={(event) => setKeyInput(event.target.value)}
@@ -267,20 +267,20 @@ export function AiProviderSection({ initial }: { initial: AiSettingsView }) {
             />
             {(keyState === "set" || keyState === "unreadable") && (
               <Button variant="text" size="sm" className="self-start" onClick={() => void saveKey({ action: "clear" })}>
-                Remove saved key
+                删除已保存的密钥
               </Button>
             )}
           </div>
         ) : (
           <div className="flex flex-col gap-[7px]">
-            <span className="text-label text-muted">API key</span>
-            <p className="py-[11px] text-sm text-muted">Not needed for a local model</p>
+            <span className="text-label text-muted">API 密钥</span>
+            <p className="py-[11px] text-sm text-muted">本地模型不需要</p>
           </div>
         )}
 
         <div className="flex flex-wrap items-center gap-3.5 pt-1 sm:col-span-2">
           <Button variant="secondary" onClick={() => void test()} disabled={connection.status === "testing"}>
-            {connection.status === "testing" ? "Testing…" : "Test connection"}
+            {connection.status === "testing" ? "正在测试…" : "测试连接"}
           </Button>
           <ConnectionStatus connection={connection} />
         </div>
@@ -292,12 +292,12 @@ export function AiProviderSection({ initial }: { initial: AiSettingsView }) {
 function ConnectionStatus({ connection }: { connection: Connection }) {
   const [dot, text, message] =
     connection.status === "connected"
-      ? ["bg-success", "text-success", `Connected · ${connection.model} answered in ${connection.seconds.toLocaleString("en-US")} s`]
+      ? ["bg-success", "text-success", `已连接 · ${connection.model} 用时 ${connection.seconds.toLocaleString("zh-CN")} 秒`]
       : connection.status === "failed"
         ? ["bg-error", "text-error", connection.message]
         : connection.status === "testing"
-          ? ["bg-status-offer", "text-muted", "Sending a short test prompt…"]
-          : ["bg-faint", "text-muted", "Not tested since your last change"];
+          ? ["bg-status-offer", "text-muted", "正在发送一段简短的测试请求…"]
+          : ["bg-faint", "text-muted", "上次修改后尚未测试"];
   return (
     <p role="status" className={cn("flex items-start gap-2 text-control", text)}>
       {/* One line high, so the dot stays by the first line when the message wraps. */}

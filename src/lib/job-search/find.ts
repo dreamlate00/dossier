@@ -19,8 +19,8 @@ export async function askSource(
 ): Promise<({ ok: true; source: JobSource } & SearchPage) | SearchProblem> {
   const config = await loadJobSearchConfig();
   const from = source ?? config.source;
-  if (!from) return { ok: false, problem: "off", message: "Choose where to search in Settings → Job search first." };
-  if (!query.country) return { ok: false, problem: "no-country", message: "Choose a country to search in." };
+  if (!from) return { ok: false, problem: "off", message: "请先在 设置 → 找工作 中选择搜索来源。" };
+  if (!query.country) return { ok: false, problem: "no-country", message: "请选择要搜索的国家。" };
   try {
     const page = await searchPostings(from, credentialsFor(config, from), query, next, requestContext(from));
     return { ok: true, source: from, ...page };

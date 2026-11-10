@@ -47,37 +47,35 @@ export function UsagePingDialog({ host }: { host: string }) {
           }}
           className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100vh-32px)] w-[min(520px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-y-auto rounded-dialog border border-line-popover bg-card p-6 shadow-menu focus:outline-none"
         >
-          <Dialog.Title className="font-serif text-[22px] leading-tight">Send a daily usage ping?</Dialog.Title>
+          <Dialog.Title className="font-serif text-[22px] leading-tight">发送每日使用统计？</Dialog.Title>
           <Dialog.Description asChild>
             <div className="flex flex-col gap-2.5 text-sm text-muted">
               <p>
-                Once on each day you use Dossier, your server would send <span className="text-ink">{host}</span> a random install ID and
-                the version number, so the project knows how many installs are in use and how often.
+                在你使用 Dossier 的每一天，服务器会向 <span className="text-ink">{host}</span> 发送一次随机安装 ID 和版本号，让项目了解有多少安装在使用、使用频率如何。
               </p>
               <ul className="flex list-disc flex-col gap-1 pl-5">
-                <li>Nothing else: no profile, documents, applications, settings or server address. The receiver doesn&apos;t keep the address the ping comes from.</li>
-                <li>It goes to the Dossier project&apos;s maintainer, on the project&apos;s own server in Germany. No other service handles it on the way.</li>
-                <li>What it keeps is deleted after a year.</li>
+                <li>除此之外不发送任何内容：没有档案、文档、申请、设置或服务器地址。接收方不会保存统计请求的来源地址。</li>
+                <li>它会发送给 Dossier 项目维护者位于德国的项目自有服务器。途中没有其他服务处理。</li>
+                <li>保留的数据一年后删除。</li>
               </ul>
               <p>
-                Nothing is sent unless you choose Send usage ping. You can change your mind in Settings → About, or with DOSSIER_TELEMETRY on the
-                server. To have what was kept deleted, send the install ID to{" "}
+                除非你选择「发送使用统计」，否则不会发送任何内容。你可以随时在 设置 → 关于 中改变主意，或用服务器上的 DOSSIER_TELEMETRY 控制。若要删除已保留的记录，请把安装 ID 发送到{" "}
                 <a href="mailto:dossier.app@pm.me" className={LINK}>
                   dossier.app@pm.me
                 </a>
-                .{" "}
+                。{" "}
                 <a href={USAGE_PING_PRIVACY_URL} target="_blank" rel="noopener noreferrer" className={LINK}>
-                  More in Privacy <span className="sr-only">(opens in a new tab)</span>
+                  更多见隐私说明 <span className="sr-only">（在新标签页中打开）</span>
                 </a>
               </p>
             </div>
           </Dialog.Description>
           <div className="mt-2 flex flex-wrap justify-end gap-2">
             <button type="button" className={buttonClassName("secondary", "sm")} disabled={saving} onClick={() => void answer(false)}>
-              Don&apos;t send
+              不发送
             </button>
             <button type="button" className={buttonClassName("secondary", "sm")} disabled={saving} onClick={() => void answer(true)}>
-              Send usage ping
+              发送使用统计
             </button>
           </div>
         </Dialog.Content>

@@ -39,14 +39,14 @@ export function JobsStep({ initial }: { initial: JobSearchSettingsView }) {
   return (
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-3">
-        <h2 className="text-lead font-medium">What kind of jobs are you looking for?</h2>
-        <ChoiceCards label="What kind of jobs are you looking for?" options={JOB_KINDS} value={kind} onChange={(next) => void chooseKind(next)} />
+        <h2 className="text-lead font-medium">你想找哪类工作？</h2>
+        <ChoiceCards label="你想找哪类工作？" options={JOB_KINDS} value={kind} onChange={(next) => void chooseKind(next)} />
       </section>
       {kind === "any" && (
         <section className="flex flex-col gap-3">
-          <h2 className="text-lead font-medium">Pick one</h2>
+          <h2 className="text-lead font-medium">选择一个</h2>
           <ChoiceCards
-            label="Pick a job source"
+            label="选择职位来源"
             options={choices.map((choice) => ({ value: choice.source, name: choice.name, description: choice.about }))}
             value={source}
             onChange={setSource}
@@ -93,12 +93,12 @@ function SourcePanel({ choice, initial, onConnected }: { choice: JobChoice; init
         <p className="text-sm text-pretty text-muted">{choice.about}</p>
       </div>
       <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[140px_1fr]">
-        <dt className="font-medium">What it costs</dt>
+        <dt className="font-medium">费用</dt>
         <dd className="text-pretty text-muted">{choice.cost}</dd>
-        <dt className="font-medium">Your data</dt>
-        <dd className="text-pretty text-muted">Your searches (keywords, place and filters) go to {choice.name}. Nothing from your profile does.</dd>
+        <dt className="font-medium">你的数据</dt>
+        <dd className="text-pretty text-muted">你的搜索条件（关键词、地点和筛选）会发送到 {choice.name}。档案内容不会。</dd>
       </dl>
-      <InstructionList steps={choice.steps} label={`Setting up ${choice.name}`} />
+      <InstructionList steps={choice.steps} label={`设置 ${choice.name}`} />
       <form
         className="flex flex-col gap-3"
         onSubmit={(event) => {
@@ -106,28 +106,28 @@ function SourcePanel({ choice, initial, onConnected }: { choice: JobChoice; init
           if (status.state !== "checking") void connect();
         }}
       >
-        {choice.source === "ADZUNA" && <Input label="Application ID" autoComplete="off" value={appId} onChange={(event) => setAppId(event.target.value)} />}
+        {choice.source === "ADZUNA" && <Input label="应用 ID" autoComplete="off" value={appId} onChange={(event) => setAppId(event.target.value)} />}
         {choice.source !== "FREEHIRE" && (
           <Input
-            label={choice.source === "ADZUNA" ? "Application key" : "JSearch API key"}
+            label={choice.source === "ADZUNA" ? "应用密钥" : "JSearch API 密钥"}
             type="password"
             autoComplete="off"
-            placeholder={savedKey === "set" ? "Saved · paste a new one to replace it" : "Paste it here"}
-            hint="Stored encrypted on your server, and never shown again."
+            placeholder={savedKey === "set" ? "已保存 · 粘贴新的可替换" : "粘贴到这里"}
+            hint="加密保存在你的服务器上，之后不会再显示。"
             value={key}
             onChange={(event) => setKey(event.target.value)}
           />
         )}
         <Button type="submit" className="self-start" aria-disabled={status.state === "checking" || undefined}>
-          {status.state === "checking" ? "Checking…" : choice.source === "FREEHIRE" ? "Use FreeHire" : "Check it"}
+          {status.state === "checking" ? "正在检查…" : choice.source === "FREEHIRE" ? "使用 FreeHire" : "检查"}
         </Button>
       </form>
       <div role="status" className="text-sm empty:hidden">
-        {status.state === "connected" && <p className="text-success">It works: Dossier can search {choice.name}.</p>}
+        {status.state === "connected" && <p className="text-success">可用：Dossier 可以搜索 {choice.name}。</p>}
         {status.state === "failed" && <p className="rounded-card bg-warning-surface px-4 py-3 font-medium text-warning">{status.message}</p>}
       </div>
       <a href={JOB_SOURCES_HELP} target="_blank" rel="noopener noreferrer" className="self-start text-meta text-muted underline underline-offset-2 hover:text-ink">
-        More help on the wiki <span className="sr-only">(opens in a new tab)</span>
+        wiki 上的更多帮助 <span className="sr-only">（在新标签页打开）</span>
       </a>
     </Card>
   );

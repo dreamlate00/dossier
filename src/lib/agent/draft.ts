@@ -66,25 +66,25 @@ function detailsFrom(extracted: Extracted): ApplicationDetails {
  */
 export async function draftCandidate(candidateId: string, context: JobContext): Promise<string> {
   const candidate = await prisma.agentCandidate.findUnique({ where: { id: candidateId } });
-  if (!candidate) throw new ActionError("That posting is no longer in the agent's queue.");
+  if (!candidate) throw new ActionError("这条职位已不在求职助手队列中。");
   if (candidate.status === AgentCandidateStatus.DRAFTED && candidate.applicationId) return candidate.applicationId;
   const { count } = await prisma.agentCandidate.updateMany({
     where: { id: candidateId, status: AgentCandidateStatus.SCORED },
     data: { status: AgentCandidateStatus.DRAFTING, error: null },
   });
-  if (count === 0) throw new ActionError("That posting is no longer waiting for a draft.");
+  if (count === 0) throw new ActionError("这条职位已不再等待生成草稿。");
 
   const name = candidate.company || candidate.title || "the posting";
   try {
     const found = foundFromCandidate(candidate);
     // The source may have given only a snippet; the whole text writes a better draft.
     const description = (await fullText(found)) ?? candidate.description;
-    if (!description.trim()) throw new ActionError("That posting has no text to write from. Open it and start an application by hand.");
+    if (!description.trim()) throw new ActionError("这条职位没有可用来撰写的内容。请打开它并手动开始一份申请。");
     const posting = postingText({ ...found, description });
 
-    await context.step(`Reading the posting from ${name}`);
+    await context.step(`正在读取 ${name} 的职位描述`);
     const reading = await readPostingJob.run({ posting }, context);
-    await context.step(`Writing the draft for ${name}`);
+    await context.step(`正在为 ${name} 撰写草稿`);
     const settings = await loadSettings();
     const documents = await writeDocumentsJob.run(
       { readJobId: context.id, posting, extracted: reading.extracted, match: reading.match, tone: settings.defaultTone, note: "", write: "both" },
@@ -132,7 +132,7 @@ export const agentDraftJob = defineJob({
 export async function approveCandidate(candidateId: string): Promise<string> {
   const candidate = await prisma.agentCandidate.findUnique({ where: { id: candidateId } });
   if (!candidate || candidate.status !== AgentCandidateStatus.DRAFTED || !candidate.applicationId) {
-    throw new ActionError("That draft isn't ready to approve.");
+    throw new ActionError("该草稿尚未准备好批准。");
   }
   const applicationId = candidate.applicationId;
   const posting = await storePosting(foundFromCandidate(candidate));
@@ -159,9 +159,9 @@ export type DismissedCandidate = Pick<
  */
 export async function dismissCandidate(candidateId: string): Promise<{ undo: DismissedCandidate | null }> {
   const candidate = await prisma.agentCandidate.findUnique({ where: { id: candidateId } });
-  if (!candidate) throw new ActionError("That posting is no longer in the agent's queue.");
+  if (!candidate) throw new ActionError("这条职位已不在求职助手队列中。");
   if (candidate.status === AgentCandidateStatus.DISMISSED) return { undo: null };
-  if (candidate.status === AgentCandidateStatus.APPROVED) throw new ActionError("That draft was approved: it's in Applications now.");
+  if (candidate.status === AgentCandidateStatus.APPROVED) throw new ActionError("该草稿已获批准：现在位于「申请」中。");
 
   for (const job of await findUnfinishedJobs(draftJobKey(candidateId))) await cancelJob(job.id);
   const hadDraft = Boolean(candidate.applicationId) || candidate.status !== AgentCandidateStatus.SCORED;

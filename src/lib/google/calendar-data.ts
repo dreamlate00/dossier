@@ -27,7 +27,7 @@ export type CalendarData = {
 };
 
 const interviewTitle = (application: { company: string; role: string; title: string }) =>
-  `Interview · ${[application.role || application.title, application.company].filter(Boolean).join(" · ") || "application"}`;
+  `面试 · ${[application.role || application.title, application.company].filter(Boolean).join(" · ") || "申请"}`;
 
 export async function loadCalendar(days: readonly Day[]): Promise<CalendarData> {
   const [hours, connection, settings] = await Promise.all([workingHours(), googleConnection(), loadSettings()]);

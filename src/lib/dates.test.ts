@@ -8,12 +8,12 @@ describe("dates", () => {
   });
 
   it("shows a moment as day, short month and year", () => {
-    expect(formatDate(new Date(2026, 8, 27, 14, 30))).toBe("27 Sep 2026");
+    expect(formatDate(new Date(2026, 8, 27, 14, 30))).toBe("2026年9月27日");
   });
 
   it("leaves the year out within the same year", () => {
     const now = new Date(2026, 9, 5);
-    expect(formatShortDate(new Date(2026, 9, 3, 9), now)).toBe("3 Oct");
+    expect(formatShortDate(new Date(2026, 9, 3, 9), now)).toBe("10月3日");
     expect(formatShortDate(new Date(2025, 11, 30, 9), now)).toBe("30 Dec 2025");
   });
 

@@ -61,26 +61,26 @@ export function PostingTab({
       >
         <div className="flex flex-col gap-1.5">
           <h2 id={`${factsHint}-title`} className="text-[15px] font-medium">
-            Facts for this application
+            这份申请的补充信息
           </h2>
           <p id={factsHint} className="text-sm text-pretty text-muted">
-            What the AI should know for this job only, on top of your profile&apos;s{" "}
+            除了档案中的{" "}
             <Link href={sectionHref("facts")} className="text-muted underline underline-offset-2 hover:text-ink">
-              Facts about me
+              关于我
             </Link>
-            . It uses them the next time it writes or rewrites something here.
+            ，AI 还应了解哪些仅与这份工作相关的信息。下次在这里撰写或重写内容时会用到它们。
           </p>
         </div>
         <FactList
           applicationId={applicationId}
           facts={facts}
           setFacts={setFacts}
-          placeholder="e.g. I met their design lead at Config last year. Or: lean on my research work."
+          placeholder="例如：去年在 Config 大会上见过他们的设计负责人。或者：突出我的研究经历。"
         />
       </section>
       <div className="flex w-full max-w-[640px] flex-wrap justify-between gap-x-3 gap-y-1 text-meta text-muted">
         <span className="min-w-0">
-          Job posting
+          职位信息
           {posting.url && (
             <>
               {" · "}
@@ -92,21 +92,21 @@ export function PostingTab({
               >
                 {shortLink(posting.url)}
                 <span aria-hidden="true"> ↗</span>{" "}
-                <span className="sr-only">(opens in a new tab)</span>
+                <span className="sr-only">（在新标签页打开）</span>
               </a>
             </>
           )}
         </span>
-        <span>Pasted {posting.pasted}</span>
+        <span>粘贴于 {posting.pasted}</span>
       </div>
       <div className="flex w-full max-w-[640px] flex-col gap-[22px] rounded-panel border border-line-card bg-card px-[30px] py-7">
         {match && match.items.length > 0 && <MatchRows match={match} requirements={requirements} onAddSkill={onAddSkill} />}
         <div className={match && match.items.length > 0 ? "flex flex-col gap-2.5 border-t border-line pt-5" : "flex flex-col gap-2.5"}>
-          <h2 className="text-[15px] font-medium">Original posting</h2>
+          <h2 className="text-[15px] font-medium">原始职位描述</h2>
           {posting.text.trim() ? (
             <p className="text-sm leading-[1.65] whitespace-pre-wrap text-document">{posting.text}</p>
           ) : (
-            <p className="text-sm text-muted">No posting was saved with this application.</p>
+            <p className="text-sm text-muted">这份申请没有保存职位描述。</p>
           )}
         </div>
       </div>

@@ -19,7 +19,7 @@ describe("SendWithGmail (E15-2)", () => {
   it("says what goes where, and sends once confirmed", async () => {
     const user = userEvent.setup();
     render(<SendWithGmail {...props} sender={{ from: "jane@gmail.com" }} />);
-    await user.click(screen.getByRole("button", { name: "Send with Gmail" }));
+    await user.click(screen.getByRole("button", { name: "通过 Gmail 发送" }));
     const dialog = screen.getByRole("alertdialog", { name: "Send this application?" });
     expect(dialog).toHaveTextContent("jane@gmail.com");
     expect(dialog).toHaveTextContent("careers@northwind.example");
@@ -32,8 +32,8 @@ describe("SendWithGmail (E15-2)", () => {
   it("asks for a recipient first", async () => {
     const user = userEvent.setup();
     render(<SendWithGmail {...props} to="" sender={{ from: "jane@gmail.com" }} />);
-    await user.click(screen.getByRole("button", { name: "Send with Gmail" }));
-    expect(toast).toHaveBeenCalledWith("Add who it's to first: the posting doesn't give an address.");
+    await user.click(screen.getByRole("button", { name: "通过 Gmail 发送" }));
+    expect(toast).toHaveBeenCalledWith("请先填写收件人：招聘信息没有提供地址。");
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 

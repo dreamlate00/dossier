@@ -67,9 +67,9 @@ export type WeekActivity = {
 
 /** The dashboard's time filter (E9-8, DSH-7). */
 export const DASHBOARD_PERIODS = [
-  { value: "30d", label: "Last 30 days", days: 30 },
-  { value: "90d", label: "Last 90 days", days: 90 },
-  { value: "all", label: "All time", days: null },
+  { value: "30d", label: "近 30 天", days: 30 },
+  { value: "90d", label: "近 90 天", days: 90 },
+  { value: "all", label: "全部时间", days: null },
 ] as const;
 export type DashboardPeriod = (typeof DASHBOARD_PERIODS)[number]["value"];
 
@@ -230,17 +230,17 @@ function worthALook(
 
   const offers = inStatus(ApplicationStatus.OFFER)
     .sort(latestFirst)
-    .map((application) => item(application, "An offer is waiting on your decision.", "Review"));
+    .map((application) => item(application, "有录用通知等待你决定。", "Review"));
 
   const drafts = inStatus(ApplicationStatus.DRAFT)
     .sort((a, b) => (a.deadline?.getTime() ?? Infinity) - (b.deadline?.getTime() ?? Infinity) || latestFirst(a, b))
     .map((application) => {
       const { deadline } = application;
-      if (!deadline) return item(application, "Still a draft. Ready when you are.", "Finish");
+      if (!deadline) return item(application, "还是草稿。准备好了就继续。", "Finish");
       const date = formatShortCalendarDate(deadline, now);
       return item(
         application,
-        deadline.getTime() < today ? `Still a draft, and the deadline was ${date}.` : `Still a draft, and applications close ${date}.`,
+        deadline.getTime() < today ? `还是草稿，截止日期是${date}。` : `还是草稿，申请将于${date}截止。`,
         "Finish",
       );
     });
@@ -253,7 +253,7 @@ function worthALook(
     )
     .sort((a, b) => silence(b) - silence(a))
     .map((application) =>
-      item(application, `No news for ${silence(application)} days. A short, friendly follow-up could help.`, "Open"),
+      item(application, `已经 ${silence(application)} 天没有消息了。发一封简短友好的跟进邮件也许有帮助。`, "Open"),
     );
 
   // Interviews by their date (E9-9, decided 29 September 2026).
@@ -266,27 +266,27 @@ function worthALook(
       const date = application.nextInterviewAt!;
       const days = daysBetween(now, date, timeZone);
       const time = formatTime(date, timeZone);
-      const when = days === 0 ? `today at ${time}` : days === 1 ? `tomorrow at ${time}` : `on ${formatDateTime(date, timeZone, now)}`;
-      return { ...item(application, `Interview ${when}. Worth re-reading your tailored letter first.`, "Open"), soon: days <= 1 };
+      const when = days === 0 ? `今天 ${time}` : days === 1 ? `明天 ${time}` : `${formatDateTime(date, timeZone, now)}`;
+      return { ...item(application, `面试在${when}。不妨先重读一下你的定制求职信。`, "Open"), soon: days <= 1 };
     });
   const past = interviewing
     .filter((application) => application.nextInterviewAt && at(application) < now.getTime())
     .sort((a, b) => at(b) - at(a))
     .map((application) => {
       const date = application.nextInterviewAt!;
-      const when = daysBetween(date, now, timeZone) === 0 ? "earlier today" : `on ${formatDay(date, timeZone, now)}`;
-      return item(application, `Your interview was ${when}. How did it go? Move it on, or add the next round's date.`, "Open");
+      const when = daysBetween(date, now, timeZone) === 0 ? "今天早些时候" : `${formatDay(date, timeZone, now)}`;
+      return item(application, `你的面试在${when}。结果如何？推进状态，或添加下一轮的时间。`, "Open");
     });
   const undated = interviewing
     .filter((application) => !application.nextInterviewAt)
     .sort(latestFirst)
-    .map((application) => item(application, "You're interviewing. Add the next interview's date and it shows up here.", "Open"));
+    .map((application) => item(application, "你正在面试。添加下一次面试的时间，它就会显示在这里。", "Open"));
 
   // Replies waiting for an answer come first, in place of the application's other item (E15-3).
   const answering = applications.flatMap((application) => {
     const waiting = replies?.get(application.id);
     if (!waiting) return [];
-    const reason = waiting.count === 1 ? `A reply is waiting: ${waiting.summary}` : `${waiting.count} replies are waiting. ${waiting.summary}`;
+    const reason = waiting.count === 1 ? `有 1 条回复等待处理：${waiting.summary}` : `有 ${waiting.count} 条回复等待处理。${waiting.summary}`;
     return [{ ...item(application, reason, "Answer"), tab: "conversation" as const }];
   });
   const answered = new Set(answering.map((entry) => entry.id));

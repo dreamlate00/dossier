@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 /** Saved here, from an environment variable, missing, or saved under another DOSSIER_SECRET. */
 export type KeyState = "none" | "set" | "unreadable" | "env";
 
-export const KEY_UNREADABLE = "Your saved key can't be read. Please enter it again.";
+export const KEY_UNREADABLE = "保存的密钥无法读取。请重新输入。";
 
 /**
  * A write-only key (Settings → Job search, Scoring): saved when you leave
@@ -40,7 +40,7 @@ export function KeyField({
         autoComplete="off"
         value={value}
         placeholder={
-          keyState === "set" ? "Saved · type a new key to replace it" : keyState === "env" ? `Using ${envName} · type one to save it here` : "Stored encrypted on your server"
+          keyState === "set" ? "已保存 · 输入新密钥可替换" : keyState === "env" ? `正在使用 ${envName} · 输入一个以保存在这里` : "加密存储在你的服务器上"
         }
         error={keyState === "unreadable" ? KEY_UNREADABLE : undefined}
         hint={

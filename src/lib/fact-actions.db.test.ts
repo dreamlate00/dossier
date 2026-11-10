@@ -68,7 +68,7 @@ describe("facts (PRO-14, APP-15)", () => {
   });
 
   it("refuses an application that's gone, a fact that's too long, and more than 50", async () => {
-    expect(await createFact({ applicationId: "gone" })).toEqual({ ok: false, error: "This application doesn't exist any more." });
+    expect(await createFact({ applicationId: "gone" })).toEqual({ ok: false, error: "该申请已不存在。" });
     const id = await fact(null, "");
     expect(await saveFact({ id, text: "x".repeat(1001) })).toMatchObject({ ok: false });
 

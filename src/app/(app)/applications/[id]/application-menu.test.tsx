@@ -18,20 +18,20 @@ describe("the application's menu (E9-5)", () => {
   it("archives or unarchives", async () => {
     const user = userEvent.setup();
     const { rerender } = render(<ApplicationMenu id="app-1" archived={false} />);
-    await user.click(screen.getByRole("button", { name: "More actions" }));
-    await user.click(screen.getByRole("menuitem", { name: "Archive" }));
+    await user.click(screen.getByRole("button", { name: "更多操作" }));
+    await user.click(screen.getByRole("menuitem", { name: "归档" }));
     expect(setArchived).toHaveBeenLastCalledWith({ id: "app-1", archived: true });
 
     rerender(<ApplicationMenu id="app-1" archived />);
-    await user.click(screen.getByRole("button", { name: "More actions" }));
-    await user.click(screen.getByRole("menuitem", { name: "Unarchive" }));
+    await user.click(screen.getByRole("button", { name: "更多操作" }));
+    await user.click(screen.getByRole("menuitem", { name: "取消归档" }));
     expect(setArchived).toHaveBeenLastCalledWith({ id: "app-1", archived: false });
   });
 
   it("deletes after asking, then goes back to the list", async () => {
     const user = userEvent.setup();
     render(<ApplicationMenu id="app-1" archived={false} />);
-    await user.click(screen.getByRole("button", { name: "More actions" }));
+    await user.click(screen.getByRole("button", { name: "更多操作" }));
     await user.click(screen.getByRole("menuitem", { name: "Delete…" }));
     await user.click(screen.getByRole("button", { name: "Delete application" }));
     expect(deleteApplication).toHaveBeenCalledWith({ id: "app-1" });

@@ -184,7 +184,7 @@
 
 /* Fonts come from next/font (src/fonts), which sets the --typeface-* variables at runtime. */
 @theme inline {
-  --font-sans: var(--typeface-geist);
+  --font-sans: var(--typeface-geist), var(--typeface-noto-sans-sc);
   --font-serif: var(--typeface-newsreader);
   --font-mono: var(--typeface-plex-mono);
   --font-plex-sans: var(--typeface-plex-sans);

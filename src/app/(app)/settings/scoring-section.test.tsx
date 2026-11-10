@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { ScoringView } from "@/lib/scoring/scorers";
+import type { ScoringView } from "@/lib/中填写 TypeSafe 密钥。/scorers";
 
 import { saveScorer, saveTypesafeKey, testJev } from "./actions";
 import { ScoringSection } from "./scoring-section";
@@ -24,16 +24,16 @@ beforeEach(() => {
 describe("ScoringSection (#274)", () => {
   it("offers the AI model and Jev, the AI model by default, with nothing about TypeSafe", () => {
     render(<ScoringSection initial={ai} />);
-    expect(screen.getByRole("heading", { name: "Scoring" })).toBeInTheDocument();
-    expect(screen.getAllByRole("radio").map((radio) => radio.getAttribute("aria-label"))).toEqual(["Your AI model", "Jev by TypeSafe"]);
-    expect(screen.getByRole("radio", { name: "Your AI model" })).toBeChecked();
+    expect(screen.getByRole("heading", { name: "评分" })).toBeInTheDocument();
+    expect(screen.getAllByRole("radio").map((radio) => radio.getAttribute("aria-label"))).toEqual(["你的 AI 模型", "TypeSafe 的 Jev"]);
+    expect(screen.getByRole("radio", { name: "你的 AI 模型" })).toBeChecked();
     expect(screen.queryByRole("note")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("TypeSafe key")).not.toBeInTheDocument();
   });
 
   it("saves Jev at once and says what TypeSafe receives, and where to get a key", async () => {
     render(<ScoringSection initial={ai} />);
-    await userEvent.click(screen.getByRole("radio", { name: "Jev by TypeSafe" }));
+    await userEvent.click(screen.getByRole("radio", { name: "TypeSafe 的 Jev" }));
     expect(saveScorer).toHaveBeenCalledWith({ scorer: "JEV" });
     expect(screen.getByRole("note")).toHaveTextContent("Each posting you score goes to TypeSafe with your profile, without your name or contact details.");
     expect(screen.getByRole("link", { name: "the TypeSafe console" })).toHaveAttribute("href", "https://console.typesafe.ai/keys");
@@ -46,7 +46,7 @@ describe("ScoringSection (#274)", () => {
     await userEvent.tab();
     expect(saveTypesafeKey).toHaveBeenCalledWith({ change: { action: "set", value: "ts_live_123" } });
     expect(screen.getByLabelText("TypeSafe key")).toHaveValue("");
-    expect(screen.getByLabelText("TypeSafe key")).toHaveAttribute("placeholder", "Saved · type a new key to replace it");
+    expect(screen.getByLabelText("TypeSafe key")).toHaveAttribute("placeholder", "已保存 · 输入新密钥可替换");
 
     await userEvent.click(screen.getByRole("button", { name: "Remove saved key" }));
     expect(saveTypesafeKey).toHaveBeenLastCalledWith({ change: { action: "clear" } });
@@ -57,7 +57,7 @@ describe("ScoringSection (#274)", () => {
     expect(screen.getByLabelText("TypeSafe key")).toHaveAttribute("placeholder", "Using DOSSIER_TYPESAFE_KEY · type one to save it here");
     unmount();
     render(<ScoringSection initial={{ scorer: "JEV", keyState: "unreadable" }} />);
-    expect(screen.getByText("Your saved key can't be read. Please enter it again.")).toBeInTheDocument();
+    expect(screen.getByText("保存的密钥无法读取。请重新输入。")).toBeInTheDocument();
   });
 
   it("tests the connection and shows Jev's version, or what went wrong", async () => {
@@ -66,7 +66,7 @@ describe("ScoringSection (#274)", () => {
     await userEvent.click(screen.getByRole("button", { name: "Test connection" }));
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Connected · jev-1.14.0 answered in 0.4 s"));
 
-    vi.mocked(testJev).mockResolvedValueOnce({ ok: true, data: { connected: false, message: "TypeSafe didn't accept the key. Check it in Settings → Scoring." } });
+    vi.mocked(testJev).mockResolvedValueOnce({ ok: true, data: { connected: false, message: "TypeSafe 没有接受该密钥。请在 设置 → 评分 中检查。" } });
     await userEvent.click(screen.getByRole("button", { name: "Test connection" }));
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("TypeSafe didn't accept the key."));
 
@@ -77,7 +77,7 @@ describe("ScoringSection (#274)", () => {
 
   it("goes back to the AI model", async () => {
     render(<ScoringSection initial={jev} />);
-    await userEvent.click(screen.getByRole("radio", { name: "Your AI model" }));
+    await userEvent.click(screen.getByRole("radio", { name: "你的 AI 模型" }));
     expect(saveScorer).toHaveBeenCalledWith({ scorer: "AI" });
     expect(screen.queryByLabelText("TypeSafe key")).not.toBeInTheDocument();
   });

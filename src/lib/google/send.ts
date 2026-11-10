@@ -39,15 +39,15 @@ export type SentApplication = { threadId: string; eventId: string | null; attach
  */
 export async function sendApplicationEmail(applicationId: string): Promise<SentApplication> {
   const account = await loadGoogleAccount();
-  if (!account) throw new GoogleError("not-connected", "Connect your Google account in Settings → Google first.");
+  if (!account) throw new GoogleError("not-connected", "请先在 设置 → Google 中连接你的 Google 账号。");
   const application = await prisma.application.findUnique({ where: { id: applicationId }, include: { documents: { select: { kind: true, units: true } } } });
-  if (!application) throw new GoogleError("unavailable", "That application no longer exists.");
+  if (!application) throw new GoogleError("unavailable", "该申请已不存在。");
 
   const units = unitsSchema.safeParse(application.documents.find((document) => document.kind === DocumentKind.EMAIL)?.units);
-  if (!units.success) throw new GoogleError("unavailable", "Write the email first.");
+  if (!units.success) throw new GoogleError("unavailable", "请先撰写邮件。");
   const { to, subject, body } = emailParts(units.data);
   if (emailAddresses(to).length === 0) throw new GoogleError("unavailable", "Add who it's to first: the posting doesn't give an address.");
-  if (!subject.trim() || !body.trim()) throw new GoogleError("unavailable", "The email needs a subject and a message.");
+  if (!subject.trim() || !body.trim()) throw new GoogleError("unavailable", "邮件需要有主题和正文。");
 
   const [name, settings] = await Promise.all([loadProfileName(), loadSettings()]);
   const attachments: Attachment[] = [];
@@ -97,11 +97,11 @@ export const replySubject = (subject: string) => (/^\s*(re|aw|sv|antw)\s*:/i.tes
 /** Sends the answer to an employer's mail in its thread, and marks the mail as answered. */
 export async function sendReply(emailId: string, body: string): Promise<{ applicationId: string | null }> {
   const account = await loadGoogleAccount();
-  if (!account) throw new GoogleError("not-connected", "Connect your Google account in Settings → Google first.");
+  if (!account) throw new GoogleError("not-connected", "请先在 设置 → Google 中连接你的 Google 账号。");
   const email = await prisma.emailMessage.findUnique({ where: { id: emailId } });
-  if (!email) throw new GoogleError("unavailable", "That email is no longer in Dossier.");
-  if (!body.trim()) throw new GoogleError("unavailable", "Write the answer first.");
-  if (/\[…\]|\[\.\.\.\]/.test(body)) throw new GoogleError("unavailable", "Fill in the parts marked […] first.");
+  if (!email) throw new GoogleError("unavailable", "该邮件已不在 Dossier 中。");
+  if (!body.trim()) throw new GoogleError("unavailable", "请先撰写回复。");
+  if (/\[…\]|\[\.\.\.\]/.test(body)) throw new GoogleError("unavailable", "请先填写标记为 […] 的部分。");
 
   const to = email.fromName ? `${email.fromName.replace(/[<>"]/g, "")} <${email.fromAddress}>` : email.fromAddress;
   const subject = replySubject(email.subject);

@@ -42,8 +42,8 @@ export const signIn = publicAction(
 
     await startSession({ persistent: remember });
     await rememberBrowser();
-    const firstName = (await loadProfileName()).trim().split(/\s+/)[0] || "there";
-    toast(`Welcome back, ${firstName}.`);
+    const firstName = (await loadProfileName()).trim().split(/\s+/)[0] || "朋友";
+    toast(`欢迎回来，${firstName}。`);
     return { redirectTo: safeNextPath(next) };
   },
 );

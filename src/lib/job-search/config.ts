@@ -97,7 +97,7 @@ export async function loadJobSearchConfig(): Promise<JobSearchConfig> {
 export function arbeitsagenturStartupNotice(config: JobSearchConfig): string | null {
   if (config.source !== "ARBEITSAGENTUR" || config.saved) return null;
   const waiting = config.arbeitsagentur.acceptedAt ? "" : " It isn't searched until you tick “I understand” in Settings → Job search.";
-  return `Job search: DOSSIER_JOBS_SOURCE chooses the Bundesagentur für Arbeit. ${ARBEITSAGENTUR_NOTE}${waiting}`;
+  return `找工作：DOSSIER_JOBS_SOURCE 选择了德国联邦劳动局。${ARBEITSAGENTUR_NOTE}${waiting}`;
 }
 
 /** What Settings → Job search shows: the source and the keys' states, never the keys. */
@@ -134,7 +134,7 @@ export function requestContext(
 export function credentialsFor<S extends JobSource>(config: JobSearchConfig, source: S): SourceCredentials[S] {
   const missing = (keyState: JobKeyState) =>
     keyState === "unreadable"
-      ? new JobSearchError("no-key", `Your saved ${SOURCE_INFO[source].name} key can't be read. Enter it again in Settings → Job search.`)
+      ? new JobSearchError("no-key", `保存的 ${SOURCE_INFO[source].name} 密钥无法读取。请在 设置 → 找工作 中重新输入。`)
       : jobSearchError("no-key", source);
   switch (source) {
     case "JSEARCH": {

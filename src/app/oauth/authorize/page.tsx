@@ -6,7 +6,7 @@ import { verifySession } from "@/lib/auth/session";
 import { Consent } from "./consent";
 import { checkAuthorizeRequest } from "./request";
 
-export const metadata: Metadata = { title: "Connect an app" };
+export const metadata: Metadata = { title: "连接应用" };
 
 /**
  * Claude, or another MCP app (#281), asks to use Dossier through the connector (#221, src/app/api/mcp).
@@ -24,7 +24,7 @@ export default async function AuthorizePage({ searchParams }: PageProps<"/oauth/
         <div className="flex items-center gap-3">
           <BrandMark className="size-10" />
           <h1 className="font-serif text-[26px] font-medium tracking-[-0.01em]">
-            Connect {"error" in checked ? "an app" : checked.clientName} to Dossier
+            将 {"error" in checked ? "应用" : checked.clientName} 连接到 Dossier
           </h1>
         </div>
         {"error" in checked ? (
@@ -35,17 +35,17 @@ export default async function AuthorizePage({ searchParams }: PageProps<"/oauth/
           <>
             <div className="flex flex-col gap-3 text-sm leading-[1.6] text-pretty">
               <p>
-                <strong>{checked.clientName}</strong> wants to use your Dossier. Once you allow it, it can:
+                <strong>{checked.clientName}</strong> 想要使用你的 Dossier。允许后，它可以：
               </p>
               <ul className="list-disc pl-5 text-muted">
-                <li>search for jobs with your job source, and score postings against your profile</li>
-                <li>read your profile and your applications, with their resumes and cover letters, but not your contact details or notes</li>
-                <li>save applications it writes for you as drafts, and change their status</li>
+                <li>使用你的职位来源搜索职位，并对照你的档案为职位评分</li>
+                <li>读取你的档案和申请，包括其中的简历与求职信，但不包括你的联系方式或备注</li>
+                <li>把它为你撰写的申请保存为草稿，并更改其状态</li>
               </ul>
               <p className="text-muted">
-                It can never send an application or an email, or delete anything. Allow it only if you&apos;ve just added Dossier to{" "}
-                {checked.clientName} yourself: it sends you back to <strong className="text-ink">{new URL(checked.redirectUri).host}</strong>.
-                Disconnect every app in Settings → MCP connector at any time.
+                它绝不能发送申请或邮件，也不能删除任何内容。仅当你刚刚在「{" "}
+                {checked.clientName}」中添加了 Dossier 时才允许：它会让你回到 <strong className="text-ink">{new URL(checked.redirectUri).host}</strong>。
+                你可以随时在 设置 → MCP 连接器 中断开所有应用。
               </p>
             </div>
             <Consent

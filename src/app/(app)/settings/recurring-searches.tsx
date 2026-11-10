@@ -60,10 +60,9 @@ export function RecurringSearches({ initial, suggestedQuery, source, countries }
   return (
     <Card padding="none" className="flex flex-col gap-4 px-7 py-[26px]">
     <div>
-      <h3 className="text-field font-medium">Recurring searches ({searches.length}/{MAX_AGENT_SEARCHES})</h3>
+      <h3 className="text-field font-medium">循环搜索（{searches.length}/{MAX_AGENT_SEARCHES}）</h3>
       <p className="text-meta text-muted">
-        Up to {MAX_AGENT_SEARCHES} named searches, including disabled ones. Enabled searches run in this order through the shared source in Settings → Job search.
-        Saved, dismissed and applied-for postings stay out of the review queue.
+        最多 {MAX_AGENT_SEARCHES} 个命名搜索，包括已停用的。已启用的搜索按此顺序，通过 设置 → 职位搜索 中的共享来源运行。已收藏、已忽略和已投递的职位不会进入待审队列。
       </p>
     </div>
     <ol className="flex flex-col gap-4">
@@ -72,35 +71,35 @@ export function RecurringSearches({ initial, suggestedQuery, source, countries }
           <Toggle
             label={<span className="[overflow-wrap:anywhere]">{search.name}</span>}
             aria-label={controlName(search, index)}
-            description={search.enabled ? "Enabled" : "Disabled"}
+            description={search.enabled ? "已启用" : "已停用"}
             checked={search.enabled}
             disabled={pending || editing !== null}
             onCheckedChange={(enabled) => toggle(search, enabled)}
           />
           <Link href={searchHref(search.query)} className="text-meta text-muted break-words underline underline-offset-2">
-            Preview {controlName(search, index)} in Find jobs
+            在“找工作”中预览 {controlName(search, index)}
           </Link>
           <p className="text-meta text-muted break-words">
-            {search.query.keywords}{search.query.place ? ` · ${search.query.place}` : ""} · {search.query.country.toUpperCase() || "Choose a country"}
+            {search.query.keywords}{search.query.place ? ` · ${search.query.place}` : ""} · {search.query.country.toUpperCase() || "请选择国家"}
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" size="sm" aria-label={`Edit ${controlName(search, index)}`} disabled={pending || editing !== null} onClick={() => setEditing(search)}>
-              Edit
+            <Button variant="secondary" size="sm" aria-label={`编辑 ${controlName(search, index)}`} disabled={pending || editing !== null} onClick={() => setEditing(search)}>
+              编辑
             </Button>
             {(["up", "down"] as const).map((direction) => (
               <Button
                 key={direction}
                 variant="secondary"
                 size="sm"
-                aria-label={`Move ${direction}: ${controlName(search, index)}`}
+                aria-label={`${direction === "up" ? "上移" : "下移"}：${controlName(search, index)}`}
                 disabled={pending || editing !== null || (direction === "up" ? index === 0 : index === searches.length - 1)}
                 onClick={() => move(search.id, direction)}
               >
-                Move {direction}
+                {direction === "up" ? "上移" : "下移"}
               </Button>
             ))}
-            <Button variant="danger-text" size="sm" aria-label={`Delete ${controlName(search, index)}`} disabled={pending || editing !== null} onClick={() => setDeleting(search)}>
-              Delete
+            <Button variant="danger-text" size="sm" aria-label={`删除 ${controlName(search, index)}`} disabled={pending || editing !== null} onClick={() => setDeleting(search)}>
+              删除
             </Button>
           </div>
         </li>
@@ -122,15 +121,15 @@ export function RecurringSearches({ initial, suggestedQuery, source, countries }
       />
     ) : (
       <Button variant="secondary" disabled={pending || searches.length >= MAX_AGENT_SEARCHES} onClick={() => setEditing("new")}>
-        Add search
+        添加搜索
       </Button>
     )}
     <ConfirmDialog
       open={deleting !== null}
       onOpenChange={(open) => !open && setDeleting(null)}
-      title={`Delete “${deleting?.name ?? "search"}”?`}
-      description="Existing candidates and their historical search labels stay in the review queue. This does not delete saved postings or applications."
-      confirmLabel="Delete search"
+      title={`删除“${deleting?.name ?? "搜索"}”？`}
+      description="已有候选职位及其历史搜索标签会保留在待审队列中。这不会删除已收藏的职位或申请。"
+      confirmLabel="删除搜索"
       onConfirm={() => {
         if (!deleting) return;
         const id = deleting.id;
@@ -163,7 +162,7 @@ function SearchEditor({ search, suggestedQuery, sort, source, countries, onCance
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const patch = (change: Partial<SearchQuery>) => setQuery((current) => ({ ...current, ...change }));
-  return <form aria-label={search ? `Edit ${search.name}` : "New recurring search"} className="flex flex-col gap-4 border-t border-line pt-4" onSubmit={(event) => {
+  return <form aria-label={search ? `编辑 ${search.name}` : "新建循环搜索"} className="flex flex-col gap-4 border-t border-line pt-4" onSubmit={(event) => {
     event.preventDefault();
     const input = { name, query, enabled, sort: search?.sort ?? sort };
     const parsed = agentSearchInputSchema.safeParse(input);
@@ -172,7 +171,7 @@ function SearchEditor({ search, suggestedQuery, sort, source, countries, onCance
       return;
     }
     if (enabled && !query.country) {
-      setError("Choose a country for an enabled search.");
+      setError("请为已启用的搜索选择国家。");
       return;
     }
     setError(null);
@@ -183,17 +182,17 @@ function SearchEditor({ search, suggestedQuery, sort, source, countries, onCance
     });
   }}>
     <fieldset disabled={pending} className="flex min-w-0 flex-col gap-4">
-      <legend className="mb-3 text-field font-medium">{search ? "Edit search" : "Add recurring search"}</legend>
-       <Input label="Search name" value={name} maxLength={100} autoFocus onChange={(event) => setName(event.target.value)} />
+      <legend className="mb-3 text-field font-medium">{search ? "编辑搜索" : "添加循环搜索"}</legend>
+       <Input label="搜索名称" value={name} maxLength={100} autoFocus onChange={(event) => setName(event.target.value)} />
        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
          <SearchFields value={query} onChange={patch} source={source} countries={countries} />
        </div>
       <RemoteOnlyField value={query} onChange={patch} source={source} />
-      <Toggle label="Enable this search" checked={enabled} onCheckedChange={setEnabled} />
+      <Toggle label="启用此搜索" checked={enabled} onCheckedChange={setEnabled} />
        {error && <p role="alert" className="text-meta text-error">{error}</p>}
        <div className="flex flex-wrap gap-2">
-         <Button type="submit">{pending ? "Saving…" : "Save search"}</Button>
-         <Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button>
+         <Button type="submit">{pending ? "正在保存…" : "保存搜索"}</Button>
+         <Button type="button" variant="secondary" onClick={onCancel}>取消</Button>
        </div>
     </fieldset>
   </form>;

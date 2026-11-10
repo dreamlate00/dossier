@@ -33,7 +33,7 @@ const profile: ProfileData = {
   certifications: [],
   publications: [],
   references: [
-    { id: "r1", name: "John Doe", relation: "Former manager", company: "Northwind Logistics", email: "john.doe@example.com", phone: "" },
+    { id: "r1", name: "John Doe", relation: "前经理", company: "Northwind Logistics", email: "john.doe@example.com", phone: "" },
   ],
   customSections: [],
   facts: [],
@@ -50,7 +50,7 @@ function Harness({ section }: { section: "education" | "references" }) {
   );
 }
 
-describe("Education", () => {
+describe("教育经历", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("summarises an entry: degree, school and dates", () => {
@@ -61,22 +61,22 @@ describe("Education", () => {
     expect(screen.getByRole("button", { name: "+ Add education" })).toBeInTheDocument();
   });
 
-  it("edits the fields, with 'Still studying' in place of the end date", async () => {
+  it("edits the fields, with '仍在就读' in place of the end date", async () => {
     const user = userEvent.setup();
     render(<Harness section="education" />);
     await user.click(screen.getByRole("button", { name: /MSc Design/ }));
-    expect(screen.getByLabelText("Degree or course")).toHaveValue("MSc Design for Interaction");
-    expect(screen.getByLabelText("School")).toHaveValue("TU Delft");
-    expect(screen.getByLabelText("Notes")).toHaveAttribute("placeholder", "Thesis, honours, anything worth mentioning");
+    expect(screen.getByLabelText("学位或课程")).toHaveValue("MSc Design for Interaction");
+    expect(screen.getByLabelText("学校")).toHaveValue("TU Delft");
+    expect(screen.getByLabelText("备注")).toHaveAttribute("placeholder", "论文、荣誉，任何值得一提的内容");
 
-    await user.click(screen.getByLabelText("Still studying"));
+    await user.click(screen.getByLabelText("仍在就读"));
     expect(screen.getByLabelText("Finished year")).toBeDisabled();
     await waitFor(() => expect(saveEducation).toHaveBeenCalledWith(expect.objectContaining({ id: "d1", current: true })), { timeout: 2000 });
     expect(screen.getByRole("button", { name: /MSc Design/, expanded: true })).toHaveTextContent("2013 – Present");
   });
 });
 
-describe("References", () => {
+describe("推荐人", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("summarises a reference: name, relation · company and email", () => {
@@ -91,12 +91,12 @@ describe("References", () => {
     vi.mocked(createReference).mockResolvedValue({ ok: true, data: { id: "r2", name: "", relation: "", company: "", email: "", phone: "" } });
     render(<Harness section="references" />);
     await user.click(screen.getByRole("button", { name: "+ Add a reference" }));
-    expect(await screen.findByRole("button", { name: /New reference/, expanded: true })).toBeInTheDocument();
-    for (const label of ["Name", "How you know them", "Company", "Email", "Phone"]) {
+    expect(await screen.findByRole("button", { name: /新推荐人/, expanded: true })).toBeInTheDocument();
+    for (const label of ["姓名", "你们的关系", "公司", "邮箱", "电话"]) {
       expect(screen.getByLabelText(label)).toBeInTheDocument();
     }
-    expect(screen.getByLabelText("Name")).toHaveFocus();
-    await user.type(screen.getByLabelText("Name"), "Jane Doe");
-    await waitFor(() => expect(saveReference).toHaveBeenLastCalledWith(expect.objectContaining({ id: "r2", name: "Jane Doe" })), { timeout: 2000 });
+    expect(screen.getByLabelText("姓名")).toHaveFocus();
+    await user.type(screen.getByLabelText("姓名"), "张三");
+    await waitFor(() => expect(saveReference).toHaveBeenLastCalledWith(expect.objectContaining({ id: "r2", name: "张三" })), { timeout: 2000 });
   });
 });

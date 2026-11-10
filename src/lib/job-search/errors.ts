@@ -41,8 +41,8 @@ export function jobSearchError(problem: JobSearchProblem, source: JobSource, { c
   const { name, quotaPeriod } = SOURCE_INFO[source];
   const message = {
     off: `${name} isn't offered on this server. Choose another source in Settings → Job search.`,
-    "not-accepted": `Read the note about ${name} and tick “I understand” before Dossier searches it.`,
-    "no-key": `Add your ${name} ${source === "ADZUNA" ? "app ID and key" : "key"} in Settings → Job search first.`,
+    "not-accepted": `在 Dossier 搜索 ${name} 之前，请阅读相关说明并勾选“我明白”。`,
+    "no-key": `请先在 设置 → 找工作 中添加你的 ${name} ${source === "ADZUNA" ? "应用 ID 和密钥" : "密钥"}。`,
     key: `${name} didn't accept your key. Check it in Settings → Job search.`,
     quota: quotaPeriod
       ? `You've used up your ${name} searches for ${quotaPeriod}. Try again then, or move to a bigger plan.`

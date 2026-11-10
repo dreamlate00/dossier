@@ -63,9 +63,9 @@ async function renderRequested(request: NextRequest): Promise<{ pdf: Uint8Array;
         select: { company: true, role: true, documents: { where: { kind: TAILORED[doc] }, select: { id: true } } },
       })
     : null;
-  if (!application) return notFound("That application no longer exists.");
+  if (!application) return notFound("该申请已不存在。");
   if (application.documents.length === 0) {
-    return notFound(doc === "resume" ? "This application has no tailored resume." : "This application has no cover letter.");
+    return notFound(doc === "resume" ? "这份申请还没有定制简历。" : "这份申请还没有求职信。");
   }
 
   return {

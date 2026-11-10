@@ -53,19 +53,19 @@ export type GoogleConnectionView =
       signInProblem: string | null;
     };
 
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const DAYS = ["一", "二", "三", "四", "五", "六", "日"];
 const INTERVALS = [5, 10, 15, 30, 60];
 const LENGTHS = [15, 30, 45, 60, 90];
 const BUFFERS = [0, 10, 15, 30];
 
 /** What came back from Google's consent page, as a message. */
 export const CALLBACK_MESSAGES: Record<string, string> = {
-  connected: "Connected to Google.",
-  denied: "Google wasn't given access, so nothing changed.",
-  expired: "That took too long or didn't start here. Try connecting again.",
-  rejected: "Google refused the sign-in. Check the client ID and secret below.",
-  failed: "Connecting to Google didn't work. Try again.",
-  "not-configured": "Google isn't set up on this server yet. See the steps below.",
+  connected: "已连接到 Google。",
+  denied: "Google 未获得授权，因此没有做任何更改。",
+  expired: "操作超时，或不是从这里发起的。请重新连接。",
+  rejected: "Google 拒绝了登录。请检查下方的客户端 ID 和密钥。",
+  failed: "连接 Google 失败，请重试。",
+  "not-configured": "此服务器尚未配置 Google。请查看下面的步骤。",
 };
 
 /**
@@ -124,8 +124,7 @@ export function GoogleSection({
   return (
     <>
       <SettingsSectionIntro title="Google">
-        Send applications from your Gmail, see employers&apos; replies next to each application, and offer interview times from your
-        calendar. Dossier always asks before it sends anything.
+        从你的 Gmail 发送申请、在每份申请旁查看雇主回复，以及用日历提供面试时间。Dossier 在发送任何内容前都会先询问你。
       </SettingsSectionIntro>
 
       <Card className="flex flex-col gap-4">
@@ -134,42 +133,41 @@ export function GoogleSection({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p role="status" className="flex items-center gap-2 text-control">
                 <span aria-hidden className="size-2 flex-none rounded-full bg-success" />
-                Connected as <span className="font-medium">{connection.email}</span>
+                已连接为 <span className="font-medium">{connection.email}</span>
               </p>
               <Button variant="danger-outline" size="sm" onClick={() => setConfirming(true)}>
-                Disconnect
+                断开连接
               </Button>
             </div>
             {connection.signInProblem && (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line px-4 py-3">
                 <p role="alert" className="text-control text-error">
-                  {connection.signInProblem} Until then, Dossier doesn&apos;t check your mail or calendar.
+                  {connection.signInProblem} 在此之前，Dossier 不会检查你的邮件或日历。
                 </p>
                 <a href="/api/google/connect" className={buttonClassName("secondary", "sm")}>
-                  Connect again
+                  重新连接
                 </a>
               </div>
             )}
             <ul className="flex flex-col gap-1.5 text-meta text-muted">
-              <Permission granted={connection.canSend} group="send" label="Send email from your address" />
-              <Permission granted={connection.canRead} group="read" label="Read your mail, to find replies to your applications" />
-              <Permission granted={connection.canUseCalendar} group="calendar" label="See when you're free and add interviews to your calendar" />
+              <Permission granted={connection.canSend} group="send" label="用你的地址发送邮件" />
+              <Permission granted={connection.canRead} group="read" label="读取你的邮件，以查找申请的回复" />
+              <Permission granted={connection.canUseCalendar} group="calendar" label="查看你的空闲时间，并把面试加入日历" />
             </ul>
           </>
         ) : (
           <div className="flex flex-col items-start gap-3">
             <p className="text-sm text-muted">
-              You&apos;ll sign in on Google&apos;s own page and choose what Dossier may do. Tokens are stored encrypted on your server and
-              never leave it, except to talk to Google.
+              你将在 Google 自己的页面上登录，并选择允许 Dossier 做什么。令牌会加密保存在你的服务器上，除与 Google 通信外不会离开服务器。
             </p>
             <a href="/api/google/connect" className={buttonClassName("primary", "md", "hover:text-on-primary")}>
-              Connect Google account
+              连接 Google 账户
             </a>
             {inDesktopApp && (
               <p className="flex flex-wrap items-center gap-x-2 text-meta text-muted">
-                Google&apos;s sign-in opens in your browser. Once it says Connected, come back here.
+                Google 登录会在浏览器中打开。显示“已连接”后，请回到这里。
                 <button type="button" className="underline underline-offset-2 hover:text-ink" onClick={() => router.refresh()}>
-                  Check again
+                  再次检查
                 </button>
               </p>
             )}
@@ -182,8 +180,8 @@ export function GoogleSection({
           <Card padding="none" className="flex flex-col px-7 pt-1.5 pb-5">
             <Toggle
               className="py-4"
-              label="Read replies"
-              description="Check Gmail for employers' replies, link them to applications and have the AI read them."
+              label="读取回复"
+              description="检查 Gmail 中雇主的回复，将其关联到申请，并让 AI 阅读。"
               checked={settings.gmailRead}
               disabled={!connection.canRead}
               onCheckedChange={(gmailRead) => change({ gmailRead })}
@@ -192,42 +190,42 @@ export function GoogleSection({
               <div className="flex flex-col gap-4 border-t border-line pt-4">
                 <div className="flex flex-col gap-[7px]">
                   <span id="gmail-scope" className="text-label text-muted">
-                    Which mail
+                    哪些邮件
                   </span>
                   <SegmentedControl<"known" | "all">
                     aria-labelledby="gmail-scope"
                     size="sm"
                     options={[
-                      { value: "known", label: "Threads I started and company domains" },
-                      { value: "all", label: "Every new email" },
+                      { value: "known", label: "我发起的邮件串和公司域名" },
+                      { value: "all", label: "所有新邮件" },
                     ]}
                     value={settings.gmailScope}
                     onValueChange={(gmailScope) => change({ gmailScope })}
                   />
                   <p className="text-meta text-muted">
                     {settings.gmailScope === "known"
-                      ? "Only mail that matches an application is kept and sent to the AI."
-                      : "Mail that doesn't match an application waits under Needs a look. With a hosted AI, it's sent to the provider to be read."}
+                      ? "只保留与申请匹配的邮件，并发送给 AI。"
+                      : "与申请不匹配的邮件会等待在「需要查看」中。使用托管 AI 时，它会被发送给服务商读取。"}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-end gap-4">
                   <Select
-                    label="Check every"
+                    label="检查频率"
                     className="w-40"
                     value={settings.gmailInterval}
                     onChange={(event) => change({ gmailInterval: Number(event.target.value) })}
                   >
                     {INTERVALS.map((minutes) => (
                       <option key={minutes} value={minutes}>
-                        {minutes} minutes
+                        {minutes} 分钟
                       </option>
                     ))}
                   </Select>
                   <Button variant="secondary" onClick={checkNow} disabled={checking}>
-                    {checking ? "Checking…" : "Check now"}
+                    {checking ? "正在检查…" : "立即检查"}
                   </Button>
                   <p role="status" className={cn("flex items-center gap-2 pb-2 text-control", connection.syncProblem ? "text-error" : "text-muted")}>
-                    {connection.syncProblem ?? (connection.lastSync ? `Last checked ${connection.lastSync}` : "Not checked yet")}
+                    {connection.syncProblem ?? (connection.lastSync ? `上次检查 ${connection.lastSync}` : "尚未检查")}
                   </p>
                 </div>
               </div>
@@ -237,16 +235,16 @@ export function GoogleSection({
           <Card padding="none" className="flex flex-col px-7 pt-1.5 pb-6">
             <Toggle
               className="py-4"
-              label="Offer times from my calendar"
-              description="When an employer asks to meet, the drafted answer offers times you're free."
+              label="从我的日历提供时间"
+              description="当雇主约见时，起草的回复会提供你有空的时间。"
               checked={settings.calendarAvailability}
               disabled={!connection.canUseCalendar}
               onCheckedChange={(calendarAvailability) => change({ calendarAvailability })}
             />
             <Toggle
               className="border-t border-line py-4"
-              label="Add interviews to my calendar"
-              description="Once a time is agreed, add it with a link back to the application, and keep it in step: a time changed here or in Google changes on both sides."
+              label="把面试加入我的日历"
+              description="时间确定后，带着指向申请的链接加入日历，并保持同步：在这里或 Google 中修改时间，两边都会更新。"
               checked={settings.calendarEvents}
               disabled={!connection.canUseCalendar}
               onCheckedChange={(calendarEvents) => change({ calendarEvents })}
@@ -254,7 +252,7 @@ export function GoogleSection({
             <div className="grid gap-x-[18px] gap-y-5 border-t border-line pt-5 sm:grid-cols-2">
               <div className="flex flex-col gap-[7px] sm:col-span-2">
                 <span id="work-days" className="text-label text-muted">
-                  Working days
+                  工作日
                 </span>
                 <div role="group" aria-labelledby="work-days" className="flex flex-wrap gap-1.5">
                   {DAYS.map((label, index) => {
@@ -276,34 +274,34 @@ export function GoogleSection({
                   })}
                 </div>
               </div>
-              <Input label="From" type="time" value={settings.workStart} onChange={(event) => event.target.value && change({ workStart: event.target.value })} />
-              <Input label="Until" type="time" value={settings.workEnd} onChange={(event) => event.target.value && change({ workEnd: event.target.value })} />
-              <Select label="Interview length" value={settings.slotMinutes} onChange={(event) => change({ slotMinutes: Number(event.target.value) })}>
+              <Input label="从" type="time" value={settings.workStart} onChange={(event) => event.target.value && change({ workStart: event.target.value })} />
+              <Input label="到" type="time" value={settings.workEnd} onChange={(event) => event.target.value && change({ workEnd: event.target.value })} />
+              <Select label="面试时长" value={settings.slotMinutes} onChange={(event) => change({ slotMinutes: Number(event.target.value) })}>
                 {LENGTHS.map((minutes) => (
                   <option key={minutes} value={minutes}>
-                    {minutes} minutes
+                    {minutes} 分钟
                   </option>
                 ))}
               </Select>
-              <Select label="Keep free around meetings" value={settings.bufferMinutes} onChange={(event) => change({ bufferMinutes: Number(event.target.value) })}>
+              <Select label="会议前后留空" value={settings.bufferMinutes} onChange={(event) => change({ bufferMinutes: Number(event.target.value) })}>
                 {BUFFERS.map((minutes) => (
                   <option key={minutes} value={minutes}>
-                    {minutes === 0 ? "No gap" : `${minutes} minutes`}
+                    {minutes === 0 ? "不留间隔" : `${minutes} 分钟`}
                   </option>
                 ))}
               </Select>
               <Input
-                label="Time zone"
+                label="时区"
                 placeholder={browserTimeZone ?? "Europe/Berlin"}
-                hint={browserTimeZone ? `Empty uses your browser's: ${browserTimeZone}` : "Empty uses your browser's"}
+                hint={browserTimeZone ? `留空则使用浏览器的时区：${browserTimeZone}` : "留空则使用浏览器的时区"}
                 value={timeZone}
                 spellCheck={false}
                 onChange={(event) => setTimeZone(event.target.value)}
                 onBlur={() => timeZone.trim() !== (settings.workTimeZone ?? "") && change({ workTimeZone: timeZone.trim() || null })}
               />
               <Input
-                label="Calendar"
-                hint="primary is your main calendar; or a calendar's ID from Google Calendar's settings"
+                label="日历"
+                hint="primary 表示你的主日历；也可以填写 Google 日历设置中的日历 ID"
                 value={calendarId}
                 spellCheck={false}
                 onChange={(event) => setCalendarId(event.target.value)}
@@ -319,9 +317,9 @@ export function GoogleSection({
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}
-        title="Disconnect Google?"
-        description="Dossier's access is revoked at Google. Mail already in Dossier stays; nothing new comes in until you connect again."
-        confirmLabel="Disconnect"
+        title="断开 Google？"
+        description="Dossier 在 Google 的访问权限会被撤销。Dossier 中已有的邮件会保留；在你重新连接之前不会收到新邮件。"
+        confirmLabel="断开连接"
         onConfirm={() => void disconnect()}
       />
     </>
@@ -336,10 +334,10 @@ function Permission({ granted, group, label }: { granted: boolean; group: string
       <span className={cn(granted && "text-ink")}>{label}</span>
       {!granted && (
         <a href={`/api/google/connect?scopes=${group}`} className="underline underline-offset-3">
-          Allow
+          允许
         </a>
       )}
-      <span className="sr-only">{granted ? "(allowed)" : "(not allowed)"}</span>
+      <span className="sr-only">{granted ? "（已允许）" : "（未允许）"}</span>
     </li>
   );
 }
@@ -349,39 +347,38 @@ function SetupSteps({ redirectUri, client }: { redirectUri: string; client: Goog
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(redirectUri);
-      toast("Copied the redirect URI.");
+      toast("已复制回调地址。");
     } catch {
-      toast("That didn't copy. Select it and copy it yourself.");
+      toast("复制失败，请选中后手动复制。");
     }
   };
   return (
     <>
       <SettingsSectionIntro title="Google">
-        Connect Gmail and Google Calendar to send applications, read replies and offer interview times. First, give this server a
-        Google OAuth client.
+        连接 Gmail 和 Google 日历，以便发送申请、读取回复和提供面试时间。首先，为这台服务器配置一个 Google OAuth 客户端。
       </SettingsSectionIntro>
       <Card className="flex flex-col gap-4 text-sm">
         <ol className="flex list-decimal flex-col gap-2.5 pl-5">
           <li>
-            In <span className="font-medium">Google Cloud Console</span>, create a project and enable the{" "}
-            <span className="font-medium">Gmail API</span> and the <span className="font-medium">Google Calendar API</span>.
+            在 <span className="font-medium">Google Cloud Console</span> 中创建项目，并启用{" "}
+            <span className="font-medium">Gmail API</span> 和 <span className="font-medium">Google Calendar API</span>。
           </li>
           <li>
-            Set up the <span className="font-medium">OAuth consent screen</span> as External, add yourself as a test user, then{" "}
-            <span className="font-medium">publish</span> it (In production). Unpublished, Google stops the access after 7 days.
+            将 <span className="font-medium">OAuth 同意屏幕</span> 设为“外部”，把自己添加为测试用户，然后
+            <span className="font-medium">发布</span>（状态为“生产”）。不发布的话，Google 会在 7 天后停止授权。
           </li>
           <li>
-            Create an <span className="font-medium">OAuth client ID</span> of type Web application, with this authorised redirect URI:
+            创建类型为“Web 应用”的 <span className="font-medium">OAuth 客户端 ID</span>，并添加以下已获授权的重定向 URI：
             <span className="mt-1.5 flex items-center gap-2">
               <code className="rounded-control border border-line-field bg-input px-2 py-1 font-mono text-label [overflow-wrap:anywhere]">
                 {redirectUri}
               </code>
               <Button variant="text" size="sm" onClick={() => void copy()}>
-                Copy
+                复制
               </Button>
             </span>
           </li>
-          <li>Paste the client&apos;s ID and secret below.</li>
+          <li>将客户端的 ID 和密钥粘贴到下方。</li>
         </ol>
       </Card>
       <ClientCard initial={client} connected={false} />
@@ -390,10 +387,10 @@ function SetupSteps({ redirectUri, client }: { redirectUri: string; client: Goog
 }
 
 const SECRET_PLACEHOLDER: Record<GoogleClientView["secretState"], string> = {
-  set: "Saved · type a new secret to replace it",
-  env: "Using DOSSIER_GOOGLE_CLIENT_SECRET · type one to save it here",
-  none: "Stored encrypted on your server",
-  unreadable: "Stored encrypted on your server",
+  set: "已保存 · 输入新密钥可替换",
+  env: "正在使用 DOSSIER_GOOGLE_CLIENT_SECRET · 输入可保存到此处",
+  none: "加密保存在你的服务器上",
+  unreadable: "加密保存在你的服务器上",
 };
 
 /**
@@ -429,17 +426,17 @@ export function ClientCard({ initial, connected }: { initial: GoogleClientView; 
   return (
     <Card className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h3 className="text-control font-medium">OAuth client</h3>
+        <h3 className="text-control font-medium">OAuth 客户端</h3>
         <p className="text-meta text-muted">
-          {connected ? "Changing the client ID disconnects your Google account; connect again afterwards." : "Saved on this server, so no restart is needed."}
+          {connected ? "更改客户端 ID 会断开你的 Google 账户；之后请重新连接。" : "保存在这台服务器上，无需重启。"}
         </p>
       </div>
       <div className="grid grid-cols-1 gap-x-[18px] gap-y-5 sm:grid-cols-2">
         <Input
-          label="Client ID"
+          label="客户端 ID"
           value={id}
-          placeholder={view.idState === "env" ? "Using DOSSIER_GOOGLE_CLIENT_ID" : "…apps.googleusercontent.com"}
-          hint={view.idState === "env" ? "From DOSSIER_GOOGLE_CLIENT_ID · type one to save it here" : undefined}
+          placeholder={view.idState === "env" ? "正在使用 DOSSIER_GOOGLE_CLIENT_ID" : "…apps.googleusercontent.com"}
+          hint={view.idState === "env" ? "来自 DOSSIER_GOOGLE_CLIENT_ID · 输入可保存到此处" : undefined}
           spellCheck={false}
           autoComplete="off"
           inputClassName="font-mono text-[13.5px]"
@@ -454,12 +451,12 @@ export function ClientCard({ initial, connected }: { initial: GoogleClientView; 
         />
         <div className="flex flex-col gap-2.5">
           <Input
-            label="Client secret"
+            label="客户端密钥"
             type="password"
             autoComplete="off"
             value={secret}
             placeholder={SECRET_PLACEHOLDER[view.secretState]}
-            error={view.secretState === "unreadable" ? "The saved secret can't be read, probably since DOSSIER_SECRET changed. Enter it again." : undefined}
+            error={view.secretState === "unreadable" ? "保存的密钥无法读取，可能是 DOSSIER_SECRET 变了。请重新输入。" : undefined}
             onChange={(event) => setSecret(event.target.value)}
             onBlur={() => void saveSecret()}
             onKeyDown={(event) => {
@@ -471,7 +468,7 @@ export function ClientCard({ initial, connected }: { initial: GoogleClientView; 
           />
           {(view.secretState === "set" || view.secretState === "unreadable") && (
             <Button variant="text" size="sm" className="self-start" onClick={() => void save({ secret: { action: "clear" } })}>
-              Remove saved secret
+              删除已保存的密钥
             </Button>
           )}
         </div>

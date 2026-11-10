@@ -18,7 +18,7 @@ const group = (name: string) => screen.getByRole("radiogroup", { name });
 
 describe("draftFrom", () => {
   it("starts a new “My theme” from a built-in", () => {
-    expect(draftFrom(editorial)).toMatchObject({ id: null, name: "My theme", headFont: "NEWSREADER", accent: "#7a3b2e" });
+    expect(draftFrom(editorial)).toMatchObject({ id: null, name: "我的主题", headFont: "NEWSREADER", accent: "#7a3b2e" });
   });
 
   it("edits a custom theme in place", () => {
@@ -29,16 +29,16 @@ describe("draftFrom", () => {
 describe("ThemeBuilder", () => {
   it("offers every setting, starting from the draft (RES-3)", () => {
     renderBuilder();
-    expect(screen.getByLabelText("Theme name")).toHaveValue("My theme");
+    expect(screen.getByLabelText("主题名称")).toHaveValue("我的主题");
     expect(within(group("Heading font")).getByRole("radio", { name: "Newsreader" })).toBeChecked();
     expect(within(group("Body font")).getByRole("radio", { name: "Geist" })).toBeChecked();
     expect(within(group("Layout")).getAllByRole("radio").map((radio) => radio.textContent)).toEqual([
-      "Single column",
-      "Side headings",
-      "Sidebar left",
-      "Sidebar right",
+      "单栏",
+      "侧栏标题",
+      "左侧栏",
+      "右侧栏",
     ]);
-    expect(within(group("Header")).getByRole("radio", { name: "Left" })).toBeChecked();
+    expect(within(group("页眉")).getByRole("radio", { name: "Left" })).toBeChecked();
     expect(within(group("Header style")).getByRole("radio", { name: "Plain" })).toBeChecked();
     expect(within(group("Section titles")).getAllByRole("radio").map((radio) => radio.textContent)).toEqual([
       "Underlined",
@@ -47,7 +47,7 @@ describe("ThemeBuilder", () => {
       "Accent bar",
       "Tinted band",
     ]);
-    expect(within(group("Dates")).getByRole("radio", { name: "Beside the title" })).toBeChecked();
+    expect(within(group("Dates")).getByRole("radio", { name: "标题旁" })).toBeChecked();
     expect(within(group("Spacing")).getByRole("radio", { name: "Regular" })).toBeChecked();
   });
 
@@ -76,7 +76,7 @@ describe("ThemeBuilder", () => {
     renderBuilder();
     expect(screen.queryByRole("radiogroup", { name: "Sidebar" })).not.toBeInTheDocument();
     renderBuilder({ ...draftFrom(editorial), layout: "SPLIT_END", sidebarStyle: "TINTED" });
-    expect(within(group("Sidebar")).getByRole("radio", { name: "Tinted" })).toBeChecked();
+    expect(within(group("Sidebar")).getByRole("radio", { name: "浅色底" })).toBeChecked();
   });
 
   it("sets each font chip in its own typeface", () => {
@@ -88,66 +88,66 @@ describe("ThemeBuilder", () => {
 
   it("names the accent swatches, not only their colours", () => {
     renderBuilder();
-    expect(within(group("Accent")).getAllByRole("radio").map((radio) => radio.getAttribute("aria-label"))).toEqual([
-      "Ink",
-      "Slate",
-      "Navy",
-      "Blue",
-      "Teal",
+    expect(within(group("强调色")).getAllByRole("radio").map((radio) => radio.getAttribute("aria-label"))).toEqual([
+      "墨黑",
+      "石板灰",
+      "藏青",
+      "蓝",
+      "青绿",
       "Green",
-      "Ochre",
+      "赭黄",
       "Rust",
-      "Brick",
-      "Burgundy",
-      "Rose",
-      "Plum",
+      "砖红",
+      "勃艮第红",
+      "玫瑰红",
+      "梅紫",
     ]);
-    expect(within(group("Accent")).getByRole("radio", { name: "Brick" })).toBeChecked();
+    expect(within(group("强调色")).getByRole("radio", { name: "砖红" })).toBeChecked();
   });
 
   it("keeps a colour that isn't a swatch on offer", () => {
     renderBuilder(draftFrom(BUILT_IN_THEMES.find((theme) => theme.id === "minimal")!));
-    expect(within(group("Accent")).getByRole("radio", { name: "Stone" })).toBeChecked();
+    expect(within(group("强调色")).getByRole("radio", { name: "Stone" })).toBeChecked();
   });
 
   it("takes any colour from the picker, or as hex once it's whole", async () => {
     const { onChange } = renderBuilder();
-    expect(screen.getByLabelText("Hex color")).toHaveValue("#7a3b2e");
-    fireEvent.change(screen.getByLabelText("Custom color"), { target: { value: "#c0ffee" } });
+    expect(screen.getByLabelText("十六进制颜色")).toHaveValue("#7a3b2e");
+    fireEvent.change(screen.getByLabelText("自定义颜色"), { target: { value: "#c0ffee" } });
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ accent: "#c0ffee" }));
     onChange.mockClear();
-    await userEvent.clear(screen.getByLabelText("Hex color"));
-    await userEvent.type(screen.getByLabelText("Hex color"), "1F6F5");
+    await userEvent.clear(screen.getByLabelText("十六进制颜色"));
+    await userEvent.type(screen.getByLabelText("十六进制颜色"), "1F6F5");
     expect(onChange).not.toHaveBeenCalled();
-    await userEvent.type(screen.getByLabelText("Hex color"), "C");
+    await userEvent.type(screen.getByLabelText("十六进制颜色"), "C");
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ accent: "#1f6f5c" }));
   });
 
   it("warns about light colours, which are hard to read as text", () => {
     renderBuilder({ ...draftFrom(editorial), accent: "#f2c94c" });
-    expect(within(group("Accent")).getByRole("radio", { name: "#f2c94c" })).toBeChecked();
+    expect(within(group("强调色")).getByRole("radio", { name: "#f2c94c" })).toBeChecked();
     expect(screen.getByText(/This color is light/)).toBeInTheDocument();
   });
 
   it("reports each change", async () => {
     const { onChange } = renderBuilder();
-    await userEvent.click(within(group("Accent")).getByRole("radio", { name: "Plum" }));
-    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ accent: "#6b4f8a", name: "My theme" }));
-    await userEvent.click(within(group("Spacing")).getByRole("radio", { name: "Airy" }));
+    await userEvent.click(within(group("强调色")).getByRole("radio", { name: "梅紫" }));
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ accent: "#6b4f8a", name: "我的主题" }));
+    await userEvent.click(within(group("Spacing")).getByRole("radio", { name: "宽松" }));
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ density: "AIRY" }));
   });
 
   it("left-aligns sidebar layouts", () => {
     renderBuilder({ ...draftFrom(editorial), layout: "SPLIT", align: "CENTER" });
-    expect(within(group("Header")).getByRole("radio", { name: "Left" })).toBeChecked();
-    expect(within(group("Header")).getByRole("radio", { name: "Centered" })).toBeDisabled();
-    expect(screen.getByText("Sidebar layouts always align the header left.")).toBeInTheDocument();
+    expect(within(group("页眉")).getByRole("radio", { name: "Left" })).toBeChecked();
+    expect(within(group("页眉")).getByRole("radio", { name: "居中" })).toBeDisabled();
+    expect(screen.getByText("带侧栏的布局始终将页眉左对齐。")).toBeInTheDocument();
   });
 
   it("saves with the button or Enter, and cancels", async () => {
     const { onSave, onCancel } = renderBuilder();
-    await userEvent.click(screen.getByRole("button", { name: "Save theme" }));
-    await userEvent.type(screen.getByLabelText("Theme name"), "{Enter}");
+    await userEvent.click(screen.getByRole("button", { name: "保存主题" }));
+    await userEvent.type(screen.getByLabelText("主题名称"), "{Enter}");
     expect(onSave).toHaveBeenCalledTimes(2);
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(onCancel).toHaveBeenCalled();

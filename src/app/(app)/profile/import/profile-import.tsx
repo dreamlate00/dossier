@@ -78,7 +78,7 @@ export function ProfileImport({
   };
 
   async function read() {
-    if (!file) return toast("Choose your resume file first.");
+    if (!file) return toast("请先选择简历文件。");
     setUploading(true);
     try {
       const response = await fetch("/api/profile/import", {
@@ -108,11 +108,11 @@ export function ProfileImport({
     <>
       {!inGuide && (
         <PageHeader
-          title="Import from a resume"
-          description={`Start your profile from a resume you already have. Nothing goes into your profile until you've seen what was found. The file's text is deleted once you've chosen, or after ${keptFor} if you don't.`}
+          title="从简历导入"
+          description={`用一份已有的简历快速建立个人档案。在你查看识别结果之前，不会有任何内容写入档案。文件文本会在你做出选择后删除，若不处理则保留 ${keptFor}。`}
           actions={
             <Link href="/profile" className={buttonClassName("secondary")}>
-              Back to your profile
+              返回个人档案
             </Link>
           }
         />
@@ -122,21 +122,20 @@ export function ProfileImport({
           <Card className="flex flex-col items-start gap-5">
             {!aiReady && (
               <p role="note" className="rounded-card bg-warning-surface px-4 py-3 text-meta text-warning">
-                No AI provider is set up yet, so nothing can read the resume.{" "}
+                还没有设置 AI 服务，因此无法读取简历。{" "}
                 <Link href={inGuide ? "/welcome?step=ai" : "/settings?section=ai"} className="font-medium text-warning underline underline-offset-2">
-                  {inGuide ? "Choose one in the AI step" : "Choose one in Settings → AI provider"}
+                  {inGuide ? "在 AI 步骤中选择" : "在 设置 → AI 服务 中选择"}
                 </Link>
               </p>
             )}
             {aiReady && !providerOption(provider).local && (
               <p role="note" className="rounded-card bg-warning-surface px-4 py-3 text-meta text-warning">
-                The resume&apos;s text, contact details included, is sent to {providerOption(provider).vendor ?? "your AI server"} to sort
-                it into your profile.
+                简历文本（包括联系方式）会发送到 {providerOption(provider).vendor ?? "你的 AI 服务器"}，用于整理到你的档案中。
               </p>
             )}
             <div className="flex flex-col gap-2">
               <label htmlFor={fileId} className="text-label text-muted">
-                Your resume, as PDF, Word (.docx) or Markdown (.md)
+                你的简历，PDF、Word（.docx）或 Markdown（.md）
               </label>
               <input
                 id={fileId}
@@ -147,20 +146,20 @@ export function ProfileImport({
               />
             </div>
             <Button aria-disabled={!aiReady || !file || uploading || undefined} onClick={() => void (aiReady && !uploading ? read() : undefined)}>
-              {uploading ? "Sending…" : "Read my resume →"}
+              {uploading ? "正在发送…" : "读取我的简历 →"}
             </Button>
           </Card>
         )}
 
         {phase === "reading" && (
           <JobProgress
-            title="Reading your resume…"
+            title="正在读取简历…"
             steps={IMPORT_PROFILE_STEPS}
             current={jobStep(IMPORT_PROFILE_STEPS, job)}
             error={job?.status === "FAILED" ? job.error : null}
             onRetry={() => void retry({ id: jobId! }).then((result) => toastResult(result).ok && setRevision((count) => count + 1))}
             onBack={startOver}
-            backLabel="← Choose another file"
+            backLabel="← 选择其他文件"
           />
         )}
 
@@ -169,28 +168,26 @@ export function ProfileImport({
             <Preview profile={job.result.profile} />
             <Card className="flex flex-col gap-4">
               <p className="text-sm text-muted">
-                <strong className="font-medium text-ink">Merge</strong> adds all this to your profile; where your profile already has the same
-                detail, role, degree or reference, what the resume says wins. <strong className="font-medium text-ink">Replace</strong> clears your
-                profile first.
+                <strong className="font-medium text-ink">合并</strong>会把这里的内容全部加入档案；若档案中已有相同的细节、职位、学位或推荐人，以简历为准。<strong className="font-medium text-ink">替换</strong>会先清空你的档案。
               </p>
               <div className="flex flex-wrap items-center gap-3">
                 <Button aria-disabled={applying || undefined} onClick={() => void (applying ? undefined : apply("merge"))}>
-                  Merge into my profile
+                  合并到我的档案
                 </Button>
                 <Button variant="secondary" aria-disabled={applying || undefined} onClick={() => setConfirmReplace(true)}>
-                  Replace my profile…
+                  替换我的档案…
                 </Button>
                 <Button variant="text" onClick={startOver}>
-                  Choose another file
+                  选择其他文件
                 </Button>
               </div>
             </Card>
             <ConfirmDialog
               open={confirmReplace}
               onOpenChange={setConfirmReplace}
-              title="Replace your profile?"
-              description="Your basics, skills, languages, roles, projects, education, certifications, publications and references are removed first; then your profile holds what was read from the resume. Sections you made and your facts stay. Your applications and their documents stay as they are."
-              confirmLabel="Replace my profile"
+              title="替换你的档案？"
+              description="你的基本信息、技能、语言、职位、项目、教育经历、证书、出版物和推荐人会先被移除，然后档案中只保留从简历读取到的内容。你自建的版块和信息会保留，申请及其文档也保持不变。"
+              confirmLabel="替换我的档案"
               onConfirm={() => void apply("replace")}
             />
           </>
@@ -209,14 +206,14 @@ function Preview({ profile }: { profile: ImportedProfile }) {
       <div className="flex flex-col gap-1">
         {/* Takes focus when the preview appears (E11-3). */}
         <h2 tabIndex={-1} className="font-serif text-section">
-          Here&apos;s what your resume says
+          简历里写了这些
         </h2>
-        <p className="text-meta text-muted">{importCounts(profile)}. Anything marked “check” isn&apos;t in the file word for word.</p>
+        <p className="text-meta text-muted">{importCounts(profile)}。标有“待核对”的内容并非文件原文。</p>
       </div>
 
       {profile.leftOut.length > 0 && (
-        <Section title="Left out">
-          <p className="text-meta text-muted">The AI gave these, but the file doesn&apos;t say them, so they aren&apos;t kept:</p>
+        <Section title="未采用">
+          <p className="text-meta text-muted">AI 给出了这些内容，但文件中并未提及，因此没有保留：</p>
           <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
             {profile.leftOut.map((note) => (
               <li key={note}>{note}</li>
@@ -226,7 +223,7 @@ function Preview({ profile }: { profile: ImportedProfile }) {
       )}
 
       {basics.length > 0 && (
-        <Section title="Basics">
+        <Section title="基本信息">
           <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1.5 text-sm">
             {basics.map(([field, value]) => (
               <div key={field} className="contents">
@@ -239,7 +236,7 @@ function Preview({ profile }: { profile: ImportedProfile }) {
       )}
 
       {profile.skills.length > 0 && (
-        <Section title="Skills">
+        <Section title="技能">
           <ul className="flex flex-wrap gap-2 text-sm">
             {profile.skills.map((skill) => (
               <li key={skill.name} className="rounded-full border border-line-field bg-input px-3 py-1">
@@ -247,7 +244,7 @@ function Preview({ profile }: { profile: ImportedProfile }) {
                 {!skill.found && (
                   <>
                     {" "}
-                    <Check>not in the file</Check>
+                    <Check>不在文件中</Check>
                   </>
                 )}
               </li>
@@ -257,12 +254,12 @@ function Preview({ profile }: { profile: ImportedProfile }) {
       )}
 
       {profile.languages.length > 0 && (
-        <Section title="Languages">
+        <Section title="语言">
           <ul className="flex flex-col gap-1 text-sm">
             {profile.languages.map((language) => (
               <li key={language.name}>
                 {language.name}: {languageLevelLabel(language.level)}
-                {!language.levelGiven && <span className="text-muted"> (no level given; change it any time)</span>}
+                {!language.levelGiven && <span className="text-muted">（未给出水平；随时可以修改）</span>}
               </li>
             ))}
           </ul>
@@ -270,12 +267,12 @@ function Preview({ profile }: { profile: ImportedProfile }) {
       )}
 
       {profile.experience.length > 0 && (
-        <Section title="Experience">
+        <Section title="工作经历">
           {profile.experience.map((entry, index) => (
             <Entry
               key={index}
               title={[entry.role, entry.company].filter(Boolean).join(" · ")}
-              meta={[entry.volunteering ? "Volunteering" : "", entry.location, formatDateRange(entry)].filter(Boolean).join(" · ")}
+              meta={[entry.volunteering ? "志愿服务" : "", entry.location, formatDateRange(entry, { locale: "zh-CN", present: "至今" })].filter(Boolean).join(" · ")}
               unverified={entry.unverified}
             >
               {entry.descriptor && <p className="text-muted italic">{entry.descriptor}</p>}
@@ -286,19 +283,19 @@ function Preview({ profile }: { profile: ImportedProfile }) {
                   ))}
                 </ul>
               )}
-              {entry.skills.length > 0 && <p className="text-muted">Skills: {entry.skills.join(" · ")}</p>}
+              {entry.skills.length > 0 && <p className="text-muted">技能：{entry.skills.join(" · ")}</p>}
             </Entry>
           ))}
         </Section>
       )}
 
       {profile.projects.length > 0 && (
-        <Section title="Projects">
+        <Section title="项目">
           {profile.projects.map((entry, index) => (
             <Entry
               key={index}
               title={entry.name}
-              meta={[entry.link, formatDateRange(entry)].filter(Boolean).join(" · ")}
+              meta={[entry.link, formatDateRange(entry, { locale: "zh-CN", present: "至今" })].filter(Boolean).join(" · ")}
               unverified={entry.unverified}
             >
               {entry.bullets && (
@@ -308,19 +305,19 @@ function Preview({ profile }: { profile: ImportedProfile }) {
                   ))}
                 </ul>
               )}
-              {entry.skills.length > 0 && <p className="text-muted">Skills: {entry.skills.join(" · ")}</p>}
+              {entry.skills.length > 0 && <p className="text-muted">技能：{entry.skills.join(" · ")}</p>}
             </Entry>
           ))}
         </Section>
       )}
 
       {profile.education.length > 0 && (
-        <Section title="Education">
+        <Section title="教育经历">
           {profile.education.map((entry, index) => (
             <Entry
               key={index}
               title={[entry.degree, entry.school].filter(Boolean).join(" · ")}
-              meta={formatDateRange(entry)}
+              meta={formatDateRange(entry, { locale: "zh-CN", present: "至今" })}
               unverified={entry.unverified}
             >
               {entry.notes && <p>{entry.notes}</p>}
@@ -330,12 +327,12 @@ function Preview({ profile }: { profile: ImportedProfile }) {
       )}
 
       {profile.certifications.length > 0 && (
-        <Section title="Certifications">
+        <Section title="证书">
           {profile.certifications.map((entry, index) => (
             <Entry
               key={index}
               title={[entry.name, entry.issuer].filter(Boolean).join(" · ")}
-              meta={formatMonthYear(entry.year, entry.month)}
+              meta={formatMonthYear(entry.year, entry.month, { locale: "zh-CN" })}
               unverified={entry.unverified}
             >
               {(entry.credentialId || entry.link) && <p>{[entry.credentialId, entry.link].filter(Boolean).join(" · ")}</p>}
@@ -345,7 +342,7 @@ function Preview({ profile }: { profile: ImportedProfile }) {
       )}
 
       {profile.publications.length > 0 && (
-        <Section title="Publications">
+        <Section title="出版物">
           {profile.publications.map((entry, index) => (
             <Entry key={index} title={citationText(entry.citation)} meta={entry.link} unverified={entry.unverified} />
           ))}
@@ -353,7 +350,7 @@ function Preview({ profile }: { profile: ImportedProfile }) {
       )}
 
       {profile.references.length > 0 && (
-        <Section title="References">
+        <Section title="推荐人">
           {profile.references.map((entry, index) => (
             <Entry
               key={index}
@@ -385,7 +382,7 @@ function Entry({ title, meta, unverified, children }: { title: string; meta: str
         {unverified.length > 0 && (
           <>
             {" "}
-            <Check>{unverified.map((word) => `“${word}”`).join(" and ")} not in the file</Check>
+            <Check>{unverified.map((word) => `“${word}”`).join("、")} 不在文件中</Check>
           </>
         )}
       </p>
@@ -399,7 +396,7 @@ function Entry({ title, meta, unverified, children }: { title: string; meta: str
 function Check({ children }: { children: ReactNode }) {
   return (
     <span className="ml-2 rounded-full bg-warning-surface px-2 py-0.5 text-xs font-normal text-warning">
-      check<span className="sr-only">: {children}</span>
+      待核对<span className="sr-only">：{children}</span>
     </span>
   );
 }

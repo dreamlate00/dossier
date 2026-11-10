@@ -22,7 +22,7 @@ export function ScreenError({
   retry,
   title,
   children,
-  elsewhere = { href: "/", label: "Go to the dashboard" },
+  elsewhere = { href: "/", label: "前往总览" },
   standalone,
 }: ErrorPageProps & {
   /** Outside the app's shell: see ScreenMessage. */
@@ -38,18 +38,18 @@ export function ScreenError({
       standalone={standalone}
       actions={
         <>
-          <Button onClick={() => retry()}>Try again</Button>
+          <Button onClick={() => retry()}>重试</Button>
           <Link href={elsewhere.href} className={buttonClassName("secondary")}>
             {elsewhere.label}
           </Link>
         </>
       }
     >
-      <p>Something went wrong on the server. Nothing you saved is lost, and trying again usually sorts it out.</p>
+      <p>服务器出了问题。你保存的内容都没有丢失，通常重试即可解决。</p>
       {children}
       {error.digest && (
         <p className="text-meta">
-          If it keeps happening, the server log has the details under <code className="font-mono">{error.digest}</code>.
+          如果问题持续出现，服务器日志中 <code className="font-mono">{error.digest}</code> 下有详细信息。
         </p>
       )}
     </ScreenMessage>

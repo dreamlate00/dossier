@@ -273,7 +273,7 @@ describe("the inbox check (E15-3)", () => {
     await syncInbox();
     const reply = await prisma().emailMessage.findFirstOrThrow({ where: { gmailId: "m1" } });
 
-    await expect(sendReply(reply.id, "Hi Anna, it's […].")).rejects.toThrow("Fill in the parts marked […] first.");
+    await expect(sendReply(reply.id, "Hi Anna, it's […].")).rejects.toThrow("请先补全标有 […] 的部分。");
     await sendReply(reply.id, "Hi Anna,\n\nThree months.\n\nJane");
     const raw = Buffer.from(sent.at(-1)!.raw, "base64url").toString("utf8");
     expect(sent.at(-1)!.threadId).toBe("thread-new");

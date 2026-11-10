@@ -57,7 +57,7 @@ export function StatusControl({
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            aria-label={`Status: ${label}`}
+            aria-label={`状态：${label}`}
             className="flex items-center gap-[9px] rounded-full border border-line-control bg-card px-3.5 py-[9px] text-sm font-medium hover:border-line-strong data-[state=open]:border-primary"
           >
             <StatusDot status={shown} />
@@ -75,7 +75,7 @@ export function StatusControl({
             setInterview("ask");
           }}
         >
-          <DropdownMenuLabel>Move this application to</DropdownMenuLabel>
+          <DropdownMenuLabel>把这份申请移动到</DropdownMenuLabel>
           <DropdownMenuRadioGroup value={shown} onValueChange={(value) => move(value as ApplicationStatus)}>
             {STATUSES.map((entry) => (
               <DropdownMenuRadioItem key={entry.value} value={entry.value}>
@@ -96,7 +96,7 @@ export function StatusControl({
           onOpenChange={(open) => setInterview(open ? "edit" : null)}
         />
       )}
-      {shown === ApplicationStatus.DRAFT && <Button onClick={() => move(ApplicationStatus.SENT)}>Mark as sent</Button>}
+      {shown === ApplicationStatus.DRAFT && <Button onClick={() => move(ApplicationStatus.SENT)}>标记为已投递</Button>}
     </>
   );
 }

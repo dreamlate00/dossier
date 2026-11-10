@@ -56,21 +56,21 @@ export function InterviewDate({
   return (
     <Popover.Root open={open} onOpenChange={onOpenChange}>
       <Popover.Trigger
-        aria-label={shown ? `Next interview: ${formatDateTime(shown, zone)}. Change` : "Add the interview date"}
+        aria-label={shown ? `下次面试：${formatDateTime(shown, zone)}。修改` : "添加面试时间"}
         className="flex items-center gap-2 rounded-full border border-line-control bg-card px-3.5 py-[9px] text-sm hover:border-line-strong data-[state=open]:border-primary"
       >
         {shown ? (
           <>
-            <span className="text-muted">Interview</span>{" "}
+            <span className="text-muted">面试</span>{" "}
             <span className="font-medium">{formatDateTime(shown, zone)}</span>
           </>
         ) : (
-          <span className="font-medium">+ Interview date</span>
+          <span className="font-medium">+ 面试时间</span>
         )}
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
-          aria-label={asking ? "When's the interview?" : "Next interview"}
+          aria-label={asking ? "面试是什么时候？" : "下次面试"}
           align="end"
           sideOffset={8}
           collisionPadding={16}
@@ -105,21 +105,21 @@ function InterviewForm({
       }}
     >
       <div className="flex flex-col gap-1">
-        <h2 className="text-[15px] font-medium">{asking ? "When's the interview?" : "Next interview"}</h2>
-        <p className="text-meta text-muted">{asking ? "Optional. " : ""}It shows on your dashboard, flagged the day before.</p>
+        <h2 className="text-[15px] font-medium">{asking ? "面试是什么时候？" : "下次面试"}</h2>
+        <p className="text-meta text-muted">{asking ? "选填。" : ""}它会显示在总览中，并在前一天标出。</p>
       </div>
-      <Input type="datetime-local" label="Date and time" value={value} onChange={(event) => setValue(event.target.value)} required />
+      <Input type="datetime-local" label="日期和时间" value={value} onChange={(event) => setValue(event.target.value)} required />
       <div className="flex items-center gap-2">
         {initial && (
           <Button variant="danger-text" size="sm" onClick={() => onSave(null)}>
-            Remove
+            删除
           </Button>
         )}
         <Button variant="secondary" size="sm" className="ml-auto" onClick={onCancel}>
-          {asking ? "Skip" : "Cancel"}
+          {asking ? "跳过" : "取消"}
         </Button>
         <Button type="submit" size="sm">
-          Save
+          保存
         </Button>
       </div>
     </form>

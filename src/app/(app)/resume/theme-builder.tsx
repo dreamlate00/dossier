@@ -30,7 +30,7 @@ export type ThemeDraft = Omit<ThemeData, "id" | "builtIn"> & { id: string | null
 
 /** Where the builder starts: a copy named "My theme" of a built-in, or the custom theme itself. */
 export function draftFrom({ builtIn, id, ...theme }: ThemeData): ThemeDraft {
-  return builtIn ? { ...theme, id: null, name: "My theme" } : { ...theme, id };
+  return builtIn ? { ...theme, id: null, name: "我的主题" } : { ...theme, id };
 }
 
 const options = <T extends string>(labels: Record<T, { label: string }>) =>
@@ -68,17 +68,17 @@ export function ThemeBuilder({ draft, onChange, onSave, onCancel, saving }: Them
       }}
     >
       <Input
-        label="Theme name"
+        label="主题名称"
         value={draft.name}
         maxLength={60}
-        placeholder="My theme"
+        placeholder="我的主题"
         onChange={(event) => set("name")(event.target.value)}
       />
-      <Choices label="Heading font" value={draft.headFont} options={FONT_OPTIONS} onChange={set("headFont")} />
-      <Choices label="Body font" value={draft.bodyFont} options={FONT_OPTIONS} onChange={set("bodyFont")} />
+      <Choices label="标题字体" value={draft.headFont} options={FONT_OPTIONS} onChange={set("headFont")} />
+      <Choices label="正文字体" value={draft.bodyFont} options={FONT_OPTIONS} onChange={set("bodyFont")} />
       <Group
-        label="Accent"
-        hint={readableOnWhite(draft.accent) ? undefined : "This color is light, so text in it is hard to read. A darker one works better."}
+        label="强调色"
+        hint={readableOnWhite(draft.accent) ? undefined : "这个颜色偏浅，文字会难以辨认。换一个更深的颜色效果更好。"}
       >
         {(labelId) => (
           <>
@@ -104,40 +104,40 @@ export function ThemeBuilder({ draft, onChange, onSave, onCancel, saving }: Them
           </>
         )}
       </Group>
-      <Choices label="Layout" value={draft.layout} options={options(LAYOUTS)} onChange={set("layout")} />
-      {split && <Choices label="Sidebar" value={draft.sidebarStyle} options={options(SIDEBAR_STYLES)} onChange={set("sidebarStyle")} />}
+      <Choices label="布局" value={draft.layout} options={options(LAYOUTS)} onChange={set("layout")} />
+      {split && <Choices label="侧栏" value={draft.sidebarStyle} options={options(SIDEBAR_STYLES)} onChange={set("sidebarStyle")} />}
       <Choices
-        label="Header"
+        label="页眉"
         value={split ? "LEFT" : draft.align}
         options={options(ALIGNMENTS)}
         onChange={set("align")}
         disabled={split}
-        hint={split ? "Sidebar layouts always align the header left." : undefined}
+        hint={split ? "带侧栏的布局始终将页眉左对齐。" : undefined}
       />
-      <Choices label="Header style" value={draft.headerStyle} options={options(HEADER_STYLES)} onChange={set("headerStyle")} />
+      <Choices label="页眉样式" value={draft.headerStyle} options={options(HEADER_STYLES)} onChange={set("headerStyle")} />
       <Choices
-        label="Photo"
+        label="照片"
         value={draft.photoShape}
         options={options(PHOTO_SHAPES)}
         onChange={set("photoShape")}
-        hint="Your photo from Profile → Basics, while it's shown on resumes."
+        hint="来自 个人档案 → 基本信息 的照片，需在简历上显示时才使用。"
       />
       <Choices
-        label="Photo position"
+        label="照片位置"
         // Only sidebar layouts have a sidebar to put it in; the others show it at the end of the header.
         value={!split && draft.photoPosition === PhotoPosition.SIDEBAR ? PhotoPosition.HEADER_END : draft.photoPosition}
         options={options(PHOTO_POSITIONS).filter((option) => split || option.value !== PhotoPosition.SIDEBAR)}
         onChange={set("photoPosition")}
       />
-      <Choices label="Section titles" value={draft.headingStyle} options={options(HEADING_STYLES)} onChange={set("headingStyle")} />
-      <Choices label="Dates" value={draft.dateStyle} options={options(DATE_STYLES)} onChange={set("dateStyle")} />
-      <Choices label="Spacing" value={draft.density} options={options(DENSITIES)} onChange={set("density")} />
+      <Choices label="版块标题" value={draft.headingStyle} options={options(HEADING_STYLES)} onChange={set("headingStyle")} />
+      <Choices label="日期" value={draft.dateStyle} options={options(DATE_STYLES)} onChange={set("dateStyle")} />
+      <Choices label="间距" value={draft.density} options={options(DENSITIES)} onChange={set("density")} />
       <div className="flex gap-2 pt-1.5">
         <Button type="submit" className="flex-1" disabled={saving}>
-          {saving ? "Saving…" : "Save theme"}
+          {saving ? "正在保存…" : "保存主题"}
         </Button>
         <Button type="button" variant="secondary" onClick={onCancel}>
-          Cancel
+          取消
         </Button>
       </div>
     </form>
@@ -157,14 +157,14 @@ function CustomColor({ value, onChange }: { value: string; onChange: (accent: st
     <div className="flex items-center gap-2">
       <input
         type="color"
-        aria-label="Custom color"
-        title="Custom color"
+        aria-label="自定义颜色"
+        title="自定义颜色"
         value={value}
         onChange={(event) => onChange(event.target.value.toLowerCase())}
         className="size-[34px] flex-none cursor-pointer rounded-control border border-line-field bg-card p-[3px] hover:border-line-strong"
       />
       <Input
-        aria-label="Hex color"
+        aria-label="十六进制颜色"
         value={typing ?? value}
         maxLength={7}
         spellCheck={false}

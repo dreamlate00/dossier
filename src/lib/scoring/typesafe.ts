@@ -37,14 +37,14 @@ export type Answer = z.infer<typeof answerSchema>;
 export type SystemOneResult = z.infer<typeof resultSchema>;
 
 const MESSAGES = {
-  auth: "TypeSafe didn't accept the key. Check it in Settings → Scoring.",
-  "rate-limited": "TypeSafe is limiting requests right now. Wait a minute and try again.",
-  busy: "TypeSafe is overloaded right now. Try again in a moment.",
-  "too-long": "The posting and your profile are more than Jev can read at once. Try a shorter posting.",
-  unreachable: "Couldn't reach TypeSafe. Check that the server can reach the internet.",
-  timeout: "TypeSafe took too long to answer. Try again.",
-  "invalid-output": "TypeSafe's answer didn't come back in the expected shape. Try again.",
-  provider: "TypeSafe couldn't score this posting. Try again in a moment.",
+  auth: "TypeSafe 没有接受该密钥。请在 设置 → 评分 中检查。",
+  "rate-limited": "TypeSafe 当前正在限流。请等一分钟后重试。",
+  busy: "TypeSafe 当前负载过高。请稍后再试。",
+  "too-long": "职位描述和你的档案超出了 Jev 一次能读取的长度。请换一份更短的职位描述。",
+  unreachable: "无法连接 TypeSafe。请检查服务器能否访问互联网。",
+  timeout: "TypeSafe 回答超时。请重试。",
+  "invalid-output": "TypeSafe 的回答格式不符合预期。请重试。",
+  provider: "TypeSafe 无法为这条职位评分。请稍后再试。",
 } as const;
 
 /** A TypeSafe failure, in words people can act on. */

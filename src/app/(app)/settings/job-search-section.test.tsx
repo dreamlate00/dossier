@@ -38,7 +38,7 @@ beforeEach(() => {
 describe("JobSearchSection", () => {
   it("offers the four sources and Off, as a radio group, Off by default", () => {
     render(<JobSearchSection initial={off} />);
-    expect(screen.getByRole("heading", { name: "Job search" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "职位搜索" })).toBeInTheDocument();
     expect(screen.getAllByRole("radio").map((radio) => radio.getAttribute("aria-label"))).toEqual([
       "JSearch",
       "Adzuna",
@@ -61,18 +61,18 @@ describe("JobSearchSection", () => {
 
   it("saves a key when you leave the field, then forgets it in the browser", async () => {
     render(<JobSearchSection initial={withSource({ source: "JSEARCH" })} />);
-    await userEvent.type(screen.getByLabelText("API key"), "ak_secret");
+    await userEvent.type(screen.getByLabelText("API 密钥"), "ak_secret");
     await userEvent.tab();
     expect(saveJobSourceKey).toHaveBeenCalledWith({ source: "JSEARCH", change: { action: "set", value: "ak_secret" } });
-    await waitFor(() => expect(screen.getByLabelText("API key")).toHaveValue(""));
-    expect(screen.getByLabelText("API key")).toHaveAttribute("placeholder", "Saved · type a new key to replace it");
+    await waitFor(() => expect(screen.getByLabelText("API 密钥")).toHaveValue(""));
+    expect(screen.getByLabelText("API 密钥")).toHaveAttribute("placeholder", "已保存 · 输入新密钥可替换");
     await userEvent.click(screen.getByRole("button", { name: "Remove saved key" }));
     expect(saveJobSourceKey).toHaveBeenLastCalledWith({ source: "JSEARCH", change: { action: "clear" } });
   });
 
   it("saves a key on Enter too", async () => {
     render(<JobSearchSection initial={withSource({ source: "JSEARCH" })} />);
-    await userEvent.type(screen.getByLabelText("API key"), "ak_secret{Enter}");
+    await userEvent.type(screen.getByLabelText("API 密钥"), "ak_secret{Enter}");
     expect(saveJobSourceKey).toHaveBeenCalledTimes(1);
   });
 
@@ -86,10 +86,10 @@ describe("JobSearchSection", () => {
   it("asks Adzuna for an app ID and key, saving the ID when you leave it", async () => {
     vi.mocked(saveJobSearchDetails).mockResolvedValue({ ok: true, data: withSource({ source: "ADZUNA", adzuna: { appId: "app-1", keyState: "none" } }) });
     render(<JobSearchSection initial={withSource({ source: "ADZUNA" })} />);
-    await userEvent.type(screen.getByLabelText("App ID"), "app-1");
+    await userEvent.type(screen.getByLabelText("应用 ID"), "app-1");
     await userEvent.tab();
     expect(saveJobSearchDetails).toHaveBeenCalledWith({ adzunaAppId: "app-1" });
-    expect(screen.getByLabelText("App key")).toHaveAttribute("type", "password");
+    expect(screen.getByLabelText("应用密钥")).toHaveAttribute("type", "password");
   });
 
   it("saves the Arbeitsagentur only once its note is ticked (#223)", async () => {
@@ -143,10 +143,10 @@ describe("JobSearchSection", () => {
 
   it("shows keys from the environment and keys that can't be read", () => {
     const { unmount } = render(<JobSearchSection initial={withSource({ source: "JSEARCH", jsearch: { host: "openwebninja", keyState: "env" } })} />);
-    expect(screen.getByLabelText("API key")).toHaveAttribute("placeholder", "Using DOSSIER_JSEARCH_KEY · type one to save it here");
+    expect(screen.getByLabelText("API 密钥")).toHaveAttribute("placeholder", "Using DOSSIER_JSEARCH_KEY · type one to save it here");
     unmount();
     render(<JobSearchSection initial={withSource({ source: "JSEARCH", jsearch: { host: "openwebninja", keyState: "unreadable" } })} />);
-    expect(screen.getByText("Your saved key can't be read. Please enter it again.")).toBeInTheDocument();
+    expect(screen.getByText("保存的密钥无法读取。请重新输入。")).toBeInTheDocument();
   });
 
   it("tests the connection and says how it went", async () => {
@@ -159,8 +159,8 @@ describe("JobSearchSection", () => {
     await userEvent.click(screen.getByRole("button", { name: "Test connection" }));
     expect(await screen.findByText("JSearch didn't accept your key.")).toBeInTheDocument();
 
-    vi.mocked(testJobSource).mockResolvedValue({ ok: false, error: "Something went wrong on the server. Please try again." });
+    vi.mocked(testJobSource).mockResolvedValue({ ok: false, error: "服务器出错了，请重试。" });
     await userEvent.click(screen.getByRole("button", { name: "Test connection" }));
-    expect(await screen.findByText("Something went wrong on the server. Please try again.")).toBeInTheDocument();
+    expect(await screen.findByText("服务器出错了，请重试。")).toBeInTheDocument();
   });
 });

@@ -36,23 +36,29 @@ const stageColor = (stage: FunnelStage) => statusInfo(stage as ApplicationStatus
 const outcomeColor = (stage: FunnelStage, outcome: FunnelOutcome) => (outcome === "open" ? stageColor(stage) : OUTCOME_COLORS[outcome]);
 
 /** What the chart calls the ones still open at a stage, and how the tooltip says it. */
+const OUTCOME_LABELS: Record<Exclude<FunnelOutcome, "open">, string> = {
+  rejected: "已拒绝",
+  declined: "已回绝",
+  archived: "已归档",
+};
+
 const OPEN: Partial<Record<FunnelStage, { short: string; long: (count: number) => string }>> = {
-  SENT: { short: "waiting", long: () => "waiting to hear back" },
-  SCREENING: { short: "in screening", long: () => "still in screening" },
-  INTERVIEW: { short: "interviewing", long: () => "still interviewing" },
-  OFFER: { short: "deciding", long: (count) => (count === 1 ? "offer you're deciding on" : "offers you're deciding on") },
+  SENT: { short: "等待回复", long: () => "等待回复" },
+  SCREENING: { short: "筛选中", long: () => "仍在筛选中" },
+  INTERVIEW: { short: "面试中", long: () => "仍在面试中" },
+  OFFER: { short: "待决定", long: () => "待你决定的录用" },
 };
 /** Where a closed application stopped, for the tooltip: "1 rejected at screening". */
 const AT: Partial<Record<FunnelStage, string>> = {
-  SENT: "after sending",
-  SCREENING: "at screening",
-  INTERVIEW: "after interviewing",
-  OFFER: "at the offer",
+  SENT: "投递后",
+  SCREENING: "筛选阶段",
+  INTERVIEW: "面试后",
+  OFFER: "录用阶段",
 };
 
-const outcomeLabel = (stage: FunnelStage, outcome: FunnelOutcome) => (outcome === "open" ? (OPEN[stage]?.short ?? "open") : outcome);
+const outcomeLabel = (stage: FunnelStage, outcome: FunnelOutcome) => (outcome === "open" ? (OPEN[stage]?.short ?? "进行中") : OUTCOME_LABELS[outcome]);
 const outcomeSentence = (stage: FunnelStage, outcome: FunnelOutcome, count: number) =>
-  outcome === "open" ? (OPEN[stage]?.long(count) ?? "still open") : `${outcome} ${AT[stage] ?? ""}`.trim();
+  outcome === "open" ? (OPEN[stage]?.long(count) ?? "仍在进行") : `${AT[stage] ?? ""}${OUTCOME_LABELS[outcome]}`;
 
 /** A band from one node's right edge to another's left edge, `size` pixels thick, as an SVG path. */
 function band(x0: number, y0: number, x1: number, y1: number, size: number): string {
@@ -143,9 +149,9 @@ export function FunnelChart({ funnel }: { funnel: readonly FunnelStep[] }) {
 
   const note = (index: number) => {
     const step = funnel[index];
-    if (index === 0) return "Everything you've sent";
-    if (step.count === 0) return "None yet";
-    return `${step.conversion}% of ${stageLabel(funnel[index - 1].stage).toLowerCase()}`;
+    if (index === 0) return "你投递的全部";
+    if (step.count === 0) return "暂无";
+    return `占${stageLabel(funnel[index - 1].stage)}的 ${step.conversion}%`;
   };
 
   const labels = (
@@ -198,7 +204,7 @@ export function FunnelChart({ funnel }: { funnel: readonly FunnelStep[] }) {
         color: outcomeColor(stop.stage, stop.outcome),
         value: stop.count,
         text: outcomeSentence(stop.stage, stop.outcome, stop.count),
-        detail: `${stop.percent}% of ${stageLabel(stop.stage).toLowerCase()}`,
+        detail: `${stop.percent}% 占${stageLabel(stop.stage)}`,
       };
     }
     const index = funnel.findIndex((step) => `stage-${step.stage}` === hovered);
@@ -209,9 +215,9 @@ export function FunnelChart({ funnel }: { funnel: readonly FunnelStep[] }) {
     return {
       color: stageColor(step.stage),
       value: step.count,
-      text: index === 0 ? "sent" : `reached ${stageLabel(step.stage).toLowerCase()}`,
+      text: index === 0 ? "已投递" : `到达${stageLabel(step.stage)}`,
       detail: next
-        ? `${next.count} went on to ${stageLabel(next.stage).toLowerCase()}${stopped > 0 ? `, ${stopped} stopped here` : ""}`
+        ? `${next.count} 个进入${stageLabel(next.stage)}${stopped > 0 ? `，${stopped} 个停留在此` : ""}`
         : note(index),
     };
   })();
@@ -306,16 +312,16 @@ export function FunnelChart({ funnel }: { funnel: readonly FunnelStep[] }) {
       </div>
 
       <details className="text-meta text-muted">
-        <summary className="w-fit cursor-pointer hover:text-ink">Show the numbers</summary>
+        <summary className="w-fit cursor-pointer hover:text-ink">显示数字</summary>
         <div className="relative overflow-x-auto">
           <table className="mt-3 w-full max-w-[640px] text-left tabular-nums">
-            <caption className="sr-only">How far your sent applications got, and where the ones that stopped at each stage are now</caption>
+            <caption className="sr-only">你投递的申请走到了哪一步，以及停在每个阶段的申请现在在哪里</caption>
             <thead>
               <tr>
                 <th scope="col" className="py-1 font-medium text-ink">
-                  Stage
+                  阶段
                 </th>
-                {["Reached", "Of the stage before", "Still open", "Rejected", "Declined", "Archived"].map((heading) => (
+                {["到达", "占上一阶段", "仍在进行", "已拒绝", "已回绝", "已归档"].map((heading) => (
                   <th key={heading} scope="col" className="py-1 pl-4 text-right font-medium text-ink">
                     {heading}
                   </th>

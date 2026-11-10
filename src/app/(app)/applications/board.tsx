@@ -92,7 +92,7 @@ export function Board({
     else place(row, orderedColumn(rows, to).findIndex((card) => card.id === over.id));
   };
 
-  const name = (row: ApplicationRow) => [row.role, row.company].filter(Boolean).join(" at ");
+  const name = (row: ApplicationRow) => [row.role, row.company].filter(Boolean).join(" · ");
 
   return (
     <DndContext
@@ -104,10 +104,10 @@ export function Board({
       onDragCancel={() => setDragging(null)}
       accessibility={{
         announcements: {
-          onDragStart: ({ active }) => `Picked up ${name(rows.find((row) => row.id === active.id)!)}.`,
-          onDragOver: ({ over }) => (over ? `Over ${columnName(over.id)}.` : "Not over a column."),
-          onDragEnd: ({ over }) => (over ? `Dropped on ${columnName(over.id)}.` : "Dropped back where it was."),
-          onDragCancel: () => "Moving cancelled.",
+          onDragStart: ({ active }) => `已拿起 ${name(rows.find((row) => row.id === active.id)!)}。`,
+          onDragOver: ({ over }) => (over ? `位于${columnName(over.id)}列。` : "不在任何列上。"),
+          onDragEnd: ({ over }) => (over ? `已放到${columnName(over.id)}列。` : "已放回原处。"),
+          onDragCancel: () => "已取消移动。",
         },
       }}
     >
@@ -158,7 +158,7 @@ function Column({ status, count, items, children }: { status: ApplicationStatus;
         <span className="flex-1 text-control font-medium">{statusLabel(status)}</span>{" "}
         <span className="text-label text-muted tabular-nums">
           {count}{" "}
-          <span className="sr-only">{count === 1 ? "application" : "applications"}</span>
+          <span className="sr-only">份申请</span>
         </span>
       </h2>
       {count > 0 ? (
@@ -168,7 +168,7 @@ function Column({ status, count, items, children }: { status: ApplicationStatus;
           <ul className="-mx-3 -mt-1 -mb-3 flex min-h-0 flex-1 scrollbar-subtle flex-col gap-2.5 overflow-y-auto px-3 pt-1 pb-3">{children}</ul>
         </SortableContext>
       ) : (
-        <p className="px-2.5 py-5 text-center text-label text-muted">Nothing here yet</p>
+        <p className="px-2.5 py-5 text-center text-label text-muted">这里还没有内容</p>
       )}
     </section>
   );
@@ -218,8 +218,8 @@ function CardFace({ row, lifted = false, onOpen }: { row: ApplicationRow; lifted
       )}
     >
       <p className="flex items-baseline justify-between gap-2 text-label text-muted">
-        {row.company || "No company"}
-        {row.archived && <span className="rounded-[6px] bg-track px-1.5 text-xs">Archived</span>}
+        {row.company || "没有公司"}
+        {row.archived && <span className="rounded-[6px] bg-track px-1.5 text-xs">已归档</span>}
       </p>
       {/* The link covers the card, so clicking anywhere opens it. */}
       <Link
@@ -233,13 +233,13 @@ function CardFace({ row, lifted = false, onOpen }: { row: ApplicationRow; lifted
       {place && <p className="text-label text-muted">{place}</p>}
       {row.status === "DRAFT" && row.deadline && (
         <p className="flex">
-          <span className="rounded-[6px] bg-warning-surface px-2 py-[3px] text-xs text-warning">Apply by {row.deadline}</span>
+          <span className="rounded-[6px] bg-warning-surface px-2 py-[3px] text-xs text-warning">截止 {row.deadline}</span>
         </p>
       )}
       <p className="mt-0.5 flex justify-between gap-2 border-t border-line pt-1.5 text-xs text-muted">
         <span>
-          {row.match ? `${row.match.hit}/${row.match.total} match` : "Not matched"}
-          {row.score !== null && ` · scored ${row.score}`}
+          {row.match ? `${row.match.hit}/${row.match.total} 匹配` : "未匹配"}
+          {row.score !== null && ` · 评分 ${row.score}`}
         </span>
         <span>{row.updated}</span>
       </p>

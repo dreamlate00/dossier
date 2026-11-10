@@ -67,18 +67,18 @@ export function EntryCard({
         >
           <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
             <span className="text-[15.5px] font-medium">{title}</span>
-            <span className="text-control text-muted">{subtitle || "Not filled in yet"}</span>
+            <span className="text-control text-muted">{subtitle || "尚未填写"}</span>
             {meta && <span className="text-meta text-muted tabular-nums">{meta}</span>}
             {footnote && <span className="mt-[3px] text-label text-muted">{footnote}</span>}
           </span>
-          <span className="w-10 flex-none text-right text-meta text-muted">{open ? "Close" : "Edit"}</span>
+          <span className="w-10 flex-none text-right text-meta text-muted">{open ? "收起" : "编辑"}</span>
         </button>
         {reorder && (
           <span className="flex flex-none flex-col justify-center gap-0.5 pr-3">
-            <MoveButton label={`Move “${title}” up`} disabled={reorder.first} onClick={reorder.moveUp}>
+            <MoveButton label={`上移“${title}”`} disabled={reorder.first} onClick={reorder.moveUp}>
               ↑
             </MoveButton>
-            <MoveButton label={`Move “${title}” down`} disabled={reorder.last} onClick={reorder.moveDown}>
+            <MoveButton label={`下移“${title}”`} disabled={reorder.last} onClick={reorder.moveDown}>
               ↓
             </MoveButton>
           </span>
@@ -89,10 +89,10 @@ export function EntryCard({
           {children}
           <div className="flex items-center justify-between">
             <Button variant="danger-text" size="sm" onClick={onRemove}>
-              Remove
+              删除
             </Button>
             <Button variant="secondary" size="sm" className="bg-input" onClick={onToggle}>
-              Done
+              完成
             </Button>
           </div>
         </div>
@@ -119,7 +119,7 @@ export function AddEntryButton({ children, onClick, disabled }: { children: Reac
 export function EmptyEntries() {
   return (
     <div className="rounded-panel border border-dashed border-line-strong p-9 text-center text-sm text-muted">
-      Nothing here yet. Add your first one below.
+      这里还没有内容。在下方添加第一条。
     </div>
   );
 }

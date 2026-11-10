@@ -103,7 +103,7 @@ type Target = { document: DocumentKind; unitId: string; label: string; name: str
 
 const NO_MESSAGES: ChatEntry[] = [];
 
-const NO_AI = "That needs an AI provider. Choose one in Settings → AI provider.";
+const NO_AI = "这需要 AI 服务。请在 设置 → AI 服务 中选择。";
 
 const NOTHING_SAVING: Readonly<Record<string, string>> = {};
 
@@ -305,13 +305,13 @@ export function ApplicationView({
       const result = toastResult(await updateFromProfile({ id: application.id }));
       if (!result.ok) return;
       const previous = result.data;
-      if (!previous) return void toast("This resume already matches your profile.");
-      toast("Updated from your profile.", {
+      if (!previous) return void toast("这份简历已与你的档案一致。");
+      toast("已根据你的档案更新。", {
         action: {
           label: "Undo",
           onClick: async () => {
             const undone = toastResult(await undoUpdateFromProfile({ id: application.id, ...previous }));
-            if (undone.ok) toast("Put the resume back as it was.");
+            if (undone.ok) toast("已将简历恢复原状。");
           },
         },
       });
@@ -391,14 +391,14 @@ export function ApplicationView({
     stopRewriting(key);
     const result = job.result;
     if (result.outcome === "changed") {
-      toast(`The ${name} changed while I was rewriting it, so I left your version.`);
+      toast(`${name}在我重写时已更改，因此保留了你原来的版本。`);
       return;
     }
     startTransition(() => router.refresh());
     flashing.start([key]);
-    toast(`Rewrote the ${name}.`, {
+    toast(`已重写${name}。`, {
       action: {
-        label: "Undo",
+        label: "撤销",
         onClick: () =>
           startTransition(async () => {
             const undone = await restoreUnit({
@@ -411,7 +411,7 @@ export function ApplicationView({
             });
             if (!undone.ok) return toast(undone.error);
             flashing.start([key]);
-            toast(`Put the ${name} back.`);
+            toast(`已恢复${name}。`);
           }),
       },
     });
@@ -452,9 +452,9 @@ export function ApplicationView({
   const replyChanged = (job: JobView<RefineResult>) => {
     if (job.status === "FAILED") {
       setReply(null);
-      toast(job.error ?? "That didn't work. Try again.", {
+      toast(job.error ?? "没有成功，请重试。", {
         action: {
-          label: "Retry",
+          label: "重试",
           onClick: () =>
             void retry({ id: job.id }).then((retried) => {
               if (retried.ok) setReply((current) => ({ jobId: job.id, revision: (current?.revision ?? 0) + 1 }));
@@ -490,9 +490,9 @@ export function ApplicationView({
   const emailChanged = (job: JobView<WriteEmailResult>) => {
     if (job.status === "FAILED") {
       setEmailJob(null);
-      toast(job.error ?? "That didn't work. Try again.", {
+      toast(job.error ?? "没有成功，请重试。", {
         action: {
-          label: "Retry",
+          label: "重试",
           onClick: () =>
             void retry({ id: job.id }).then((retried) => {
               if (retried.ok) setEmailJob((current) => ({ jobId: job.id, revision: (current?.revision ?? 0) + 1 }));
@@ -509,15 +509,15 @@ export function ApplicationView({
     flashing.start(keys);
     // The first email just appears; a rewrite can be undone.
     if (!job.result.previous) return;
-    toast("Rewrote the email.", {
+    toast("已重写邮件。", {
       action: {
-        label: "Undo",
+        label: "撤销",
         onClick: () =>
           startTransition(async () => {
             const undone = await undoEmailRewrite({ id: application.id, jobId: job.id });
             if (!undone.ok) return toast(undone.error);
             flashing.start(keys);
-            toast("Put the email back.");
+            toast("已恢复邮件。");
           }),
       },
     });
@@ -528,7 +528,7 @@ export function ApplicationView({
     startTransition(async () => {
       const result = await addMatchSkill({ id: application.id, index });
       if (!result.ok) return toast(result.error);
-      toast(`Added “${result.data.name}” to your skills. Attach it to a role under Experience to make it count.`);
+      toast(`已将“${result.data.name}”加入你的技能。在工作经历中把它关联到职位才会生效。`);
     });
 
   /** "Put back" something left out by hand (#217), or by the page limit of earlier versions (E10-10). */
@@ -536,7 +536,7 @@ export function ApplicationView({
     startTransition(async () => {
       const result = await putBackTrimmed({ id: application.id, index });
       if (!result.ok) return toast(result.error);
-      toast("Put back.");
+      toast("已恢复。");
     });
 
   /** "Leave out" on a part of the tailored resume (#217), with Undo on the toast. */
@@ -544,7 +544,7 @@ export function ApplicationView({
     startTransition(async () => {
       const result = await leaveOutUnit({ id: application.id, unitId: unit.id });
       if (!result.ok) return toast(result.error);
-      toast(`Left out: ${unit.label}.`, { action: { label: "Undo", onClick: () => putBack(result.data.index) } });
+      toast(`已移除：${unit.label}。`, { action: { label: "撤销", onClick: () => putBack(result.data.index) } });
     });
 
   /** "Undo" under a reply (E8-6): puts back what it changed. */
@@ -621,7 +621,7 @@ export function ApplicationView({
   const letterStored = new Set(letter?.units.map((unit) => unit.id));
   const emailUnits = email && shown(DocumentKind.EMAIL, email);
   const paragraphs = letterUnits?.filter(isParagraph).map((unit) => unit.text) ?? [];
-  const hint = "Hover a section to edit or regenerate it";
+  const hint = "将鼠标悬停在某个部分上可编辑或重新生成";
 
   const restore = async (version: ViewedVersion) => {
     setRestoring(true);
@@ -635,20 +635,20 @@ export function ApplicationView({
   /** "History" next to a document's label, and the banner over an earlier version. */
   const historyButton = (document: DocumentKind) => (
     <Button variant="text" size="sm" onClick={() => setHistoryOf(document)}>
-      History
+      历史
     </Button>
   );
   const versionBanner = (version: ViewedVersion) => (
     <div role="note" className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-warning-surface px-4 py-2.5 text-meta text-warning">
       <span>
-        You&apos;re looking at the version from {version.when}: {version.label}.
+        你正在查看 {version.when} 的版本：{version.label}。
       </span>
       <span className="flex items-center gap-3">
         <Button size="sm" aria-disabled={restoring || undefined} onClick={() => void (restoring ? undefined : restore(version))}>
-          Restore this version
+          恢复此版本
         </Button>
         <Button variant="secondary" size="sm" className="bg-input" onClick={() => setViewing(null)}>
-          Back to the current one
+          返回当前版本
         </Button>
       </span>
     </div>
@@ -685,10 +685,10 @@ export function ApplicationView({
         meta={meta}
         actions={
           <>
-            {application.archived && <span className="rounded-full bg-track px-3 py-1.5 text-meta text-muted">Archived</span>}
+            {application.archived && <span className="rounded-full bg-track px-3 py-1.5 text-meta text-muted">已归档</span>}
             {application.awaitingReview && (
               <Link href="/agent" className="rounded-full bg-warning-surface px-3 py-1.5 text-meta text-warning hover:text-warning">
-                From the job agent · waiting for review
+                来自求职助手 · 等待审核
               </Link>
             )}
             <StatusControl id={application.id} status={application.status} interviewAt={application.nextInterviewAt} timeZone={timeZone} />
@@ -697,9 +697,9 @@ export function ApplicationView({
               <DownloadPdfButton
                 variant="secondary"
                 href={`/api/pdf?doc=${tab === "letter" ? "letter" : "resume"}&application=${application.id}`}
-                progress={`Rendering your ${tab === "letter" ? "cover letter" : "tailored resume"} as a PDF…`}
+                progress={`正在将${tab === "letter" ? "求职信" : "定制简历"}渲染为 PDF…`}
               >
-                Download PDF
+                下载 PDF
               </DownloadPdfButton>
             )}
             <ApplicationMenu id={application.id} archived={application.archived} />
@@ -707,17 +707,17 @@ export function ApplicationView({
         }
       >
         {/* Its underline runs the header's full width, under the padding too. */}
-        <TabsList aria-label="Application" className="-mx-10 px-10">
-          <TabsTrigger value="resume">Resume</TabsTrigger>
-          <TabsTrigger value="letter">Cover letter</TabsTrigger>
-          <TabsTrigger value="email">Email</TabsTrigger>
+        <TabsList aria-label="申请" className="-mx-10 px-10">
+          <TabsTrigger value="resume">简历</TabsTrigger>
+          <TabsTrigger value="letter">求职信</TabsTrigger>
+          <TabsTrigger value="email">邮件</TabsTrigger>
           {gmail && (gmail.reading || gmail.emails.length > 0) && (
             <TabsTrigger value="conversation">
-              {waiting > 0 ? `Conversation · ${waiting} new` : gmail.emails.length > 0 ? `Conversation · ${gmail.emails.length}` : "Conversation"}
+              {waiting > 0 ? `沟通记录 · ${waiting} 条新消息` : gmail.emails.length > 0 ? `沟通记录 · ${gmail.emails.length}` : "沟通记录"}
             </TabsTrigger>
           )}
-          <TabsTrigger value="posting">{score ? `Job posting · ${score.hit}/${score.total} match` : "Job posting"}</TabsTrigger>
-          <TabsTrigger value="notes">{notes > 0 ? `Notes · ${notes}` : "Notes"}</TabsTrigger>
+          <TabsTrigger value="posting">{score ? `职位信息 · ${score.hit}/${score.total} 匹配` : "职位信息"}</TabsTrigger>
+          <TabsTrigger value="notes">{notes > 0 ? `备注 · ${notes}` : "备注"}</TabsTrigger>
         </TabsList>
       </ApplicationHeader>
 
@@ -735,7 +735,7 @@ export function ApplicationView({
               }
               label={
                 <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                  <span className="flex items-center gap-1">Tailored resume · {themeMenu(resumeTheme)}</span>
+                  <span className="flex items-center gap-1">定制简历 · {themeMenu(resumeTheme)}</span>
                   {!viewed(DocumentKind.RESUME) && (
                     <SectionsMenu
                       sections={sectionsChoice}
@@ -754,9 +754,9 @@ export function ApplicationView({
                     />
                   )}
                   {hasSidebar(resumeTheme.layout) && (
-                    <PreviewSwitch label="Sidebar layout" checked={followLayout} onCheckedChange={changeLayout} />
+                    <PreviewSwitch label="侧栏布局" checked={followLayout} onCheckedChange={changeLayout} />
                   )}
-                  {profile.photo && <PreviewSwitch label="Photo" checked={showPhoto} onCheckedChange={changePhoto} />}
+                  {profile.photo && <PreviewSwitch label="照片" checked={showPhoto} onCheckedChange={changePhoto} />}
                   {historyButton(DocumentKind.RESUME)}
                   <ResumeScore applicationId={application.id} fit={resumeFit} scoring={scoringResume} />
                 </span>
@@ -784,7 +784,7 @@ export function ApplicationView({
             <DocumentPreview
               label={
                 <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                  <span>Cover letter · {aboutWords(paragraphs)}</span>
+                  <span>求职信 · {aboutWords(paragraphs)}</span>
                   {themeMenu(letterTheme)}
                   {historyButton(DocumentKind.COVER_LETTER)}
                 </span>
@@ -816,7 +816,7 @@ export function ApplicationView({
             units={viewed(DocumentKind.EMAIL)?.units ?? emailUnits}
             renderUnit={viewed(DocumentKind.EMAIL) || !emailUnits ? plainUnit : unitsOf(DocumentKind.EMAIL, emailUnits)}
             history={historyButton(DocumentKind.EMAIL)}
-            hint={viewed(DocumentKind.EMAIL) ? undefined : "Hover a part to edit or regenerate it"}
+            hint={viewed(DocumentKind.EMAIL) ? undefined : "将鼠标悬停在某个部分上可编辑或重新生成"}
             notice={viewed(DocumentKind.EMAIL) ? versionBanner(viewed(DocumentKind.EMAIL)!) : undefined}
             writing={emailJob !== null}
             onWrite={() => void writeEmail()}
@@ -868,14 +868,14 @@ export function ApplicationView({
           {(message) =>
             message.canUndo &&
             (message.undone || undoing.includes(message.id) ? (
-              <span className="px-1 text-label text-muted">Undone</span>
+              <span className="px-1 text-label text-muted">已撤销</span>
             ) : (
               <button
                 type="button"
                 onClick={() => undo(message)}
                 className="px-1 text-label text-muted underline underline-offset-3 hover:text-ink"
               >
-                Undo
+                撤销
               </button>
             ))
           }

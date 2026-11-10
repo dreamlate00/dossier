@@ -15,7 +15,7 @@ export function FactsSection({ profile, update }: { profile: ProfileData; update
       applicationId={null}
       facts={profile.facts}
       setFacts={(change) => update((current) => ({ ...current, facts: change(current.facts) }))}
-      placeholder="e.g. I'm moving from teaching into UX research. Or: I have an EU work permit and can start in March."
+      placeholder="例如：我正在从教学转向用户体验研究。或者：我有欧盟工作许可，3 月可以入职。"
     />
   );
 }

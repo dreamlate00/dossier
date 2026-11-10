@@ -5,8 +5,8 @@ export type PostingFit = { score: number; reasons: string[]; redFlags: string[] 
 
 /** The score's band, as the prompt defines them: "Good fit". */
 export function fitBand(score: number): string {
-  if (score >= 85) return "Excellent fit";
-  if (score >= 70) return "Good fit";
-  if (score >= 50) return "Possible fit";
-  return "Poor fit";
+  if (score >= 85) return "优秀匹配";
+  if (score >= 70) return "良好匹配";
+  if (score >= 50) return "可能匹配";
+  return "匹配度低";
 }

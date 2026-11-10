@@ -19,17 +19,17 @@ const unverified = z.array(z.string());
 
 /** The Basics fields as the import's review names them. */
 export const BASICS_LABELS: Record<BasicsField, string> = {
-  name: "Full name",
-  headline: "Headline",
-  email: "Email",
-  phone: "Phone",
-  dob: "Date of birth",
-  website: "Website",
-  address: "Street address",
-  city: "City",
-  country: "Country",
+  name: "姓名",
+  headline: "标题",
+  email: "邮箱",
+  phone: "电话",
+  dob: "出生日期",
+  website: "网站",
+  address: "街道地址",
+  city: "城市",
+  country: "国家",
   linkedin: "LinkedIn",
-  summary: "About you",
+  summary: "关于你",
 };
 
 export const importedProfileSchema = z.object({
@@ -85,20 +85,20 @@ export type ImportedProfile = z.infer<typeof importedProfileSchema>;
 export type ImportMode = "merge" | "replace";
 
 /** The steps of reading a resume, as the progress shows them. */
-export const IMPORT_PROFILE_STEPS = ["Reading your resume", "Sorting it into your profile"] as const;
+export const IMPORT_PROFILE_STEPS = ["正在读取简历", "正在整理到个人档案"] as const;
 
 /** "3 roles, 1 project, 12 skills…": what a preview holds, for the page and the toast. */
 export function importCounts(profile: ImportedProfile): string {
-  const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+  const count = (value: number, unit: string) => `${value} ${unit}`;
   return [
-    plural(profile.experience.length, "role", "roles"),
-    plural(profile.projects.length, "project", "projects"),
-    plural(profile.education.length, "degree", "degrees"),
+    count(profile.experience.length, "段工作经历"),
+    count(profile.projects.length, "个项目"),
+    count(profile.education.length, "个学位"),
     // Optional and rare: only said when there are some (#293, #218).
-    ...(profile.certifications.length > 0 ? [plural(profile.certifications.length, "certification", "certifications")] : []),
-    ...(profile.publications.length > 0 ? [plural(profile.publications.length, "publication", "publications")] : []),
-    plural(profile.skills.length, "skill", "skills"),
-    plural(profile.languages.length, "language", "languages"),
-    plural(profile.references.length, "reference", "references"),
-  ].join(", ");
+    ...(profile.certifications.length > 0 ? [count(profile.certifications.length, "项证书")] : []),
+    ...(profile.publications.length > 0 ? [count(profile.publications.length, "篇出版物")] : []),
+    count(profile.skills.length, "项技能"),
+    count(profile.languages.length, "门语言"),
+    count(profile.references.length, "位推荐人"),
+  ].join("、");
 }

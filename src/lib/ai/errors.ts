@@ -17,16 +17,16 @@ export type AiErrorKind =
   | "provider";
 
 const MESSAGES: Record<Exclude<AiErrorKind, "model" | "config">, string> = {
-  unreachable: "Couldn't reach the server. Check the address and that it's running.",
-  auth: "The server didn't accept the API key. Check it in Settings → AI provider.",
-  "rate-limited": "The AI provider is limiting requests right now. Wait a minute and try again.",
-  busy: "The AI provider is overloaded right now. Try again in a moment.",
-  timeout: "The model took too long to answer. Try again, or pick a faster model.",
-  "too-long": "That's more text than the model can take in at once. Try a shorter posting, or a model with a larger context.",
-  cancelled: "Cancelled.",
-  "invalid-output": "The model's answer didn't come back in the expected shape. Try again.",
-  "cut-off": "The model's answer was cut off before it was finished. Try again, or pick another model in Settings → AI provider.",
-  provider: "The AI provider ran into a problem. Try again in a moment.",
+  unreachable: "无法连接服务器。请检查地址以及服务是否在运行。",
+  auth: "服务器没有接受该 API 密钥。请在 设置 → AI 服务 中检查。",
+  "rate-limited": "AI 服务当前正在限流。请等一分钟后重试。",
+  busy: "AI 服务当前负载过高。请稍后重试。",
+  timeout: "模型回答超时。请重试，或选择更快的模型。",
+  "too-long": "文本超出了模型一次能处理的长度。请换一份更短的职位描述，或使用上下文更大的模型。",
+  cancelled: "已取消。",
+  "invalid-output": "模型的回答格式不符合预期。请重试。",
+  "cut-off": "模型的回答尚未完成就被截断。请重试，或在 设置 → AI 服务 中换一个模型。",
+  provider: "AI 服务出现问题。请稍后重试。",
 };
 
 /** An AI failure with a message for people; `retryable` says whether Retry can help. */
@@ -51,7 +51,7 @@ export class AiError extends Error {
   }
 
   static unknownModel(model: string, detail?: string): AiError {
-    return new AiError("model", `The server doesn't have the model “${model}”. Pick another one in Settings → AI provider.`, detail);
+    return new AiError("model", `服务器上没有模型“${model}”。请在 设置 → AI 服务 中另选一个。`, detail);
   }
 
   static config(message: string): AiError {

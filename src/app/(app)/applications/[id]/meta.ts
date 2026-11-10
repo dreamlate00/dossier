@@ -12,7 +12,7 @@ export function metaLine(application: {
     application.location.trim(),
     application.mode.trim(),
     application.salary.trim(),
-    application.deadline ? `Apply by ${formatCalendarDate(application.deadline)}` : "",
-    `Created ${formatDate(application.createdAt)}`,
+    application.deadline ? `截止 ${formatCalendarDate(application.deadline)}` : "",
+    `创建于 ${formatDate(application.createdAt)}`,
   ].filter(Boolean);
 }

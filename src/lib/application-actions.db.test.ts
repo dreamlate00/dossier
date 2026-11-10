@@ -54,7 +54,7 @@ describe("setArchived (E9-5)", () => {
   });
 
   it("says so when the application is gone", async () => {
-    expect(await setArchived({ id: "gone", archived: true })).toEqual({ ok: false, error: "That application no longer exists." });
+    expect(await setArchived({ id: "gone", archived: true })).toEqual({ ok: false, error: "该申请已不存在。" });
   });
 });
 
@@ -78,6 +78,6 @@ describe("deleteApplication (E9-5)", () => {
 
   it("says so when it's already gone", async () => {
     await deleteApplication({ id: "app-1" });
-    expect(await deleteApplication({ id: "app-1" })).toEqual({ ok: false, error: "That application no longer exists." });
+    expect(await deleteApplication({ id: "app-1" })).toEqual({ ok: false, error: "该申请已不存在。" });
   });
 });

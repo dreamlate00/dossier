@@ -59,13 +59,12 @@ export function EmailTab({
     return (
       <div className="flex flex-1 flex-col items-center overflow-auto bg-canvas px-10 pt-11 pb-16">
         <div className="flex w-full max-w-[560px] flex-col items-start gap-3 rounded-panel border border-line-card bg-card px-7 py-7">
-          <h2 className="font-serif text-section">An email to send it with</h2>
+          <h2 className="font-serif text-section">随申请一起发送的邮件</h2>
           <p className="text-sm text-muted">
-            I&apos;ll write a short email to go with your resume and cover letter, to whoever the posting says to send applications
-            to. Copy it into your mail app or open it there, and attach the PDFs.
+            我会写一封简短的邮件，与简历和求职信一起发给招聘信息中指定的收件人。你可以把它复制到邮件应用或直接在那里打开，并附上 PDF。
           </p>
           <Button className="mt-1" aria-disabled={writing || undefined} onClick={() => !writing && onWrite()}>
-            {writing ? "Writing the email…" : "Write the email"}
+            {writing ? "正在撰写邮件…" : "撰写邮件"}
           </Button>
         </div>
       </div>
@@ -74,13 +73,13 @@ export function EmailTab({
 
   const { to, subject, body } = emailParts(units);
   const copy = async (text: string, what: string) =>
-    toast((await copyText(text)) ? `Copied the ${what}.` : "That didn't copy. Select the text and copy it yourself.");
+    toast((await copyText(text)) ? `已复制${what}。` : "复制失败。请选中文字自行复制。");
 
   return (
     <div className="flex flex-1 flex-col items-center gap-4 overflow-auto bg-canvas px-10 pt-11 pb-16">
       <div className="flex w-full max-w-[680px] flex-wrap items-center justify-between gap-x-3 gap-y-1 text-meta text-muted">
         <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <span>Email · {aboutWords([body])}</span>
+          <span>邮件 · {aboutWords([body])}</span>
           {history}
         </span>
         {hint && <span>{hint}</span>}
@@ -88,19 +87,19 @@ export function EmailTab({
       {notice && <div className="w-full max-w-[680px]">{notice}</div>}
 
       <article
-        aria-label="Email"
+        aria-label="邮件"
         aria-busy={writing || undefined}
         // The parts' highlight and toolbar are measured in page units, which are pixels here.
         style={{ "--u": "1px" } as CSSProperties}
         className={cn("w-full max-w-[680px] rounded-panel border border-line-card bg-card motion-safe:transition-opacity", writing && "opacity-50")}
       >
-        <Field label="To" onCopy={to ? () => void copy(to, "recipient") : undefined}>
+        <Field label="收件人" onCopy={to ? () => void copy(to, "收件人") : undefined}>
           {renderUnit({
             id: "to",
-            children: to || <span className="text-muted">The posting doesn&apos;t give an address. Edit to add one.</span>,
+            children: to || <span className="text-muted">招聘信息没有提供邮箱地址。可编辑后添加。</span>,
           })}
         </Field>
-        <Field label="Subject" onCopy={subject ? () => void copy(subject, "subject") : undefined}>
+        <Field label="主题" onCopy={subject ? () => void copy(subject, "主题") : undefined}>
           {renderUnit({ id: "subject", children: subject })}
         </Field>
         <div className="px-7 pt-6 pb-7">
@@ -109,13 +108,13 @@ export function EmailTab({
 
         {(attachments.resume || attachments.letter) && (
           <div className="flex flex-col gap-2.5 border-t border-line px-7 pt-4 pb-5">
-            <h3 className="text-meta text-muted">Attach</h3>
+            <h3 className="text-meta text-muted">附件</h3>
             <ul className="flex flex-col gap-2">
               {attachments.resume && (
-                <Attachment name={attachments.resume} href={`/api/pdf?doc=resume&application=${applicationId}`} what="tailored resume" />
+                <Attachment name={attachments.resume} href={`/api/pdf?doc=resume&application=${applicationId}`} what="定制简历" />
               )}
               {attachments.letter && (
-                <Attachment name={attachments.letter} href={`/api/pdf?doc=letter&application=${applicationId}`} what="cover letter" />
+                <Attachment name={attachments.letter} href={`/api/pdf?doc=letter&application=${applicationId}`} what="求职信" />
               )}
             </ul>
           </div>
@@ -133,15 +132,15 @@ export function EmailTab({
             sentBefore={gmail.sentBefore}
           />
         )}
-        <Button variant={gmail?.sender.from ? "secondary" : "primary"} onClick={() => void copy(body, "message")}>
-          Copy message
+        <Button variant={gmail?.sender.from ? "secondary" : "primary"} onClick={() => void copy(body, "邮件正文")}>
+          复制邮件正文
         </Button>
         {/* Mail apps can't take attachments from a link: the PDFs are attached by hand. */}
         <a href={mailtoHref({ to, subject, body })} className={buttonClassName("secondary", "md")}>
-          Open in mail app
+          在邮件应用中打开
         </a>
         <Button variant="text" className="ml-auto" aria-disabled={writing || undefined} onClick={() => !writing && onWrite()}>
-          {writing ? "Rewriting…" : "Rewrite"}
+          {writing ? "正在重写…" : "重写"}
         </Button>
       </div>
     </div>
@@ -155,8 +154,8 @@ function Field({ label, onCopy, children }: { label: string; onCopy?: () => void
       <span className="w-14 shrink-0 text-meta text-muted">{label}</span>
       <div className="min-w-0 flex-1 text-field break-words">{children}</div>
       {onCopy && (
-        <Button variant="text" size="sm" className="py-0!" aria-label={`Copy the ${label === "To" ? "recipient" : label.toLowerCase()}`} onClick={onCopy}>
-          Copy
+        <Button variant="text" size="sm" className="py-0!" aria-label={`复制${label}`} onClick={onCopy}>
+          复制
         </Button>
       )}
     </div>
@@ -173,8 +172,8 @@ function Attachment({ name, href, what }: { name: string; href: string; what: st
         </span>
         <span className="truncate text-control">{name}</span>
       </span>
-      <DownloadPdfButton variant="secondary" size="sm" href={href} progress={`Rendering your ${what} as a PDF…`}>
-        Download <span className="sr-only">{name}</span>
+      <DownloadPdfButton variant="secondary" size="sm" href={href} progress={`正在将${what}渲染为 PDF…`}>
+        下载 <span className="sr-only">{name}</span>
       </DownloadPdfButton>
     </li>
   );

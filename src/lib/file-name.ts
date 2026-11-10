@@ -4,19 +4,19 @@ import { DocumentKind } from "@/generated/prisma/enums";
 
 /** The tokens a pattern can use, with what they stand for (Settings shows these). */
 export const FILE_NAME_TOKENS = [
-  { token: "{name}", description: "Your full name" },
-  { token: "{first}", description: "First name" },
-  { token: "{company}", description: "Company" },
-  { token: "{role}", description: "Job title" },
-  { token: "{doc}", description: "Resume or Cover letter" },
-  { token: "{date}", description: "Download date" },
+  { token: "{name}", description: "你的全名" },
+  { token: "{first}", description: "名字" },
+  { token: "{company}", description: "公司" },
+  { token: "{role}", description: "职位名称" },
+  { token: "{doc}", description: "简历或求职信" },
+  { token: "{date}", description: "下载日期" },
 ] as const;
 
 export const DOCUMENT_LABELS: Record<DocumentKind, string> = {
-  [DocumentKind.RESUME]: "Resume",
-  [DocumentKind.COVER_LETTER]: "Cover letter",
+  [DocumentKind.RESUME]: "简历",
+  [DocumentKind.COVER_LETTER]: "求职信",
   // Never a file, but named like the others (the history, toasts).
-  [DocumentKind.EMAIL]: "Email",
+  [DocumentKind.EMAIL]: "邮件",
 };
 
 export type FileNameContext = {

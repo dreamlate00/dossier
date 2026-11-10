@@ -134,19 +134,19 @@ describe("jevFit", () => {
       "Covers: Experience with a design system",
       "Covers: Figma prototypes",
       "Covers: 5+ years of product design",
-      "Your past roles are close to this job's day-to-day work.",
+      "你过去的职位与这份工作的日常工作很接近。",
     ]);
     expect(fit.redFlags).toEqual(["Missing: A degree in design"]);
   });
 
   it("says how much the profile covers when no line is, and that a thin posting is hard to judge", () => {
     expect(jevFit(parts({ requirements: 0.5, work: 0.5, seniority: 0.9 })).reasons).toEqual([
-      "Your profile shows about half of what the posting asks for.",
-      "The role's level matches your experience.",
+      "你的档案体现了职位约一半的要求。",
+      "职位级别与你的经历相符。",
     ]);
     expect(jevFit(parts({ requirements: 0, work: 0, seniority: 0.5, thin: 0.9 })).reasons).toEqual([
-      "The posting says too little to judge the fit well.",
-      "Little of what the posting asks for shows in your profile.",
+      "职位描述信息太少，难以准确判断匹配度。",
+      "你的档案很少体现职位的要求。",
     ]);
   });
 
@@ -161,9 +161,9 @@ describe("jevFit", () => {
       }),
     );
     expect(fit.redFlags).toEqual([
-      "The posting asks for a location or work permit your profile doesn't show.",
-      "The posting asks for a language your profile doesn't list at that level.",
-      "The role's level is far from your experience.",
+      "职位要求的地点或工作许可在你的档案中没有体现。",
+      "职位要求的语言水平在你的档案中没有达到。",
+      "职位级别与你的经历相差较大。",
     ]);
     const missing = jevFit(parts({ lines: [line(long, "required", 0.1)] })).redFlags[0];
     expect(missing).toMatch(/^Missing: Several years of hands-on experience .*experience…$/);
@@ -191,8 +191,8 @@ describe("scoreWithJev", () => {
         reasons: [
           "Covers: 5+ years of product design",
           "Covers: Experience with a design system",
-          "Your past roles are close to this job's day-to-day work.",
-          "The role's level matches your experience.",
+          "你过去的职位与这份工作的日常工作很接近。",
+          "职位级别与你的经历相符。",
         ],
         redFlags: [],
       },

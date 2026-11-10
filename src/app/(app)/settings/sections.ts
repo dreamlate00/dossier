@@ -1,14 +1,14 @@
 /** The settings sections, in order (PRD §6.8). */
 export const SETTINGS_SECTIONS = [
-  { id: "ai", label: "AI provider" },
-  { id: "jobs", label: "Job search" },
-  { id: "scoring", label: "Scoring" },
-  { id: "agent", label: "Job agent" },
-  { id: "documents", label: "Documents" },
+  { id: "ai", label: "AI 服务" },
+  { id: "jobs", label: "职位搜索" },
+  { id: "scoring", label: "评分" },
+  { id: "agent", label: "求职助手" },
+  { id: "documents", label: "文档" },
   { id: "google", label: "Google" },
-  { id: "connector", label: "MCP connector" },
-  { id: "data", label: "Your data" },
-  { id: "about", label: "About" },
+  { id: "connector", label: "MCP 连接器" },
+  { id: "data", label: "你的数据" },
+  { id: "about", label: "关于" },
 ] as const;
 
 export type SettingsSectionId = (typeof SETTINGS_SECTIONS)[number]["id"];

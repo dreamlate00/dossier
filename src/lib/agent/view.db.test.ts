@@ -44,7 +44,7 @@ afterAll(() => prisma().$disconnect());
 describe("the Agent screen's data (E16-6)", () => {
   it("links missing Jev credentials to Settings → Scoring", async () => {
     await saveSettings({ scorer: "JEV" });
-    expect(await loadAgentView(now)).toMatchObject({ setupSection: "scoring", setupProblem: "Enter your TypeSafe key in Settings → Scoring first." });
+    expect(await loadAgentView(now)).toMatchObject({ setupSection: "scoring", setupProblem: "请先在 设置 → 评分 中输入 TypeSafe 密钥。" });
   });
 
   it("finds each search's latest retained outcome even when absent from the last batch, formatting quota in the user's zone", async () => {
@@ -105,7 +105,7 @@ describe("the Agent screen's data (E16-6)", () => {
     expect(view).toMatchObject({
       searches: [expect.objectContaining({ id: search.id, enabled: true })],
       sourceRequestsUsed: 1,
-      nextEligibility: "Now",
+      nextEligibility: "现在",
       setupProblem: null,
       limitReached: false,
       lastRun: { at: "Tue 20 Oct, 07:00", message: "2 new postings are waiting for a look." },
@@ -123,7 +123,7 @@ describe("the Agent screen's data (E16-6)", () => {
     });
     expect(await loadAgentView(now)).toMatchObject({
       enabled: false,
-      setupProblem: "Add what to look for in Settings → Job agent first.",
+      setupProblem: "请在 设置 → 求职助手 中添加要搜索的内容。",
       setupSection: "agent",
       limitReached: true,
       nextRun: null,

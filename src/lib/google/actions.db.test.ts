@@ -106,7 +106,7 @@ describe("the inbox (E15-3)", () => {
   it("links a mail and its thread, or hides it", async () => {
     expect(await linkEmail({ emailId: "e2", applicationId: "lg" })).toMatchObject({ ok: true });
     expect(await prisma().emailMessage.findUniqueOrThrow({ where: { id: "e2" } })).toMatchObject({ applicationId: "lg" });
-    expect(await linkEmail({ emailId: "e2", applicationId: "gone" })).toMatchObject({ ok: false, error: "That application no longer exists." });
+    expect(await linkEmail({ emailId: "e2", applicationId: "gone" })).toMatchObject({ ok: false, error: "该申请已不存在。" });
     expect(await dismissEmail({ emailId: "e2" })).toMatchObject({ ok: true });
     expect((await loadInbox()).unmatched).toEqual([]);
   });
@@ -196,7 +196,7 @@ describe("the calendar (E15-5)", () => {
     const event = calls.find((call) => call.url.includes("/events"))!.body as { summary: string; end: { dateTime: string } };
     expect(event.summary).toBe("Interview · Product Designer · Northwind");
     expect(event.end.dateTime).toBe("2026-10-22T12:45:00.000Z");
-    expect(await confirmInterview({ emailId: "e2", start, moveToInterview: false })).toMatchObject({ ok: false, error: "Link this email to an application first." });
+    expect(await confirmInterview({ emailId: "e2", start, moveToInterview: false })).toMatchObject({ ok: false, error: "请先把这封邮件关联到一份申请。" });
   });
 
   it("skips the calendar when that's off", async () => {
@@ -238,7 +238,7 @@ describe("Settings → Google (E15-1)", () => {
 
   it("disconnects, revoking the token at Google", async () => {
     expect(await googleConnection()).toMatchObject({ status: "connected", email: "jane@gmail.com", canSend: true, canRead: true, canUseCalendar: true });
-    expect(await disconnectGoogleAccount({})).toMatchObject({ ok: true, toast: "Disconnected from Google." });
+    expect(await disconnectGoogleAccount({})).toMatchObject({ ok: true, toast: "已断开 Google 连接。" });
     expect(calls.find((call) => call.url.includes("/revoke"))?.body).toBe("token=refresh");
     expect(await googleConnection()).toEqual({ status: "disconnected" });
     // Mail already in Dossier stays.

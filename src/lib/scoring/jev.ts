@@ -192,11 +192,11 @@ function quote(line: string): string {
 }
 
 const COVERAGE = [
-  "Little of what the posting asks for shows in your profile.",
-  "Your profile shows a few of the posting's requirements.",
-  "Your profile shows about half of what the posting asks for.",
-  "Your profile shows most of what the posting asks for.",
-  "Your profile shows everything the posting asks for.",
+  "你的档案很少体现职位的要求。",
+  "你的档案体现了职位的少数要求。",
+  "你的档案体现了职位约一半的要求。",
+  "你的档案体现了职位的大部分要求。",
+  "你的档案体现了职位的全部要求。",
 ];
 
 /**
@@ -211,18 +211,18 @@ export function jevFit(parts: JevParts, weights: JevWeights = JEV_WEIGHTS): Post
   const missing = parts.lines.filter((line) => line.kind === "required" && line.shown <= NO);
 
   const reasons = [
-    ...(parts.thin >= YES ? ["The posting says too little to judge the fit well."] : []),
+    ...(parts.thin >= YES ? ["职位描述信息太少，难以准确判断匹配度。"] : []),
     ...(covered.length > 0
-      ? covered.slice(0, MAX_COVERED).map((line) => `Covers: ${quote(line.text)}`)
+      ? covered.slice(0, MAX_COVERED).map((line) => `符合：${quote(line.text)}`)
       : [COVERAGE[Math.round(parts.requirements * (COVERAGE.length - 1))]]),
-    ...(parts.work >= HIGH ? ["Your past roles are close to this job's day-to-day work."] : []),
-    ...(parts.seniority >= HIGH ? ["The role's level matches your experience."] : []),
+    ...(parts.work >= HIGH ? ["你过去的职位与这份工作的日常工作很接近。"] : []),
+    ...(parts.seniority >= HIGH ? ["职位级别与你的经历相符。"] : []),
   ];
   const redFlags = [
-    ...(parts.place >= YES ? ["The posting asks for a location or work permit your profile doesn't show."] : []),
-    ...(parts.language >= YES ? ["The posting asks for a language your profile doesn't list at that level."] : []),
-    ...(parts.seniority < 1 - HIGH ? ["The role's level is far from your experience."] : []),
-    ...missing.map((line) => `Missing: ${quote(line.text)}`),
+    ...(parts.place >= YES ? ["职位要求的地点或工作许可在你的档案中没有体现。"] : []),
+    ...(parts.language >= YES ? ["职位要求的语言水平在你的档案中没有达到。"] : []),
+    ...(parts.seniority < 1 - HIGH ? ["职位级别与你的经历相差较大。"] : []),
+    ...missing.map((line) => `缺少：${quote(line.text)}`),
   ];
   return { score: jevScore(parts, weights), reasons: reasons.slice(0, MAX_REASONS), redFlags: redFlags.slice(0, MAX_RED_FLAGS) };
 }

@@ -49,48 +49,48 @@ export function InboxScreen({
   return (
     <>
       <PageHeader
-        title="Inbox"
+        title="收件箱"
         description={
           connected
-            ? "Employers' replies from your Gmail, linked to their applications. Open one to see what it asks and draft your answer."
-            : "Connect Gmail in Settings → Google, and employers' replies show up here, linked to their applications."
+            ? "来自你 Gmail 的雇主回复，已关联到对应申请。打开一封即可查看对方要求并起草回复。"
+            : "在 设置 → Google 中连接 Gmail，雇主的回复就会显示在这里，并关联到对应申请。"
         }
         actions={
           connected ? (
             <>
               <span className={problem ? "text-meta text-error" : "text-meta text-muted"}>
-                {problem ?? (lastSync ? `Checked ${formatWhen(lastSync, timeZone)}` : "Not checked yet")}
+                {problem ?? (lastSync ? `检查于 ${formatWhen(lastSync, timeZone)}` : "尚未检查")}
               </span>
               <Button variant="secondary" onClick={check} disabled={checking}>
-                {checking ? "Checking…" : "Check now"}
+                {checking ? "正在检查…" : "立即检查"}
               </Button>
             </>
           ) : (
             <Link href="/settings?section=google" className={buttonClassName("primary", "md", "hover:text-on-primary")}>
-              {configured ? "Connect Gmail" : "Set up Google"}
+              {configured ? "连接 Gmail" : "设置 Google"}
             </Link>
           )
         }
       />
       <div className="flex max-w-[860px] flex-col gap-5 px-10 pb-[72px]">
         {empty ? (
-          <p className={`${card} py-6! text-sm text-muted`}>{connected ? "Nothing yet. Replies to your applications will show up here." : "Nothing here yet."}</p>
+          <p className={`${card} py-6! text-sm text-muted`}>{connected ? "还没有邮件。你申请的回复会显示在这里。" : "这里还没有内容。"}</p>
         ) : (
           <>
-            <Section title="Needs an answer" count={inbox.waiting.length} empty="All answered. Nice.">
+            <Section title="待回复" count={inbox.waiting.length} empty="全部已回复，很好。">
               {inbox.waiting.map((email) => (
                 <Row key={email.id} email={email} timeZone={timeZone} />
               ))}
             </Section>
             {inbox.unmatched.length > 0 && (
-              <Section title="Needs a look" count={inbox.unmatched.length} hint="I couldn't tell which application these are about.">
+              <Section title="需要确认" count={inbox.unmatched.length} hint="无法判断这些邮件属于哪份申请。">
                 {inbox.unmatched.map((email) => (
                   <Unmatched key={email.id} email={email} timeZone={timeZone} applications={applications} />
                 ))}
               </Section>
             )}
             {inbox.updates.length > 0 && (
-              <Section title="Updates" count={inbox.updates.length}>
+              <Section title="动态" count={inbox.updates.length}>
                 {inbox.updates.map((email) => (
                   <Row key={email.id} email={email} timeZone={timeZone} quiet />
                 ))}
@@ -160,13 +160,13 @@ function Unmatched({ email, timeZone, applications }: { email: EmailView; timeZo
       <div className="flex flex-wrap items-center gap-2">
         <SelectControl
           compact
-          aria-label="Link to application"
+          aria-label="关联到申请"
           value={choice}
           onChange={(event) => setChoice(event.target.value)}
           wrapperClassName="max-w-[320px] flex-1"
           className="h-[30px] w-full min-w-0 rounded-control border border-line-input bg-input text-control"
         >
-          <option value="">Choose application…</option>
+          <option value="">选择申请…</option>
           {applications.map((application) => (
             <option key={application.id} value={application.id}>
               {application.label}
@@ -174,10 +174,10 @@ function Unmatched({ email, timeZone, applications }: { email: EmailView; timeZo
           ))}
         </SelectControl>
         <Button size="sm" variant="secondary" disabled={!choice || pending} onClick={() => run(async () => toastResult(await linkEmail({ emailId: email.id, applicationId: choice })))}>
-          Link
+          关联
         </Button>
         <Button size="sm" variant="text" className="ml-auto" disabled={pending} onClick={() => run(async () => toastResult(await dismissEmail({ emailId: email.id })))}>
-          Not job-related
+          与求职无关
         </Button>
       </div>
     </li>

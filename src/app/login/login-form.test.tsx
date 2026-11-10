@@ -26,29 +26,29 @@ describe("LoginForm", () => {
     expect(password).toHaveAttribute("type", "password");
     expect(password).toHaveAttribute("autocomplete", "current-password");
     expect(screen.queryAllByRole("textbox")).toHaveLength(0);
-    expect(screen.getByRole("checkbox", { name: "Keep me signed in for 30 days" })).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "30 天内保持登录" })).not.toBeChecked();
   });
 
   it("names its fields, so the browser can post them before scripts run", () => {
     const { container } = render(<LoginForm next="/profile" />);
     expect(screen.getByLabelText("Password")).toHaveAttribute("name", "password");
-    expect(screen.getByRole("checkbox", { name: "Keep me signed in for 30 days" })).toHaveAttribute("name", "remember");
+    expect(screen.getByRole("checkbox", { name: "30 天内保持登录" })).toHaveAttribute("name", "remember");
     expect(container.querySelector('input[type="hidden"][name="next"]')).toHaveValue("/profile");
   });
 
   it("shows and hides the password", async () => {
     const user = userEvent.setup();
     render(<LoginForm />);
-    await user.click(screen.getByRole("button", { name: "Show password" }));
+    await user.click(screen.getByRole("button", { name: "显示密码" }));
     expect(screen.getByLabelText("Password")).toHaveAttribute("type", "text");
-    await user.click(screen.getByRole("button", { name: "Hide password" }));
+    await user.click(screen.getByRole("button", { name: "隐藏密码" }));
     expect(screen.getByLabelText("Password")).toHaveAttribute("type", "password");
   });
 
   it("asks for the password on an empty submit without calling the server", async () => {
     const user = userEvent.setup();
     render(<LoginForm />);
-    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    await user.click(screen.getByRole("button", { name: "登录" }));
     expect(screen.getByRole("alert")).toHaveTextContent(loginMessages.empty);
     expect(screen.getByLabelText("Password")).toBeInvalid();
     expect(screen.getByLabelText("Password")).toHaveFocus();
@@ -67,15 +67,15 @@ describe("LoginForm", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  it("shows 'Signing in…' while waiting, then welcomes the user and goes to the next page", async () => {
+  it("shows '正在登录…' while waiting, then welcomes the user and goes to the next page", async () => {
     const user = userEvent.setup();
     let finish!: (value: Awaited<ReturnType<typeof signIn>>) => void;
     vi.mocked(signIn).mockReturnValue(new Promise((resolve) => (finish = resolve)));
     render(<LoginForm next="/profile" />);
 
-    await user.click(screen.getByRole("checkbox", { name: "Keep me signed in for 30 days" }));
+    await user.click(screen.getByRole("checkbox", { name: "30 天内保持登录" }));
     await user.type(screen.getByLabelText("Password"), "correct horse{Enter}");
-    expect(screen.getByRole("button", { name: "Signing in…" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "正在登录…" })).toBeDisabled();
     expect(signIn).toHaveBeenCalledWith({ password: "correct horse", remember: true, next: "/profile" });
 
     const result = { ok: true as const, data: { redirectTo: "/profile" }, toast: "Welcome back, Jane." };

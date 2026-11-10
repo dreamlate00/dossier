@@ -162,12 +162,12 @@ export function ResumeWorkspace({
     saveFile(new Blob([JSON.stringify(themeFile(base), null, 2)], { type: "application/json" }), themeFileName(base));
 
   const importFile = async (file: File) => {
-    if (file.size > 100_000) return toast("That file is too big to be a Dossier theme.");
+    if (file.size > 100_000) return toast("文件太大，不可能是 Dossier 主题。");
     let json: unknown;
     try {
       json = JSON.parse(await file.text());
     } catch {
-      return toast("That file isn't a Dossier theme.");
+      return toast("这个文件不是 Dossier 主题。");
     }
     // Checked here for a quick answer, and again on the server.
     const read = parseThemeFile(json);
@@ -206,29 +206,29 @@ export function ResumeWorkspace({
   return (
     <>
       <PageHeader
-        title="Base resume"
-        description="Built straight from your profile. Every new application starts from this one, then gets tailored to the job."
+        title="基础简历"
+        description="直接根据你的个人档案生成。每份新申请都从这份简历开始，再针对职位定制。"
         actions={
           <>
             <Link href="/profile" className={buttonClassName("secondary")}>
-              Edit profile
+              编辑个人档案
             </Link>
-            <DownloadPdfButton href="/api/pdf?doc=base">Download PDF</DownloadPdfButton>
+            <DownloadPdfButton href="/api/pdf?doc=base">下载 PDF</DownloadPdfButton>
           </>
         }
       />
       <div className="@container flex flex-1 flex-wrap border-t border-line">
         <DocumentPreview
           label={theme.name}
-          meta={(pages) => `${PAPER_SIZES[paper].label} · ${pages} ${pages === 1 ? "page" : "pages"}${fit > 0 ? " · squeezed to fit" : ""}`}
+          meta={(pages) => `${PAPER_SIZES[paper].label} · ${pages} 页${fit > 0 ? " · 已压缩至一页" : ""}`}
           onPages={onPages}
           notice={() =>
             empty ? (
               // E11-4: an empty page needs a way forward.
               <p role="note" className="rounded-card bg-card px-4 py-2.5 text-meta text-muted">
-                Your resume fills in from your profile. Add your name and a role or two, and it takes shape here.{" "}
+                简历内容来自你的个人档案。填上姓名和一两个职位，它就会在这里成形。{" "}
                 <Link href="/profile" className="text-ink underline underline-offset-2">
-                  Go to your profile
+                  前往个人档案
                 </Link>
               </p>
             ) : null
@@ -238,34 +238,34 @@ export function ResumeWorkspace({
         </DocumentPreview>
         <aside
           ref={panelArea}
-          aria-label="Theme and sections"
+          aria-label="主题和版块"
           className="flex flex-[1_0_300px] flex-col gap-6 border-t border-line bg-paper px-7 pt-7 pb-12 @min-[780px]:border-t-0 @min-[780px]:border-l"
         >
           <Toggle
-            label="Fit to one page"
+            label="压缩到一页"
             description={
               !fitToPage
-                ? "Off. The resume takes the pages it needs."
+                ? "关闭。简历需要几页就用几页。"
                 : fit === 0
-                  ? "On. It fits as it is."
+                  ? "开启。当前内容正好放得下。"
                   : pages > 1
-                    ? "On, but it runs over one page even at its tightest. Shorten it, or leave a section out under Sections."
-                    : `On. Tighter spacing${fit >= 3 ? " and smaller type" : fit >= 2 ? " and lines" : ""}, so it fits; the PDF does the same.`
+                    ? "已开启，但即使压到最紧仍超过一页。请精简内容，或在“版块”中隐藏某些版块。"
+                    : `已开启。通过收紧间距${fit >= 3 ? "和缩小字号" : fit >= 2 ? "和行距" : ""}容纳到一页；PDF 也采用相同设置。`
             }
             checked={fitToPage}
             onCheckedChange={(next) => void toggleFit(next)}
           />
           <Tabs value={panel} onValueChange={(value) => openPanel(value as Panel)} className="flex flex-col gap-6">
             <TabsList variant="segmented">
-              <TabsTrigger value="themes">Themes</TabsTrigger>
-              <TabsTrigger value="customize">Customize</TabsTrigger>
-              <TabsTrigger value="sections">Sections</TabsTrigger>
+              <TabsTrigger value="themes">主题</TabsTrigger>
+              <TabsTrigger value="customize">自定义</TabsTrigger>
+              <TabsTrigger value="sections">版块</TabsTrigger>
             </TabsList>
             <TabsContent value="themes">
               <ThemePicker
                 themes={themes}
                 activeId={theme.id}
-                userName={profile.basics.name.trim() || "Your name"}
+                userName={profile.basics.name.trim() || "你的名字"}
                 onSelect={selectTheme}
                 onCustomize={() => openPanel("customize", true)}
                 actions={{
@@ -302,9 +302,9 @@ export function ResumeWorkspace({
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
-        title={`Delete “${deleting?.name ?? ""}”?`}
+        title={`删除“${deleting?.name ?? ""}”？`}
         description={deleteDescription(deleting ? (usage[deleting.id] ?? 0) : 0)}
-        confirmLabel="Delete theme"
+        confirmLabel="删除主题"
         onConfirm={() => deleting && void remove(deleting)}
       />
     </>
@@ -315,8 +315,8 @@ export function ResumeWorkspace({
 function deleteDescription(applications: number): string {
   const used =
     applications === 0
-      ? "No application uses it."
-      : `${applications === 1 ? "One application uses" : `${applications} applications use`} it; their documents will use your base theme instead.`;
-  return `${used} Editorial becomes your base theme. This can't be undone, but you can export the theme first.`;
+      ? "没有申请在使用它。"
+      : `有 ${applications} 份申请在使用它；它们的文档将改用你的基础主题。`;
+  return `${used} Editorial 将成为你的基础主题。此操作无法撤销，但你可以先导出主题。`;
 }
 

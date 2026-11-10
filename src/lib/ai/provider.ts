@@ -171,7 +171,7 @@ export abstract class BaseProvider implements AIProvider {
   }
 
   private requireModel(): string {
-    if (!this.model) throw AiError.config("Choose a model in Settings → AI provider first.");
+    if (!this.model) throw AiError.config("请先在 设置 → AI 服务 中选择模型。");
     return this.model;
   }
 
@@ -212,7 +212,7 @@ export function extractJson(text: string): unknown {
     const end = matchingBracket(trimmed, start);
     if (end > start) return JSON.parse(trimmed.slice(start, end + 1));
   }
-  throw new SyntaxError("No JSON found in the answer.");
+  throw new SyntaxError("回答中没有找到 JSON。");
 }
 
 /** Where the object or array opening at `start` closes, skipping strings; -1 if it doesn't. */
@@ -264,7 +264,7 @@ export function validateJson<T>(text: string, schema: z.ZodType<T>): { ok: true;
   try {
     value = extractJson(text);
   } catch {
-    return { ok: false, problem: "The answer wasn't valid JSON.", where: "not JSON" };
+    return { ok: false, problem: "回答不是有效的 JSON。", where: "not JSON" };
   }
   const result = schema.safeParse(value);
   if (result.success) return { ok: true, data: result.data };

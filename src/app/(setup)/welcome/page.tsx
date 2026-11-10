@@ -26,7 +26,7 @@ import { JobsStep } from "./jobs-step";
 import { ScoringStep } from "./scoring-step";
 import { SetupFrame } from "./setup-frame";
 
-export const metadata: Metadata = { title: "Set up Dossier" };
+export const metadata: Metadata = { title: "设置 Dossier" };
 
 /** The setup guide (E21); the step is in `?step=`, else where it was left. */
 export default async function WelcomePage({ searchParams }: PageProps<"/welcome">) {
@@ -39,23 +39,22 @@ export default async function WelcomePage({ searchParams }: PageProps<"/welcome"
     return (
       <SetupFrame
         step="start"
-        title="Welcome to Dossier"
+        title="欢迎使用 Dossier"
         complete
         lead={
           <>
             <p>
-              A few steps get it ready: an AI to write your resumes and letters, where to look for jobs, how to judge them, your Gmail and
-              calendar, and your profile.
+              几步即可就绪：选择一个 AI 来撰写简历和求职信、设置职位搜索来源、选择评分方式、连接 Gmail 和日历，以及填写个人档案。
             </p>
             <p className="mt-3">
-              Each step says where to go, what to click and what to copy back here. You can skip any of them and come back later from Settings.
+              每一步都会说明去哪里、点击什么、把什么复制回来。你可以跳过任何一步，之后在设置中继续。
             </p>
           </>
         }
       >
         <div>
           <Link href={setupHref("ai")} className={buttonClassName("primary", "md", "hover:text-on-primary")}>
-            Let&apos;s start →
+            开始 →
           </Link>
         </div>
       </SetupFrame>
@@ -74,21 +73,21 @@ export default async function WelcomePage({ searchParams }: PageProps<"/welcome"
     const choice = choiceOf(view.provider, view.baseUrl);
     const rows = [
       { label: "AI", value: usable ? (choice ? aiChoice(choice).name : providerOption(view.provider).name) : null, href: "/settings?section=ai" },
-      { label: "Job search", value: jobs.source ? SOURCE_INFO[jobs.source].name : null, href: "/settings?section=jobs" },
-      { label: "Scoring", value: SCORER_INFO[scoring.scorer].name, href: "/settings?section=scoring" },
-      { label: "Gmail and Calendar", value: connection.status === "connected" ? connection.email : null, href: "/settings?section=google" },
-      { label: "Profile", value: name.trim() || null, href: "/profile" },
+      { label: "职位搜索", value: jobs.source ? SOURCE_INFO[jobs.source].name : null, href: "/settings?section=jobs" },
+      { label: "评分", value: SCORER_INFO[scoring.scorer].name, href: "/settings?section=scoring" },
+      { label: "Gmail 和日历", value: connection.status === "connected" ? connection.email : null, href: "/settings?section=google" },
+      { label: "个人档案", value: name.trim() || null, href: "/profile" },
     ];
     return (
-      <SetupFrame step="done" title="You're all set" complete lead="Anything you skipped waits in Settings, and so does this guide, under About.">
+      <SetupFrame step="done" title="全部就绪" complete lead="你跳过的内容都在设置中，本指南也保留在那里（“关于”下）。">
         <dl className="flex max-w-[560px] flex-col rounded-card border border-line-card bg-card px-6 py-2">
           {rows.map((row) => (
             <div key={row.label} className="flex items-center justify-between gap-4 border-t border-line py-3 text-sm first:border-t-0">
               <dt className="font-medium">{row.label}</dt>
               <dd className="flex items-center gap-3 text-right">
-                <span className={row.value ? "" : "text-muted"}>{row.value ?? "Not set up"}</span>
+                <span className={row.value ? "" : "text-muted"}>{row.value ?? "未设置"}</span>
                 <Link href={row.href} className="text-meta text-muted underline underline-offset-2 hover:text-ink">
-                  Change <span className="sr-only">{row.label}</span>
+                  修改 <span className="sr-only">{row.label}</span>
                 </Link>
               </dd>
             </div>
@@ -97,15 +96,15 @@ export default async function WelcomePage({ searchParams }: PageProps<"/welcome"
         <div className="flex flex-wrap items-center gap-3">
           {name.trim() ? (
             <Link href="/new?fresh=1" className={buttonClassName("primary", "md", "hover:text-on-primary")}>
-              Start your first application
+              开始你的第一份申请
             </Link>
           ) : (
             <Link href="/profile" className={buttonClassName("primary", "md", "hover:text-on-primary")}>
-              Fill in your profile
+              填写个人档案
             </Link>
           )}
           <Link href="/" className={buttonClassName("secondary")}>
-            Go to the dashboard
+            前往总览
           </Link>
         </div>
       </SetupFrame>
@@ -118,9 +117,9 @@ export default async function WelcomePage({ searchParams }: PageProps<"/welcome"
     return (
       <SetupFrame
         step="ai"
-        title="Choose an AI"
+        title="选择 AI"
         complete={usable}
-        lead="It reads job postings and writes your resumes and cover letters. Pick what matters most to you, and the guide shows you where to go, what to click and what to copy back here."
+        lead="它负责读取职位描述并撰写简历和求职信。选择你最看重的方式，向导会告诉你去哪里、点击什么、把什么复制回来。"
       >
         <AiStep
           current={{
@@ -140,9 +139,9 @@ export default async function WelcomePage({ searchParams }: PageProps<"/welcome"
     return (
       <SetupFrame
         step="jobs"
-        title="Where to look for jobs"
+        title="从哪里找工作"
         complete={settings.jobSource !== null || view.source !== "OFF"}
-        lead="Find jobs and the job agent search one source for postings that fit you. You can also paste any posting you find yourself."
+        lead="“找工作”和求职助手通过一个来源搜索适合你的职位。你也可以直接粘贴自己找到的任何职位。"
       >
         <JobsStep initial={view} />
       </SetupFrame>
@@ -154,9 +153,9 @@ export default async function WelcomePage({ searchParams }: PageProps<"/welcome"
     return (
       <SetupFrame
         step="scoring"
-        title="How to judge a posting"
+        title="如何评判职位"
         complete={view.scorer === "AI" || view.keyState === "set" || view.keyState === "env"}
-        lead="Score in Find jobs and the job agent say how well a posting fits your profile, so you can see the good ones first. Your resumes and letters are always written by your AI."
+        lead="“找工作”中的评分和求职助手会判断职位与你的档案有多匹配，让你先看到合适的。简历和求职信始终由你的 AI 撰写。"
       >
         <ScoringStep initial={view} />
       </SetupFrame>
@@ -169,9 +168,9 @@ export default async function WelcomePage({ searchParams }: PageProps<"/welcome"
     return (
       <SetupFrame
         step="google"
-        title="Gmail and Calendar"
+        title="Gmail 和日历"
         complete={connection.status === "connected"}
-        lead="Optional, and the longest step. With your Google account connected, Dossier sends applications from your Gmail, links employers' replies to them, drafts your answers and offers times you're free. It takes a few pages in Google Cloud, done once."
+        lead="选填，也是最长的一步。连接 Google 账户后，Dossier 可以从你的 Gmail 发送申请、把雇主回复关联到申请、起草你的回复，并提供你有空的时间。需要在 Google Cloud 中操作几页，只需做一次。"
       >
         <GoogleStep
           connection={connection}
@@ -188,12 +187,12 @@ export default async function WelcomePage({ searchParams }: PageProps<"/welcome"
   return (
     <SetupFrame
       step="profile"
-      title="Your profile"
+      title="你的个人档案"
       complete={Boolean(name.trim())}
       lead={
         name.trim()
-          ? "Your profile already has your name. Importing a resume adds to it or replaces it: you choose once you've seen what was found."
-          : "Everything Dossier writes is built from your profile: your roles, skills and education. Start it from a resume you already have, or skip this step and fill it in yourself."
+          ? "你的档案中已经有姓名。导入简历可以补充或替换档案：看到识别结果后由你决定。"
+          : "Dossier 撰写的一切都来自你的档案：职位、技能和教育经历。可以从现有简历开始，或跳过这一步自行填写。"
       }
     >
       <ProfileImport aiReady={aiReady} provider={ai.provider} initialJobId={typeof job === "string" ? job : null} keptFor={jobRetentionLabel(settings.jobRetentionHours)} inGuide />

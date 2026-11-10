@@ -54,12 +54,12 @@ afterAll(() => prisma().$disconnect());
 describe("refineJob (E8-5)", () => {
   it("applies the edits and saves the reply with them, for Undo", async () => {
     provider.current = reply({ reply: "Trimmed your summary.", edits: [{ document: "RESUME", unitId: "summary", text: "Designer of calm tools." }] });
-    const result = await ask("Make the summary shorter");
+    const result = await ask("让简介更短");
 
     const saved = await lastMessage();
     expect(result).toEqual({ messageId: saved.id, edited: [{ document: "RESUME", unitId: "summary" }] });
     // A version of the resume as changed, named by the request (E8-10).
-    expect(await prisma().documentVersion.findMany({ select: { cause: true, detail: true } })).toEqual([{ cause: "REFINED", detail: "Make the summary shorter" }]);
+    expect(await prisma().documentVersion.findMany({ select: { cause: true, detail: true } })).toEqual([{ cause: "REFINED", detail: "让简介更短" }]);
     expect(saved).toMatchObject({
       role: "AI",
       text: "Trimmed your summary.",
@@ -88,7 +88,7 @@ describe("refineJob (E8-5)", () => {
 
   it("changes the letter's tone and its sign-off, remembering the old tone", async () => {
     provider.current = reply({ reply: "Made it formal.", tone: "FORMAL" });
-    await ask("Make it more formal");
+    await ask("让它更正式");
     expect(await prisma().application.findUniqueOrThrow({ where: { id: "app-1" } })).toMatchObject({ tone: "FORMAL" });
     expect(await lastMessage()).toMatchObject({ previousTone: "WARM" });
     expect((await units("COVER_LETTER")).at(-1)).toMatchObject({ id: "sign-off", text: "Kind regards," });

@@ -104,7 +104,7 @@ export async function createApplicationFromDocuments({ reading, documents, match
       if (count === 0) {
         const claimed = await tx.job.findUniqueOrThrow({ where: { id: claim.writeJobId }, select: { key: true } });
         if (claimed.key?.startsWith(CLAIMED) && claimed.key !== `${CLAIMED}pending`) return { id: claimed.key.slice(CLAIMED.length), isNew: false };
-        throw new ActionError("This application is already being created.");
+        throw new ActionError("这份申请正在创建中。");
       }
     } else if (claim.kind === "agent") {
       // The agent claimed the candidate before it wrote anything; only that claim may create its draft.
@@ -112,7 +112,7 @@ export async function createApplicationFromDocuments({ reading, documents, match
         where: { id: claim.candidateId, status: AgentCandidateStatus.DRAFTING },
         data: { status: AgentCandidateStatus.DRAFTED, error: null },
       });
-      if (count === 0) throw new ActionError("That posting is no longer waiting for a draft.");
+      if (count === 0) throw new ActionError("这条职位已不再等待生成草稿。");
     }
 
     const application = await tx.application.create({

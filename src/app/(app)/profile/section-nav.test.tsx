@@ -7,7 +7,7 @@ import { SectionNav } from "./section-nav";
 vi.mock("next/link", () => ({ default: (props: React.ComponentProps<"a">) => <a {...props} /> }));
 
 const row = (id: "basics" | "skills" | "facts", label: string, count: string, optional = false) => ({ id, label, title: label, hint: "", optional, count });
-const rows = [row("basics", "Basics", "5/5"), row("skills", "Skills", "12"), row("facts", "Facts about me", "0", true)];
+const rows = [row("basics", "基本信息", "5/5"), row("skills", "技能", "12"), row("facts", "关于我", "0", true)];
 
 describe("SectionNav", () => {
   it("links to each section, with its count, and marks the current one", () => {
@@ -15,7 +15,7 @@ describe("SectionNav", () => {
     expect(screen.getByRole("link", { name: "Skills 12" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Skills 12" })).toHaveAttribute("href", "/profile?section=skills");
     expect(screen.getByRole("link", { name: "Basics 5/5" })).not.toHaveAttribute("aria-current");
-    expect(screen.getByRole("link", { name: /Facts about me/ })).toHaveTextContent("optional");
+    expect(screen.getByRole("link", { name: /关于我/ })).toHaveTextContent("optional");
   });
 
   it("adds a section from the list", () => {

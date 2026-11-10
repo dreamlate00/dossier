@@ -9,10 +9,10 @@ export type SetupStep = (typeof SETUP_STEPS)[number];
 /** The steps in the guide's rail; Start and Done are the ends around them. */
 export const SETUP_RAIL: readonly { step: Exclude<SetupStep, "start" | "done">; name: string }[] = [
   { step: "ai", name: "AI" },
-  { step: "jobs", name: "Job search" },
-  { step: "scoring", name: "Scoring" },
-  { step: "google", name: "Gmail and Calendar" },
-  { step: "profile", name: "Profile" },
+  { step: "jobs", name: "职位搜索" },
+  { step: "scoring", name: "评分" },
+  { step: "google", name: "Gmail 和日历" },
+  { step: "profile", name: "个人档案" },
 ];
 
 /** Where the guide was left, and whether it's finished or was left for good. Saved in Settings as `setupGuide`. */

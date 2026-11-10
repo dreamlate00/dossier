@@ -98,19 +98,19 @@ describe("the search form", () => {
   it("starts from the search it's given, and says which source it searches", () => {
     renderScreen();
     expect(screen.getByText("Search JSearch for postings near you, then start an application from the one you like.")).toBeInTheDocument();
-    const form = screen.getByRole("search", { name: "Search postings" });
-    expect(within(form).getByLabelText("What")).toHaveValue("product designer");
-    expect(within(form).getByLabelText("Where")).toHaveValue("Hamburg");
-    expect(within(form).getByLabelText("Country")).toHaveValue("de");
-    expect(within(form).getByLabelText("Within")).toHaveValue("25");
+    const form = screen.getByRole("search", { name: "搜索职位" });
+    expect(within(form).getByLabelText("关键词")).toHaveValue("product designer");
+    expect(within(form).getByLabelText("地点")).toHaveValue("Hamburg");
+    expect(within(form).getByLabelText("国家")).toHaveValue("de");
+    expect(within(form).getByLabelText("范围")).toHaveValue("25");
     expect(screen.getByText(/Search for a role, a skill or a company/)).toBeInTheDocument();
   });
 
   it("runs the search, which is kept, and opens it (E14-10)", async () => {
     renderScreen();
-    await userEvent.selectOptions(screen.getByLabelText("Within"), "50");
-    await userEvent.click(screen.getByLabelText("Remote only"));
-    await userEvent.click(screen.getByRole("button", { name: "Search" }));
+    await userEvent.selectOptions(screen.getByLabelText("范围"), "50");
+    await userEvent.click(screen.getByLabelText("仅远程"));
+    await userEvent.click(screen.getByRole("button", { name: "搜索" }));
     expect(runJobSearch).toHaveBeenCalledWith({ query: { ...query, radiusKm: 50, remoteOnly: true } });
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/jobs?search=run-2", { scroll: false }));
   });
@@ -118,7 +118,7 @@ describe("the search form", () => {
   it("shows what went wrong, with Try again when the source isn't answering", async () => {
     vi.mocked(runJobSearch).mockResolvedValue({ ok: true, data: { ok: false, problem: "unavailable", message: "JSearch isn't answering right now." } });
     renderScreen();
-    await userEvent.click(screen.getByRole("button", { name: "Search" }));
+    await userEvent.click(screen.getByRole("button", { name: "搜索" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("JSearch isn't answering right now.");
     expect(router.push).not.toHaveBeenCalled();
 
@@ -129,51 +129,51 @@ describe("the search form", () => {
   });
 
   it("toasts a failure of the action itself", async () => {
-    vi.mocked(runJobSearch).mockResolvedValue({ ok: false, error: "Something went wrong on the server. Please try again." });
+    vi.mocked(runJobSearch).mockResolvedValue({ ok: false, error: "服务器出错了，请重试。" });
     renderScreen();
-    await userEvent.click(screen.getByRole("button", { name: "Search" }));
-    await waitFor(() => expect(toast).toHaveBeenCalledWith("Something went wrong on the server. Please try again."));
+    await userEvent.click(screen.getByRole("button", { name: "搜索" }));
+    await waitFor(() => expect(toast).toHaveBeenCalledWith("服务器出错了，请重试。"));
   });
 
   it("says when the search in the URL is no longer kept", () => {
     renderScreen({ missingSearch: true });
-    expect(screen.getByText("That search is no longer kept. Search again, or open one from Past searches.")).toBeInTheDocument();
+    expect(screen.getByText("那次搜索已不再保留。请重新搜索，或从“历史搜索”中打开一个。")).toBeInTheDocument();
   });
 
   it("asks for keywords and a country first", async () => {
     renderScreen({ query: EMPTY_QUERY });
-    await userEvent.click(screen.getByRole("button", { name: "Search" }));
-    expect(screen.getByText("Type what you're looking for.")).toBeInTheDocument();
-    expect(screen.getByText("Choose a country.")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "搜索" }));
+    expect(screen.getByText("请输入你想找的内容。")).toBeInTheDocument();
+    expect(screen.getByText("请选择国家。")).toBeInTheDocument();
     expect(runJobSearch).not.toHaveBeenCalled();
     // Without a place, the radius has nothing to go by.
-    expect(screen.getByLabelText("Within")).toBeDisabled();
+    expect(screen.getByLabelText("范围")).toBeDisabled();
   });
 
   it("has no radius for a source without one", () => {
     renderScreen({ source: "FREEHIRE" });
-    expect(screen.getByLabelText("Within")).toBeDisabled();
+    expect(screen.getByLabelText("范围")).toBeDisabled();
     expect(screen.getByText("FreeHire has no distance filter")).toBeInTheDocument();
   });
 
   it("says when the source doesn't cover the country", async () => {
     renderScreen({ source: "ARBEITSAGENTUR" });
-    await userEvent.selectOptions(screen.getByLabelText("Country"), "fr");
+    await userEvent.selectOptions(screen.getByLabelText("国家"), "fr");
     expect(screen.getByText("Bundesagentur für Arbeit doesn't list jobs in France.")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Search" }));
+    await userEvent.click(screen.getByRole("button", { name: "搜索" }));
     expect(runJobSearch).not.toHaveBeenCalled();
   });
 
   it("warns that Adzuna can only add 'remote' to the words", async () => {
     renderScreen({ source: "ADZUNA" });
-    await userEvent.click(screen.getByLabelText("Remote only"));
+    await userEvent.click(screen.getByLabelText("仅远程"));
     expect(screen.getByText("Adzuna has no remote filter, so this adds “remote” to your search.")).toBeInTheDocument();
   });
 
   it("follows the URL's search on Back and forward", () => {
     const { rerender } = renderScreen();
     rerender(<JobsScreen {...screenProps} query={{ ...query, keywords: "nurse" }} />);
-    expect(screen.getByLabelText("What")).toHaveValue("nurse");
+    expect(screen.getByLabelText("关键词")).toHaveValue("nurse");
   });
 });
 
@@ -205,16 +205,16 @@ describe("the results", () => {
 
   it("saves a posting and takes it out of Saved again", async () => {
     renderScreen({ search: stored([posting("a")]) });
-    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await userEvent.click(screen.getByRole("button", { name: "收藏" }));
     const { state: _ignored, ...sent } = posting("a");
     void _ignored;
     expect(savePostingForLater).toHaveBeenCalledWith({ posting: sent });
-    expect(screen.getByRole("button", { name: "Saved" })).toHaveAttribute("aria-pressed", "true");
-    expect(within(screen.getByRole("list", { name: "Postings" })).getByText("Saved")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "已收藏" })).toHaveAttribute("aria-pressed", "true");
+    expect(within(screen.getByRole("list", { name: "Postings" })).getByText("已收藏")).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "Saved" }));
+    await userEvent.click(screen.getByRole("button", { name: "已收藏" }));
     expect(unsavePosting).toHaveBeenCalledWith({ source: "JSEARCH", externalId: "a" });
-    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "收藏" })).toBeInTheDocument();
   });
 
   it("dismisses a posting, with Undo, and can show the dismissed ones", async () => {
@@ -223,10 +223,10 @@ describe("the results", () => {
     await userEvent.click(screen.getByRole("button", { name: "Dismiss" }));
     expect(screen.queryByRole("button", { name: /^Designer a/ })).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Designer b" })).toBeInTheDocument();
-    expect(toast).toHaveBeenCalledWith("Dismissed. It won't show in your searches.", { action: { label: "Undo", onClick: expect.any(Function) } });
+    expect(toast).toHaveBeenCalledWith("已忽略。它不会再出现在你的搜索中。", { action: { label: "撤销", onClick: expect.any(Function) } });
 
     await userEvent.click(screen.getByRole("button", { name: "1 dismissed posting hidden · Show" }));
-    expect(screen.getByRole("button", { name: /^Designer a/ })).toHaveTextContent("Dismissed");
+    expect(screen.getByRole("button", { name: /^Designer a/ })).toHaveTextContent("已忽略");
 
     vi.mocked(toast).mock.calls[0][1]!.action!.onClick();
     await waitFor(() => expect(restorePosting).toHaveBeenCalledWith({ source: "JSEARCH", externalId: "a", saved: true }));
@@ -235,27 +235,27 @@ describe("the results", () => {
 
   it("brings back a dismissed posting from the list", async () => {
     renderScreen({ search: stored([posting("a", { state: { ...state, dismissed: true } })]) });
-    expect(screen.getByText("You've dismissed every posting here.")).toBeInTheDocument();
+    expect(screen.getByText("你已忽略这里的全部职位。")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "1 dismissed posting hidden · Show" }));
     await userEvent.click(screen.getByRole("button", { name: "Bring back" }));
     expect(restorePosting).toHaveBeenCalledWith({ source: "JSEARCH", externalId: "a", saved: false });
   });
 
   it("says when a dismiss didn't work", async () => {
-    vi.mocked(dismissFoundPosting).mockResolvedValue({ ok: false, error: "Something went wrong on the server. Please try again." });
+    vi.mocked(dismissFoundPosting).mockResolvedValue({ ok: false, error: "服务器出错了，请重试。" });
     renderScreen({ search: stored([posting("a")]) });
     await userEvent.click(screen.getByRole("button", { name: "Dismiss" }));
-    expect(toast).toHaveBeenCalledWith("Something went wrong on the server. Please try again.");
+    expect(toast).toHaveBeenCalledWith("服务器出错了，请重试。");
     expect(screen.getByRole("button", { name: /^Designer a/ })).toBeInTheDocument();
   });
 
   it("loads the next page into the kept search, once each", async () => {
     vi.mocked(showMorePostings).mockResolvedValue({ ok: true, data: { ok: true, postings: [posting("b"), posting("c")], next: null } });
     renderScreen({ search: stored([posting("a"), posting("b")], "cursor:2") });
-    await userEvent.click(screen.getByRole("button", { name: "Show more" }));
+    await userEvent.click(screen.getByRole("button", { name: "显示更多" }));
     expect(showMorePostings).toHaveBeenCalledWith({ searchId: "run-1" });
     expect(within(screen.getByRole("list", { name: "Postings" })).getAllByRole("listitem")).toHaveLength(3);
-    expect(screen.queryByRole("button", { name: "Show more" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "显示更多" })).not.toBeInTheDocument();
   });
 
   it("runs the same search again, as a new one", async () => {
@@ -268,7 +268,7 @@ describe("the results", () => {
   it("says when the next page didn't come", async () => {
     vi.mocked(showMorePostings).mockResolvedValue({ ok: true, data: { ok: false, problem: "quota", message: "No searches left." } });
     renderScreen({ search: stored([posting("a")], "cursor:2") });
-    await userEvent.click(screen.getByRole("button", { name: "Show more" }));
+    await userEvent.click(screen.getByRole("button", { name: "显示更多" }));
     expect(toast).toHaveBeenCalledWith("No searches left.");
   });
 
@@ -290,25 +290,25 @@ describe("the results", () => {
     vi.mocked(startApplicationFrom).mockResolvedValue({ ok: true, data: { postingId: "p 1" } });
     renderScreen({ search: stored([posting("a"), posting("b")]) });
     await userEvent.click(screen.getByRole("button", { name: /^Designer b/ }));
-    await userEvent.click(screen.getByRole("button", { name: "Start application →" }));
+    await userEvent.click(screen.getByRole("button", { name: "开始申请 →" }));
     const { state: _ignored, ...sent } = posting("b");
     void _ignored;
     expect(startApplicationFrom).toHaveBeenCalledWith({ posting: sent });
     expect(router.push).toHaveBeenCalledWith("/new?posting=p%201");
-    expect(screen.getByRole("button", { name: "Starting…" })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("button", { name: "正在开始…" })).toHaveAttribute("aria-disabled", "true");
   });
 
   it("stays put when starting doesn't work", async () => {
-    vi.mocked(startApplicationFrom).mockResolvedValue({ ok: false, error: "Something went wrong on the server. Please try again." });
+    vi.mocked(startApplicationFrom).mockResolvedValue({ ok: false, error: "服务器出错了，请重试。" });
     renderScreen({ search: stored([posting("a")]) });
-    await userEvent.click(screen.getByRole("button", { name: "Start application →" }));
+    await userEvent.click(screen.getByRole("button", { name: "开始申请 →" }));
     expect(router.push).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Start application →" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "开始申请 →" })).toBeInTheDocument();
   });
 
   it("links a posting you've applied for to its application", () => {
     renderScreen({ search: stored([posting("a", { state: { ...state, applicationId: "app-1" } })]) });
-    expect(within(screen.getByRole("list", { name: "Postings" })).getByText("Applied")).toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: "Postings" })).getByText("已申请")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open the application" })).toHaveAttribute("href", "/applications/app-1");
   });
 
@@ -336,7 +336,7 @@ describe("the results", () => {
 
   it("names the Bundesagentur für Arbeit in plain text, on the posting only", () => {
     renderScreen({ source: "ARBEITSAGENTUR", search: stored([posting("a", { source: "ARBEITSAGENTUR" })]) });
-    expect(screen.getAllByText("Source: Bundesagentur für Arbeit")).toHaveLength(1);
+    expect(screen.getAllByText("来源：德国联邦劳动局")).toHaveLength(1);
     expect(screen.queryByRole("link", { name: /Source: Bundesagentur/ })).not.toBeInTheDocument();
   });
 });
@@ -345,7 +345,7 @@ describe("problems", () => {
   const failWith = async (problem: "key" | "quota", message: string) => {
     vi.mocked(runJobSearch).mockResolvedValue({ ok: true, data: { ok: false, problem, message } });
     renderScreen({ search: stored([posting("a")]) });
-    await userEvent.click(screen.getByRole("button", { name: "Search" }));
+    await userEvent.click(screen.getByRole("button", { name: "搜索" }));
     return screen.findByRole("alert");
   };
 
@@ -424,7 +424,7 @@ describe("past searches (E14-10)", () => {
   });
 
   it("puts a search back when removing it didn't work", async () => {
-    vi.mocked(removeJobSearch).mockResolvedValue({ ok: false, error: "Something went wrong on the server. Please try again." });
+    vi.mocked(removeJobSearch).mockResolvedValue({ ok: false, error: "服务器出错了，请重试。" });
     renderScreen({ view: "history", history });
     await userEvent.click(screen.getByRole("button", { name: /Remove the search “researcher/ }));
     expect(await screen.findByRole("link", { name: /researcher/ })).toBeInTheDocument();
@@ -441,7 +441,7 @@ describe("the Saved and Dismissed views (E14-7)", () => {
     renderScreen({ counts: { searches: 4, saved: 3, dismissed: 1 } });
     const tabs = within(screen.getByRole("navigation", { name: "Find jobs views" })).getAllByRole("link");
     expect(tabs.map((tab) => [tab.textContent, tab.getAttribute("href"), tab.getAttribute("aria-current")])).toEqual([
-      ["Search", "/jobs", "page"],
+      ["搜索", "/jobs", "page"],
       ["Past searches4", "/jobs?view=history", null],
       ["Saved3", "/jobs?view=saved", null],
       ["Dismissed1", "/jobs?view=dismissed", null],
@@ -454,17 +454,17 @@ describe("the Saved and Dismissed views (E14-7)", () => {
     expect(screen.queryByText("Choose where to search")).not.toBeInTheDocument();
     expect(screen.getByText("1 saved posting")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Designer a" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Start application →" })).toBeInTheDocument();
-    expect(within(screen.getByRole("navigation", { name: "Find jobs views" })).getByRole("link", { name: /Saved/ })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("button", { name: "开始申请 →" })).toBeInTheDocument();
+    expect(within(screen.getByRole("navigation", { name: "Find jobs views" })).getByRole("link", { name: /已收藏/ })).toHaveAttribute("aria-current", "page");
   });
 
   it("takes an unsaved posting out of Saved, with Undo", async () => {
     renderScreen({ view: "saved", kept: [posting("a", { state: { ...state, saved: true } }), posting("b", { state: { ...state, saved: true } })] });
-    await userEvent.click(screen.getByRole("button", { name: "Saved" }));
+    await userEvent.click(screen.getByRole("button", { name: "已收藏" }));
     expect(unsavePosting).toHaveBeenCalledWith({ source: "JSEARCH", externalId: "a" });
     expect(screen.queryByRole("button", { name: /^Designer a/ })).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Designer b" })).toBeInTheDocument();
-    expect(toast).toHaveBeenCalledWith("Removed from Saved.", { action: { label: "Undo", onClick: expect.any(Function) } });
+    expect(toast).toHaveBeenCalledWith("已从「已保存」中移除。", { action: { label: "撤销", onClick: expect.any(Function) } });
 
     vi.mocked(toast).mock.calls[0][1]!.action!.onClick();
     expect(await screen.findByRole("button", { name: /^Designer a/ })).toBeInTheDocument();
@@ -473,16 +473,16 @@ describe("the Saved and Dismissed views (E14-7)", () => {
 
   it("says when there's nothing saved or dismissed", () => {
     const { unmount } = renderScreen({ view: "saved", kept: [] });
-    expect(screen.getByText("Nothing saved yet. Save a posting from your search results to keep it here.")).toBeInTheDocument();
+    expect(screen.getByText("还没有收藏。在搜索结果中收藏职位即可保留在这里。")).toBeInTheDocument();
     unmount();
     renderScreen({ view: "dismissed", kept: [] });
-    expect(screen.getByText("Nothing dismissed. Postings you dismiss stay out of your searches and wait here.")).toBeInTheDocument();
+    expect(screen.getByText("没有已忽略的职位。你忽略的职位会从搜索中移出并留在这里。")).toBeInTheDocument();
   });
 
   it("brings a dismissed posting back into the searches", async () => {
     renderScreen({ view: "dismissed", kept: [posting("a", { state: { ...state, dismissed: true } })] });
     expect(screen.getByText("1 dismissed posting, kept out of your searches")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Start application →" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "开始申请 →" })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Bring back" }));
     expect(restorePosting).toHaveBeenCalledWith({ source: "JSEARCH", externalId: "a", saved: false });
     expect(toast).toHaveBeenCalledWith("Brought back. It'll show in your searches again.");

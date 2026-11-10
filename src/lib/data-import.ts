@@ -20,15 +20,15 @@ export function parseExport(text: string): { ok: true; data: DossierExport } | {
   try {
     json = JSON.parse(text);
   } catch {
-    return { ok: false, error: "That file isn't a Dossier export: it isn't JSON." };
+    return { ok: false, error: "该文件不是 Dossier 导出文件：它不是 JSON。" };
   }
   const header = json as { format?: unknown; schemaVersion?: unknown };
   if (typeof json !== "object" || json === null || header.format !== EXPORT_FORMAT) {
-    return { ok: false, error: "That file isn't a Dossier export." };
+    return { ok: false, error: "该文件不是 Dossier 导出文件。" };
   }
   if (typeof header.schemaVersion !== "number") return { ok: false, error: "That export has no schema version, so it can't be read." };
   if (header.schemaVersion > EXPORT_SCHEMA_VERSION) {
-    return { ok: false, error: `That export comes from a newer version of Dossier (schema ${header.schemaVersion}). Update this server first.` };
+    return { ok: false, error: `该导出文件来自更新版本的 Dossier（schema ${header.schemaVersion}）。请先更新此服务器。` };
   }
   if (!EXPORT_SCHEMA_VERSIONS.includes(header.schemaVersion)) {
     return { ok: false, error: `That export's schema version (${header.schemaVersion}) isn't one this version of Dossier can read.` };
@@ -36,7 +36,7 @@ export function parseExport(text: string): { ok: true; data: DossierExport } | {
   const parsed = exportSchema.safeParse(json);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
-    return { ok: false, error: `That export is damaged or incomplete (${issue.path.join(".") || "the file"}: ${issue.message}).` };
+    return { ok: false, error: `该导出文件已损坏或不完整（${issue.path.join(".") || "文件"}：${issue.message}）。` };
   }
   return { ok: true, data: parsed.data };
 }
@@ -95,10 +95,10 @@ export async function importExport(db: PrismaClient, data: DossierExport): Promi
     const query = legacyAgentQuery(settings.find((setting) => setting.key === "agentQuery")?.value ?? "null");
     if (query) agentSearches = [{ id: "agent-search-legacy", name: "My search", query, enabled: true, sort: 0, createdAt: data.exportedAt, updatedAt: data.exportedAt }];
   }
-  if (agentSearches.length > MAX_AGENT_SEARCHES) throw new ActionError("Keep at most three Agent searches.");
+  if (agentSearches.length > MAX_AGENT_SEARCHES) throw new ActionError("最多保留三个求职助手搜索。");
   agentSearches = agentSearches.map((search) => {
     const parsed = agentSearchInputSchema.safeParse(search);
-    if (!parsed.success) throw new ActionError(`That export has an invalid Agent search: ${parsed.error.issues[0].message}`);
+    if (!parsed.success) throw new ActionError(`该导出文件包含无效的求职助手搜索：${parsed.error.issues[0].message}`);
     return { ...search, ...parsed.data };
   });
   await db.$transaction(

@@ -134,7 +134,7 @@ const props: ApplicationViewProps = {
   rewriting: [],
   messages: [],
   refining: null,
-  suggestions: { resume: ["Make the summary shorter"], letter: ["Make it more formal"], email: ["Shorter, under 100 words"] },
+  suggestions: { resume: ["让简介更短"], letter: ["让它更正式"], email: ["更短，100 字以内"] },
 };
 
 beforeEach(() => {
@@ -159,7 +159,7 @@ describe("the document tabs (E8-2)", () => {
   it("has Resume, Cover letter, Email and the posting with its match", () => {
     render(<ApplicationView {...props} />);
     const tabs = within(screen.getByRole("tablist", { name: "Application" })).getAllByRole("tab");
-    expect(tabs.map((tab) => tab.textContent)).toEqual(["Resume", "Cover letter", "Email", "Job posting · 5/7 match", "Notes"]);
+    expect(tabs.map((tab) => tab.textContent)).toEqual(["Resume", "Cover letter", "邮件", "Job posting · 5/7 match", "Notes"]);
     expect(screen.getByRole("tab", { name: "Resume" })).toHaveAttribute("aria-selected", "true");
   });
 
@@ -197,7 +197,7 @@ describe("the document tabs (E8-2)", () => {
     const resume = screen.getByRole("article", { name: "Resume" });
     expect(within(resume).queryByText("Contact")).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("switch", { name: "Sidebar layout" }));
+    await user.click(screen.getByRole("switch", { name: "侧栏布局" }));
     expect(setFollowThemeLayout).toHaveBeenCalledWith({ id: "app-1", follow: true });
   });
 
@@ -209,7 +209,7 @@ describe("the document tabs (E8-2)", () => {
     const resume = screen.getByRole("article", { name: "Resume" });
     expect(within(resume).getByRole("img", { name: profile.basics.name })).toBeInTheDocument();
 
-    const toggle = screen.getByRole("switch", { name: "Photo" });
+    const toggle = screen.getByRole("switch", { name: "照片" });
     expect(toggle).toHaveAttribute("aria-checked", "true");
     await user.click(toggle);
     expect(setShowPhoto).toHaveBeenCalledWith({ id: "app-1", show: false });
@@ -219,12 +219,12 @@ describe("the document tabs (E8-2)", () => {
     const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
     const profile = { ...props.profile, photo: { src: png, onResumes: false } };
     const { unmount } = render(<ApplicationView {...props} profile={profile} application={{ ...props.application, showPhoto: true }} />);
-    expect(screen.getByRole("switch", { name: "Photo" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("switch", { name: "照片" })).toHaveAttribute("aria-checked", "true");
     expect(within(screen.getByRole("article", { name: "Resume" })).getByRole("img")).toBeInTheDocument();
     unmount();
 
     render(<ApplicationView {...props} />);
-    expect(screen.queryByRole("switch", { name: "Photo" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("switch", { name: "照片" })).not.toBeInTheDocument();
   });
 
   it("changes the resume's and cover letter's theme together from the Theme menu (#226)", async () => {
@@ -232,7 +232,7 @@ describe("the document tabs (E8-2)", () => {
     let answer: (result: { ok: true; data: null }) => void = () => {};
     vi.mocked(setApplicationTheme).mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
     render(<ApplicationView {...props} />);
-    expect(screen.queryByRole("switch", { name: "Sidebar layout" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("switch", { name: "侧栏布局" })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Editorial theme" }));
     const menu = screen.getByRole("menu");
@@ -245,7 +245,7 @@ describe("the document tabs (E8-2)", () => {
     await user.click(within(menu).getByRole("menuitemradio", { name: "Modern base theme" }));
     expect(setApplicationTheme).toHaveBeenCalledWith({ id: "app-1", themeId: "modern" });
     expect(screen.getByRole("button", { name: "Modern theme" })).toBeInTheDocument();
-    expect(screen.getByRole("switch", { name: "Sidebar layout" })).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "侧栏布局" })).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: "Cover letter" }));
     expect(screen.getByRole("button", { name: "Modern theme" })).toBeInTheDocument();
     await act(async () => answer({ ok: true, data: null }));
@@ -267,7 +267,7 @@ describe("the document tabs (E8-2)", () => {
         resume={{ units: demoResumeUnits(), theme: theme("modern") }}
       />,
     );
-    expect(screen.getByRole("switch", { name: "Sidebar layout" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("switch", { name: "侧栏布局" })).toHaveAttribute("aria-checked", "true");
     expect(within(screen.getByRole("article", { name: "Resume" })).getByText("Contact")).toBeInTheDocument();
   });
 
@@ -285,16 +285,16 @@ describe("the document tabs (E8-2)", () => {
   it("scores the tailored resume on request, and shows the score with its reasons (#370)", async () => {
     const user = userEvent.setup();
     const view = render(<ApplicationView {...props} />);
-    await user.click(screen.getByRole("button", { name: "Score" }));
+    await user.click(screen.getByRole("button", { name: "评分" }));
     expect(startScoringResume).toHaveBeenCalledWith({ id: props.application.id });
-    expect(screen.getByRole("button", { name: "Scoring…" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "正在评分…" })).toBeDisabled();
     view.unmount();
     const fit = { score: 82, reasons: ["Payments, as the posting asks"], redFlags: ["No Dutch"], scoredWith: "score-posting@2", scoredAt: "2026-11-08T12:00:00.000Z" };
     render(<ApplicationView {...props} resumeFit={fit} />);
     expect(screen.getByRole("img", { name: "Score 82 of 100" })).toBeInTheDocument();
     expect(screen.getByText("Good fit")).toBeInTheDocument();
     expect(screen.getByText("Payments, as the posting asks Watch out: No Dutch")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Score again" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "重新评分" })).toBeInTheDocument();
   });
 
   it("says so when a document is missing, and writes it on request (#367)", async () => {
@@ -310,7 +310,7 @@ describe("the document tabs (E8-2)", () => {
 describe("editing a unit (E8-3)", () => {
   it("gives every unit a focusable frame with its toolbar", () => {
     render(<ApplicationView {...props} />);
-    expect(screen.getByText("Hover a section to edit or regenerate it")).toBeInTheDocument();
+    expect(screen.getByText("将鼠标悬停在某个部分上可编辑或重新生成")).toBeInTheDocument();
     const frame = screen.getByRole("group", { name: "Summary" });
     expect(frame).toHaveAttribute("tabindex", "0");
     expect(frame).toHaveAttribute("data-unit", "summary");
@@ -326,10 +326,10 @@ describe("editing a unit (E8-3)", () => {
     expect(within(frame).getAllByRole("button").map((button) => button.textContent)).toEqual(["Edit", "Regenerate", "Ask AI", "Leave out"]);
     await user.click(within(frame).getByRole("button", { name: "Leave out" }));
     expect(leaveOutUnit).toHaveBeenCalledWith({ id: "app-1", unitId: "summary" });
-    expect(toast).toHaveBeenLastCalledWith("Left out: Summary.", { action: expect.objectContaining({ label: "Undo" }) });
+    expect(toast).toHaveBeenLastCalledWith("Left out: Summary.", { action: expect.objectContaining({ label: "撤销" }) });
     await act(async () => vi.mocked(toast).mock.lastCall?.[1]?.action?.onClick());
     expect(putBackTrimmed).toHaveBeenCalledWith({ id: "app-1", index: 2 });
-    expect(toast).toHaveBeenLastCalledWith("Put back.");
+    expect(toast).toHaveBeenLastCalledWith("已恢复。");
   });
 
   it("keeps a publication as written: Edit and Leave out, no Regenerate or Ask AI (#218)", () => {
@@ -361,7 +361,7 @@ describe("editing a unit (E8-3)", () => {
     expect(box).toHaveValue(summary.text);
     await user.clear(box);
     await user.type(box, "Calm tools for complex work.");
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(screen.getByRole("button", { name: "保存" }));
 
     expect(saveUnit).toHaveBeenCalledWith({
       id: "app-1",
@@ -408,7 +408,7 @@ describe("editing a unit (E8-3)", () => {
     // The save runs in a transition: wait for it to come back.
     await waitFor(() => expect(toast).toHaveBeenCalledWith("This part changed while you were editing it."));
     expect(screen.getByRole("textbox", { name: "Edit Summary" })).toHaveValue(`${summary.text} More.`);
-    await waitFor(() => expect(screen.getByRole("button", { name: "Save" })).toBeEnabled());
+    await waitFor(() => expect(screen.getByRole("button", { name: "保存" })).toBeEnabled());
   });
 
   it("glows for a moment after a save", async () => {
@@ -418,7 +418,7 @@ describe("editing a unit (E8-3)", () => {
       render(<ApplicationView {...props} />);
       const frame = screen.getByRole("group", { name: "Summary" });
       await user.click(within(frame).getByRole("button", { name: "Edit" }));
-      await user.click(screen.getByRole("button", { name: "Save" }));
+      await user.click(screen.getByRole("button", { name: "保存" }));
       expect(frame.className).toMatch(/flash/);
       act(() => vi.advanceTimersByTime(1700));
       expect(frame.className).not.toMatch(/flash/);
@@ -449,7 +449,7 @@ describe("regenerating a unit (E8-4)", () => {
 
     expect(startRegenerating).toHaveBeenCalledWith({ id: "app-1", document: "RESUME", unitId: "summary" });
     expect(frame).toHaveAttribute("aria-busy", "true");
-    expect(within(frame).getByText("Rewriting…")).toBeInTheDocument();
+    expect(within(frame).getByText("正在重写…")).toBeInTheDocument();
     expect(within(frame).queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
     expect(within(screen.getByRole("group", { name: "Skills" })).getByRole("button", { name: "Edit" })).toBeInTheDocument();
   });
@@ -464,7 +464,7 @@ describe("regenerating a unit (E8-4)", () => {
     expect(frame).not.toHaveAttribute("aria-busy");
     expect(router.refresh).toHaveBeenCalled();
     expect(frame.className).toMatch(/flash/);
-    expect(toast).toHaveBeenLastCalledWith("Rewrote the summary.", { action: expect.objectContaining({ label: "Undo" }) });
+    expect(toast).toHaveBeenLastCalledWith("Rewrote the summary.", { action: expect.objectContaining({ label: "撤销" }) });
 
     await act(async () => toastAction()?.onClick());
     expect(restoreUnit).toHaveBeenCalledWith({
@@ -496,7 +496,7 @@ describe("regenerating a unit (E8-4)", () => {
 
     expect(frame).not.toHaveAttribute("aria-busy");
     expect(frame).toHaveTextContent(summary.text);
-    expect(toast).toHaveBeenLastCalledWith("The AI server didn't answer in time.", { action: expect.objectContaining({ label: "Retry" }) });
+    expect(toast).toHaveBeenLastCalledWith("The AI server didn't answer in time.", { action: expect.objectContaining({ label: "重试" }) });
 
     await act(async () => toastAction()?.onClick());
     expect(retry).toHaveBeenCalledWith({ id: "job-1" });
@@ -506,7 +506,7 @@ describe("regenerating a unit (E8-4)", () => {
 
   it("picks up a rewrite that was running before a reload", () => {
     render(<ApplicationView {...props} rewriting={[{ jobId: "job-7", document: "COVER_LETTER", unitId: "paragraph:2" }]} initialTab="letter" />);
-    expect(screen.getByText("Rewriting…").closest("[data-unit]")).toHaveAttribute("data-unit", "paragraph:2");
+    expect(screen.getByText("正在重写…").closest("[data-unit]")).toHaveAttribute("data-unit", "paragraph:2");
   });
 
   it("points to Settings without an AI provider", async () => {
@@ -514,7 +514,7 @@ describe("regenerating a unit (E8-4)", () => {
     render(<ApplicationView {...props} aiReady={false} />);
     await user.click(within(screen.getByRole("group", { name: "Summary" })).getByRole("button", { name: "Regenerate" }));
     expect(startRegenerating).not.toHaveBeenCalled();
-    expect(toast).toHaveBeenLastCalledWith("That needs an AI provider. Choose one in Settings → AI provider.", {
+    expect(toast).toHaveBeenLastCalledWith("这需要 AI 服务。请在 设置 → AI 服务 中选择。", {
       action: expect.objectContaining({ label: "Open Settings" }),
     });
     toastAction()?.onClick();
@@ -533,7 +533,7 @@ describe("the Refine with AI panel (E8-5)", () => {
     undone: false,
   };
   const panel = () => screen.getByRole("complementary", { name: "Refine with AI" });
-  const input = () => screen.getByRole("textbox", { name: "Ask for a change" });
+  const input = () => screen.getByRole("textbox", { name: "请求修改" });
 
   it("shows the conversation, with the opening list and its footnote", () => {
     render(
@@ -542,9 +542,9 @@ describe("the Refine with AI panel (E8-5)", () => {
         messages={[opening, { id: "m2", role: "USER", text: "Shorter please", targetUnit: "Summary", opening: false, canUndo: false, undone: false }]}
       />,
     );
-    const log = within(panel()).getByRole("log", { name: "Conversation" });
+    const log = within(panel()).getByRole("log", { name: "沟通记录" });
     expect(within(log).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Rewrote your summary", "Wrote a warm cover letter"]);
-    expect(within(log).getByText("Nothing invented: every line comes from your profile.")).toHaveClass("text-muted");
+    expect(within(log).getByText("没有编造：每一行都来自你的档案。")).toHaveClass("text-muted");
     expect(within(log).getByText("About: Summary")).toBeInTheDocument();
   });
 
@@ -552,20 +552,20 @@ describe("the Refine with AI panel (E8-5)", () => {
     const user = userEvent.setup();
     render(<ApplicationView {...props} />);
     expect(within(panel()).getByText(/^Ask for changes to your tailored resume/)).toBeInTheDocument();
-    expect(within(panel()).getByRole("button", { name: "Make the summary shorter" })).toBeInTheDocument();
+    expect(within(panel()).getByRole("button", { name: "让简介更短" })).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: "Cover letter" }));
     expect(within(panel()).getByText(/^Ask for changes to your cover letter/)).toBeInTheDocument();
-    expect(within(panel()).getByRole("button", { name: "Make it more formal" })).toBeInTheDocument();
+    expect(within(panel()).getByRole("button", { name: "让它更正式" })).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: /Job posting/ }));
-    expect(within(panel()).getByText("Switch to the resume, cover letter or email to make changes.")).toBeInTheDocument();
+    expect(within(panel()).getByText("切换到简历、求职信或邮件标签进行修改。")).toBeInTheDocument();
     expect(within(panel()).queryByRole("button", { name: /Make/ })).not.toBeInTheDocument();
   });
 
   it("sends a suggestion about the document on screen, then thinks", async () => {
     const user = userEvent.setup();
     render(<ApplicationView {...props} />);
-    await user.click(screen.getByRole("button", { name: "Make the summary shorter" }));
-    expect(sendMessage).toHaveBeenCalledWith({ id: "app-1", text: "Make the summary shorter", viewing: "RESUME", target: null });
+    await user.click(screen.getByRole("button", { name: "让简介更短" }));
+    expect(sendMessage).toHaveBeenCalledWith({ id: "app-1", text: "让简介更短", viewing: "RESUME", target: null });
     expect(within(panel()).getByText("Thinking…")).toBeInTheDocument();
   });
 
@@ -602,7 +602,7 @@ describe("the Refine with AI panel (E8-5)", () => {
     render(<ApplicationView {...props} />);
     await user.click(within(screen.getByRole("group", { name: "Summary" })).getByRole("button", { name: "Ask AI" }));
     await user.click(screen.getByRole("button", { name: "Stop asking about the summary" }));
-    expect(input()).toHaveAttribute("placeholder", "Ask for a change, e.g. “sound more confident”");
+    expect(input()).toHaveAttribute("placeholder", "提出修改，例如“语气更自信一些”");
   });
 
   it("shows the reply's edits, switching to the document they're on", async () => {
@@ -631,7 +631,7 @@ describe("the Refine with AI panel (E8-5)", () => {
     render(<ApplicationView {...props} />);
     await user.type(input(), "Shorter{Enter}");
     report({ id: "reply-1", type: "refine", status: "FAILED", error: "The AI server didn't answer in time." });
-    expect(toast).toHaveBeenLastCalledWith("The AI server didn't answer in time.", { action: expect.objectContaining({ label: "Retry" }) });
+    expect(toast).toHaveBeenLastCalledWith("The AI server didn't answer in time.", { action: expect.objectContaining({ label: "重试" }) });
     await act(async () => vi.mocked(toast).mock.lastCall?.[1]?.action?.onClick());
     expect(retry).toHaveBeenCalledWith({ id: "reply-1" });
     expect(within(panel()).getByText("Thinking…")).toBeInTheDocument();
@@ -670,7 +670,7 @@ describe("undoing an AI change (E8-6)", () => {
     undone: false,
     ...extra,
   });
-  const log = () => screen.getByRole("log", { name: "Conversation" });
+  const log = () => screen.getByRole("log", { name: "沟通记录" });
 
   it("offers Undo under a reply that changed something", () => {
     render(
@@ -679,13 +679,13 @@ describe("undoing an AI change (E8-6)", () => {
         messages={[replyWith({}), replyWith({ id: "m4", text: "Your profile doesn't mention that.", canUndo: false })]}
       />,
     );
-    expect(within(log()).getAllByRole("button", { name: "Undo" })).toHaveLength(1);
+    expect(within(log()).getAllByRole("button", { name: "撤销" })).toHaveLength(1);
   });
 
   it("puts the change back, marks the units and says Undone", async () => {
     const user = userEvent.setup();
     render(<ApplicationView {...props} messages={[replyWith({})]} />);
-    await user.click(within(log()).getByRole("button", { name: "Undo" }));
+    await user.click(within(log()).getByRole("button", { name: "撤销" }));
     expect(undoMessage).toHaveBeenCalledWith({ id: "app-1", messageId: "m3" });
     expect(screen.getByRole("group", { name: "Summary" }).className).toMatch(/flash/);
   });
@@ -693,7 +693,7 @@ describe("undoing an AI change (E8-6)", () => {
   it("stays Undone after a reload", () => {
     render(<ApplicationView {...props} messages={[replyWith({ undone: true })]} />);
     expect(within(log()).getByText("Undone")).toBeInTheDocument();
-    expect(within(log()).queryByRole("button", { name: "Undo" })).not.toBeInTheDocument();
+    expect(within(log()).queryByRole("button", { name: "撤销" })).not.toBeInTheDocument();
   });
 
   it("explains when it can't undo", async () => {
@@ -701,10 +701,10 @@ describe("undoing an AI change (E8-6)", () => {
     const why = "You've changed the summary since, so undoing this would overwrite that. Edit it by hand instead.";
     vi.mocked(undoMessage).mockResolvedValueOnce({ ok: false, error: why });
     render(<ApplicationView {...props} messages={[replyWith({})]} />);
-    await user.click(within(log()).getByRole("button", { name: "Undo" }));
+    await user.click(within(log()).getByRole("button", { name: "撤销" }));
     await waitFor(() => expect(toast).toHaveBeenCalledWith(why));
     // Back once the action has finished.
-    expect(await within(log()).findByRole("button", { name: "Undo" })).toBeInTheDocument();
+    expect(await within(log()).findByRole("button", { name: "撤销" })).toBeInTheDocument();
   });
 });
 
@@ -783,7 +783,7 @@ describe("notes and activity (E8-9)", () => {
     { kind: "created" as const, id: "created" as const, date: "28 Sep" },
   ];
   const open = () => render(<ApplicationView {...props} activity={activity} initialTab="notes" />);
-  const timeline = () => screen.getByRole("list", { name: "Notes and activity" });
+  const timeline = () => screen.getByRole("list", { name: "备注与动态" });
 
   beforeEach(() => {
     vi.mocked(addNote).mockClear();
@@ -795,7 +795,7 @@ describe("notes and activity (E8-9)", () => {
   it("has a Notes tab with the number of notes", () => {
     open();
     expect(screen.getByRole("tab", { name: "Notes · 2" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByText("Private and never sent to the AI")).toBeInTheDocument();
+    expect(screen.getByText("私密内容，绝不发送给 AI")).toBeInTheDocument();
   });
 
   it("shows notes and status changes in one timeline, newest first", () => {
@@ -823,10 +823,10 @@ describe("notes and activity (E8-9)", () => {
     const user = userEvent.setup();
     open();
     await user.click(screen.getByRole("button", { name: "Edit the note from 1 Oct" }));
-    const box = screen.getByRole("textbox", { name: "Edit note" });
+    const box = screen.getByRole("textbox", { name: "编辑备注" });
     expect(box).toHaveFocus();
     await user.type(box, " And a follow-up.");
-    await user.click(within(timeline()).getByRole("button", { name: "Save" }));
+    await user.click(within(timeline()).getByRole("button", { name: "保存" }));
     expect(updateNote).toHaveBeenCalledWith({ id: "app-1", noteId: "n2", body: "Sent a thank-you. And a follow-up." });
   });
 
@@ -835,7 +835,7 @@ describe("notes and activity (E8-9)", () => {
     open();
     await user.click(screen.getByRole("button", { name: "Delete the note from 3 Oct" }));
     expect(deleteNote).toHaveBeenCalledWith({ id: "app-1", noteId: "n1" });
-    expect(toast).toHaveBeenLastCalledWith("Note deleted.", { action: expect.objectContaining({ label: "Undo" }) });
+    expect(toast).toHaveBeenLastCalledWith("备注已删除。", { action: expect.objectContaining({ label: "撤销" }) });
     await act(async () => vi.mocked(toast).mock.lastCall?.[1]?.action?.onClick());
     expect(restoreNote).toHaveBeenCalledWith({
       id: "app-1",
@@ -847,7 +847,7 @@ describe("notes and activity (E8-9)", () => {
 
   it("keeps the refine panel to the documents", () => {
     open();
-    expect(within(screen.getByRole("complementary", { name: "Refine with AI" })).getByText("Switch to the resume, cover letter or email to make changes.")).toBeInTheDocument();
+    expect(within(screen.getByRole("complementary", { name: "Refine with AI" })).getByText("切换到简历、求职信或邮件标签进行修改。")).toBeInTheDocument();
   });
 });
 
@@ -863,7 +863,7 @@ describe("one-page trimming on the Resume tab (E10-10)", () => {
     expect(note).toHaveTextContent("Left out to fit the page limit:Studio Brik rolePut back1 bullet from the Fieldnote rolePut back");
     await user.click(within(note).getByRole("button", { name: "Put back 1 bullet from the Fieldnote role" }));
     expect(putBackTrimmed).toHaveBeenCalledWith({ id: "app-1", index: 1 });
-    expect(toast).toHaveBeenLastCalledWith("Put back.");
+    expect(toast).toHaveBeenLastCalledWith("已恢复。");
   });
 
   it("lists parts left out by hand with them, and says which the page limit left out (#217)", async () => {
@@ -877,7 +877,7 @@ describe("one-page trimming on the Resume tab (E10-10)", () => {
     expect(note).toHaveTextContent("Left out of this resume:Studio Brik role · to fit the page limitPut backLanguagesPut back");
     await user.click(within(note).getByRole("button", { name: "Put back the Languages" }));
     expect(putBackTrimmed).toHaveBeenCalledWith({ id: "app-1", index: 1 });
-    expect(toast).toHaveBeenLastCalledWith("Put back.");
+    expect(toast).toHaveBeenLastCalledWith("已恢复。");
   });
 
   it("says nothing when nothing was left out", () => {
@@ -904,8 +904,8 @@ describe("version history (E8-10)", () => {
     const list = await screen.findByRole("list", { name: "Versions" });
     const items = within(list).getAllByRole("listitem");
     expect(items[0]).toHaveTextContent("Changed from the chat: “Make it shorter”");
-    expect(items[0]).toHaveTextContent("· the newest");
-    expect(items[1]).toHaveTextContent("Written by the AI");
+    expect(items[0]).toHaveTextContent("· 最新");
+    expect(items[1]).toHaveTextContent("由 AI 撰写");
   });
 
   it("shows an earlier version in place, restores it, or goes back", async () => {
@@ -939,7 +939,7 @@ describe("version history (E8-10)", () => {
 describe("the Email tab", () => {
   const email = [
     { id: "to", label: "Recipient", text: "John Doe <john@example.com>" },
-    { id: "subject", label: "Subject", text: "Application: Senior Product Designer, Jane Doe" },
+    { id: "主题", label: "主题", text: "Application: Senior Product Designer, Jane Doe" },
     { id: "body", label: "Message", text: "Dear John,\n\nI'd love to bring calm to Ledgerly's payments.\n\nWarm regards,\nJane Doe" },
   ];
   const toastAction = () => vi.mocked(toast).mock.lastCall?.[1]?.action;
@@ -957,9 +957,9 @@ describe("the Email tab", () => {
     // The first email just appears.
     expect(toast).not.toHaveBeenCalled();
     rerender(<ApplicationView {...props} initialTab="email" email={email} />);
-    const article = screen.getByRole("article", { name: "Email" });
+    const article = screen.getByRole("article", { name: "邮件" });
     expect(within(article).getByRole("group", { name: "Recipient" })).toHaveTextContent("John Doe <john@example.com>");
-    expect(within(article).getByRole("group", { name: "Subject" })).toHaveTextContent("Application: Senior Product Designer, Jane Doe");
+    expect(within(article).getByRole("group", { name: "主题" })).toHaveTextContent("Application: Senior Product Designer, Jane Doe");
     expect(within(article).getByRole("group", { name: "Message" })).toHaveTextContent("I'd love to bring calm to Ledgerly's payments.");
   });
 
@@ -968,7 +968,7 @@ describe("the Email tab", () => {
     render(<ApplicationView {...props} initialTab="email" aiReady={false} />);
     await user.click(screen.getByRole("button", { name: "Write the email" }));
     expect(startWritingEmail).not.toHaveBeenCalled();
-    expect(toast).toHaveBeenLastCalledWith("That needs an AI provider. Choose one in Settings → AI provider.", {
+    expect(toast).toHaveBeenLastCalledWith("这需要 AI 服务。请在 设置 → AI 服务 中选择。", {
       action: expect.objectContaining({ label: "Open Settings" }),
     });
   });
@@ -1012,7 +1012,7 @@ describe("the Email tab", () => {
     expect(recipient).toHaveTextContent("The posting doesn't give an address. Edit to add one.");
     expect(within(recipient).getAllByRole("button").map((button) => button.textContent)).toEqual(["Edit"]);
     expect(screen.queryByRole("button", { name: "Copy the recipient" })).not.toBeInTheDocument();
-    expect(within(screen.getByRole("group", { name: "Subject" })).getAllByRole("button").map((button) => button.textContent)).toEqual([
+    expect(within(screen.getByRole("group", { name: "主题" })).getAllByRole("button").map((button) => button.textContent)).toEqual([
       "Edit",
       "Regenerate",
       "Ask AI",
@@ -1022,16 +1022,16 @@ describe("the Email tab", () => {
   it("rewrites it, with Undo on the toast", async () => {
     const user = userEvent.setup();
     render(<ApplicationView {...props} initialTab="email" email={email} />);
-    await user.click(screen.getByRole("button", { name: "Rewrite" }));
+    await user.click(screen.getByRole("button", { name: "重写" }));
     expect(startWritingEmail).toHaveBeenCalledWith({ id: "app-1" });
-    expect(screen.getByRole("article", { name: "Email" })).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("article", { name: "邮件" })).toHaveAttribute("aria-busy", "true");
 
     report({ id: "email-1", type: "write-email", status: "DONE", result: { units: email, previous: email } });
     expect(screen.getByRole("group", { name: "Message" }).className).toMatch(/flash/);
-    expect(toast).toHaveBeenLastCalledWith("Rewrote the email.", { action: expect.objectContaining({ label: "Undo" }) });
+    expect(toast).toHaveBeenLastCalledWith("已重写邮件。", { action: expect.objectContaining({ label: "撤销" }) });
     await act(async () => toastAction()?.onClick());
     expect(undoEmailRewrite).toHaveBeenCalledWith({ id: "app-1", jobId: "email-1" });
-    expect(toast).toHaveBeenLastCalledWith("Put the email back.");
+    expect(toast).toHaveBeenLastCalledWith("已恢复邮件。");
   });
 
   it("offers Retry when writing fails", async () => {
@@ -1040,7 +1040,7 @@ describe("the Email tab", () => {
     await user.click(screen.getByRole("button", { name: "Write the email" }));
     report({ id: "email-1", type: "write-email", status: "FAILED", error: "The AI server didn't answer in time." });
     expect(screen.getByRole("button", { name: "Write the email" })).toBeInTheDocument();
-    expect(toast).toHaveBeenLastCalledWith("The AI server didn't answer in time.", { action: expect.objectContaining({ label: "Retry" }) });
+    expect(toast).toHaveBeenLastCalledWith("The AI server didn't answer in time.", { action: expect.objectContaining({ label: "重试" }) });
     await act(async () => toastAction()?.onClick());
     expect(retry).toHaveBeenCalledWith({ id: "email-1" });
     expect(screen.getByRole("button", { name: "Writing the email…" })).toBeInTheDocument();
@@ -1049,21 +1049,21 @@ describe("the Email tab", () => {
   it("refines the email from the chat once there is one", async () => {
     const user = userEvent.setup();
     const { unmount } = render(<ApplicationView {...props} initialTab="email" />);
-    expect(within(panel()).queryByRole("button", { name: "Shorter, under 100 words" })).not.toBeInTheDocument();
+    expect(within(panel()).queryByRole("button", { name: "更短，100 字以内" })).not.toBeInTheDocument();
     unmount();
 
     render(<ApplicationView {...props} initialTab="email" email={email} />);
     expect(within(panel()).getByText(/^Ask for changes to your email/)).toBeInTheDocument();
-    await user.click(within(panel()).getByRole("button", { name: "Shorter, under 100 words" }));
-    expect(sendMessage).toHaveBeenCalledWith({ id: "app-1", text: "Shorter, under 100 words", viewing: "EMAIL", target: null });
+    await user.click(within(panel()).getByRole("button", { name: "更短，100 字以内" }));
+    expect(sendMessage).toHaveBeenCalledWith({ id: "app-1", text: "更短，100 字以内", viewing: "EMAIL", target: null });
   });
 
   it("switches to the email when a reply changed it", async () => {
     const user = userEvent.setup();
     render(<ApplicationView {...props} email={email} />);
-    await user.type(screen.getByRole("textbox", { name: "Ask for a change" }), "Make the email shorter{Enter}");
+    await user.type(screen.getByRole("textbox", { name: "请求修改" }), "Make the email shorter{Enter}");
     report({ id: "reply-1", type: "refine", status: "DONE", result: { messageId: "m9", edited: [{ document: "EMAIL", unitId: "body" }] } });
-    expect(screen.getByRole("tab", { name: "Email" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "邮件" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("group", { name: "Message" }).className).toMatch(/flash/);
   });
 

@@ -44,7 +44,7 @@ const REGIONS: { name: string; words?: RegExp; caps?: RegExp; codes: string[] }[
   { name: "Asia", words: /\basian?\b/i, codes: ASIA },
   { name: "the Middle East", words: /\bmiddle\s+east\b|\bgulf\b/i, caps: /\b(?:MENA|GCC)\b/, codes: [...MIDDLE_EAST, ...NORTH_AFRICA] },
   { name: "Africa", words: /\bafrican?\b/i, codes: AFRICA },
-  { name: "Australia and New Zealand", words: /\b(?:oceania|australasia)\b/i, caps: /\b(?:ANZ|AEST|AEDT|NZST)\b/, codes: OCEANIA },
+  { name: "澳大利亚和新西兰", words: /\b(?:oceania|australasia)\b/i, caps: /\b(?:ANZ|AEST|AEDT|NZST)\b/, codes: OCEANIA },
   { name: "India", caps: /\bIST\b/, codes: ["in"] },
 ];
 

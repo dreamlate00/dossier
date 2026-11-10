@@ -35,8 +35,8 @@ import { loadSettings } from "@/lib/settings-data";
 import { THEME_FIELDS } from "@/lib/theme-data";
 import { cleanUnitText, isPublicationUnit, isVerbatimUnit, unitName } from "@/lib/unit-text";
 
-const GONE = "That application no longer exists.";
-const PART_GONE = "That part of the document no longer exists. Reload the page to see what's there now.";
+const GONE = "该申请已不存在。";
+const PART_GONE = "文档的这一部分已不存在。请刷新页面查看当前内容。";
 
 const refresh = (id: string) => revalidatePath(`/applications/${id}`);
 
@@ -179,7 +179,7 @@ export const undoUpdateFromProfile = action(
  */
 export const setApplicationTheme = action(z.object({ id: z.string().min(1), themeId: z.string().min(1) }), async ({ id, themeId }) => {
   if (!(await prisma.theme.count({ where: { id: themeId } }))) {
-    throw new ActionError("That theme doesn't exist anymore. Reload the page to see your themes.");
+    throw new ActionError("该主题已不存在。请刷新页面查看你的主题。");
   }
   const application = await prisma.application.findUnique({ where: { id }, select: { frozen: true } });
   if (!application) throw new ActionError(GONE);
@@ -211,11 +211,11 @@ export const setInterviewDate = action(
     refresh(id);
     try {
       const { inCalendar } = await syncInterviewToCalendar(id);
-      if (inCalendar) toast(at ? "Interview date saved, in your calendar too." : "Interview date removed, from your calendar too.");
-      else toast(at ? "Interview date saved. It'll show on your dashboard." : "Interview date removed.");
+      if (inCalendar) toast(at ? "面试日期已保存，也已写入你的日历。" : "面试日期已删除，也已从你的日历中移除。");
+      else toast(at ? "面试日期已保存。它会显示在总览中。" : "面试日期已删除。");
     } catch (error) {
       if (!(error instanceof GoogleError)) throw error;
-      toast(`${at ? "Interview date saved" : "Interview date removed"}, but your calendar wasn't changed: ${error.message}`);
+      toast(`${at ? "面试日期已保存" : "面试日期已删除"}，但你的日历未更改：${error.message}`);
     }
     return null;
   },
@@ -239,7 +239,7 @@ export const saveUnit = action(
     const clean = cleanUnitText(unitId, text);
     // The email's recipient may be left empty, for the mail app to fill in.
     if (!clean && !(document === DocumentKind.EMAIL && unitId === "to")) {
-      throw new ActionError("Write something first, or cancel to keep it as it was.");
+      throw new ActionError("请先写点内容，或取消以保持原样。");
     }
 
     await updateDocuments(id, async (documents) => {
@@ -252,7 +252,7 @@ export const saveUnit = action(
       }
       if (!unit) throw new ActionError(PART_GONE);
       if (unit.text !== expected) {
-        throw new ActionError("This part changed while you were editing it. Copy your text, cancel, and edit the new version.");
+        throw new ActionError("这一部分在你编辑时已被更改。请复制你的文字，取消后再编辑新版本。");
       }
       unit.text = clean;
       delete unit.unverified;
@@ -278,7 +278,7 @@ export const startRegenerating = action(
     const frame = document === DocumentKind.COVER_LETTER && isFrameUnit(unitId);
     // The sender, date and signature come from the profile and the day, not the AI (E8-11).
     if ((frame && !WRITTEN_FRAME_UNITS.has(unitId)) || (document === DocumentKind.EMAIL && !WRITTEN_EMAIL_UNITS.has(unitId))) {
-      throw new ActionError("This part isn't written by the AI. Edit it instead.");
+      throw new ActionError("这一部分不是由 AI 撰写的。请直接编辑。");
     }
     // A certification or publication is the user's own (#293, #218).
     if (document === DocumentKind.RESUME && isVerbatimUnit(unitId)) {
@@ -329,7 +329,7 @@ export const restoreUnit = action(
 );
 
 /** The answer on the Job posting tab, where there's nothing to change. */
-const POSTING_REPLY = "I can change the resume, the cover letter or the email. Switch to one of them, or hover a section and pick “Ask AI”.";
+const POSTING_REPLY = "我可以修改简历、求职信或邮件。请切换到其中一个，或把鼠标移到某个部分上并选择「询问 AI」。";
 
 /**
  * Sends a message from the Refine with AI panel (E8-5): saves it and starts
@@ -339,7 +339,7 @@ const POSTING_REPLY = "I can change the resume, the cover letter or the email. S
 export const sendMessage = action(
   z.object({
     id: z.string().min(1),
-    text: z.string().trim().min(1, "Write what should change first.").max(2000),
+    text: z.string().trim().min(1, "请先写明要修改什么。").max(2000),
     /** The document on screen; null on the Job posting and Notes tabs, and on the Email tab before there's an email. */
     viewing: z.enum(DocumentKind).nullable(),
     /** The unit picked with "Ask AI". */
@@ -360,7 +360,7 @@ export const sendMessage = action(
       return { jobId: null };
     }
 
-    if (!(await isAiConfigured())) throw new ActionError("That needs an AI provider. Choose one in Settings → AI provider.");
+    if (!(await isAiConfigured())) throw new ActionError("这需要 AI 服务。请在 设置 → AI 服务 中选择。");
     if ((await findUnfinishedJobs(refineJobKey(id))).length > 0) {
       throw new ActionError("I'm still working on your last message. Send this one when I'm done.");
     }
@@ -433,7 +433,7 @@ export const addMatchSkill = action(z.object({ id: z.string().min(1), index: z.n
   const item = match.success ? match.data.items[index] : undefined;
   const requirement = extracted.success ? extracted.data.requirements[index] : undefined;
   if (!match.success || !item || item.result !== "gap" || requirement?.kind !== "skill" || !requirement.skill) {
-    throw new ActionError("That requirement can't be added to your profile. Reload the page to see what's there now.");
+    throw new ActionError("该要求无法添加到你的档案。请刷新页面查看当前内容。");
   }
 
   const { skill } = await findOrCreateSkill(requirement.skill.trim());
@@ -446,7 +446,7 @@ export const addMatchSkill = action(z.object({ id: z.string().min(1), index: z.n
 // Private notes (E8-9, APP-14). They stay on this server and never go into
 // a prompt: no AI task reads the Note table.
 
-const noteBody = z.string().trim().min(1, "Write something first.").max(5000);
+const noteBody = z.string().trim().min(1, "请先填写内容。").max(5000);
 
 export const addNote = action(z.object({ id: z.string().min(1), body: noteBody }), async ({ id, body }) => {
   if (!(await prisma.application.count({ where: { id } }))) throw new ActionError(GONE);
@@ -455,7 +455,7 @@ export const addNote = action(z.object({ id: z.string().min(1), body: noteBody }
   return null;
 });
 
-const NOTE_GONE = "That note no longer exists.";
+const NOTE_GONE = "该备注已不存在。";
 
 export const updateNote = action(
   z.object({ id: z.string().min(1), noteId: z.string().min(1), body: noteBody }),
@@ -541,7 +541,7 @@ export const putBackTrimmed = action(z.object({ id: z.string().min(1), index: z.
 
 // ─── Versions (E8-10, APP-13) ────────────────────────────────────────────────
 
-const VERSION_GONE = "That version no longer exists. Open the history again to see what's there.";
+const VERSION_GONE = "该版本已不存在。请重新打开历史记录查看当前内容。";
 
 /** A document's versions, newest first, without their units. */
 export const listVersions = action(z.object({ id: z.string().min(1), document: z.enum(DocumentKind) }), async ({ id, document }) => {
@@ -608,7 +608,7 @@ export const restoreVersion = action(z.object({ id: z.string().min(1), versionId
       data: { trimmed: stillLeftOut.length > 0 ? stillLeftOut : Prisma.DbNull },
     });
   }
-  toast(`Restored the ${DOCUMENT_LABELS[kind].toLowerCase()} as it was then. The version you had is in the history too.`);
+  toast(`已恢复当时的${DOCUMENT_LABELS[kind]}。你刚才的版本也保留在历史记录中。`);
   refresh(id);
   return null;
 });
@@ -626,7 +626,7 @@ export const startWritingDocument = action(
     const application = await prisma.application.findUnique({ where: { id }, select: { documents: { select: { kind: true } } } });
     if (!application) throw new ActionError(GONE);
     if (application.documents.some((document) => document.kind === kind)) throw new ActionError("It's been written already. Reload the page to see it.");
-    if (!(await isAiConfigured())) throw new ActionError("That needs an AI provider. Choose one in Settings → AI provider.");
+    if (!(await isAiConfigured())) throw new ActionError("这需要 AI 服务。请在 设置 → AI 服务 中选择。");
     const key = writeDocumentJobKey(id, kind);
     const [running] = await findUnfinishedJobs(key);
     return running?.id ?? startJob(writeDocumentJob, { applicationId: id, kind }, { key, applicationId: id });
@@ -638,7 +638,7 @@ export const startWritingDocument = action(
 /** "Score" and "Score again" on the Resume tab: scores the tailored resume in the background and returns the job's id. */
 export const startScoringResume = action(z.object({ id: z.string().min(1) }), async ({ id }) => {
   const resume = await prisma.document.findUnique({ where: { applicationId_kind: { applicationId: id, kind: DocumentKind.RESUME } }, select: { id: true } });
-  if (!resume) throw new ActionError((await prisma.application.count({ where: { id } })) ? "Write the tailored resume first." : GONE);
+  if (!resume) throw new ActionError((await prisma.application.count({ where: { id } })) ? "请先撰写定制简历。" : GONE);
   const problem = await scoringProblem();
   if (problem) throw new ActionError(problem);
   const key = scoreResumeJobKey(id);
@@ -655,7 +655,7 @@ export const startScoringResume = action(z.object({ id: z.string().min(1) }), as
  */
 export const startWritingEmail = action(z.object({ id: z.string().min(1) }), async ({ id }) => {
   if (!(await prisma.application.count({ where: { id } }))) throw new ActionError(GONE);
-  if (!(await isAiConfigured())) throw new ActionError("That needs an AI provider. Choose one in Settings → AI provider.");
+  if (!(await isAiConfigured())) throw new ActionError("这需要 AI 服务。请在 设置 → AI 服务 中选择。");
   const [running] = await findUnfinishedJobs(emailJobKey(id));
   return running?.id ?? startJob(writeEmailJob, { applicationId: id }, { key: emailJobKey(id), applicationId: id });
 });
@@ -675,7 +675,7 @@ export const undoEmailRewrite = action(z.object({ id: z.string().min(1), jobId: 
     const current = documents[DocumentKind.EMAIL];
     if (!current) throw new ActionError(PART_GONE);
     if (!same(current, result.data.units)) {
-      throw new ActionError("The email has changed since, so this can't be undone. Earlier versions are in its history.");
+      throw new ActionError("邮件此后已更改，因此无法撤销。更早的版本在历史记录中。");
     }
     documents[DocumentKind.EMAIL] = previous;
   }, { version: { cause: VersionCause.UNDONE } });

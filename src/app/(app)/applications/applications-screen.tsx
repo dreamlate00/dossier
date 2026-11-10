@@ -33,8 +33,8 @@ export type ApplicationsScreenProps = {
 };
 
 const HINTS: Record<View, string> = {
-  board: "Drag a card to reorder it or change its status",
-  table: "Click a row to open it",
+  board: "拖动卡片可调整顺序或更改状态",
+  table: "点击一行打开详情",
 };
 
 /** How long typing pauses before the search runs. */
@@ -113,22 +113,22 @@ export function ApplicationsScreen({ params, rows, counts, summary, empty, archi
   return (
     <div className={cn("flex flex-col", board ? "h-panel min-h-[520px]" : "flex-1")}>
       <PageHeader
-        title="Applications"
+        title="申请"
         description={summary}
         actions={
           <>
             <SegmentedControl<View>
-              aria-label="View"
+              aria-label="视图"
               size="sm"
               options={[
-                { value: "board", label: "Board" },
-                { value: "table", label: "Table" },
+                { value: "board", label: "看板" },
+                { value: "table", label: "表格" },
               ]}
               value={params.view}
               onValueChange={(view) => go({ view })}
             />
             <Link href="/new?fresh=1" className={buttonClassName("primary", "md", "hover:text-on-primary")}>
-              + New application
+              + 新建申请
             </Link>
           </>
         }
@@ -141,14 +141,14 @@ export function ApplicationsScreen({ params, rows, counts, summary, empty, archi
           <div className="flex flex-wrap items-center gap-3 px-10 pb-[18px]">
             <input
               type="search"
-              aria-label="Search applications"
-              placeholder="Search company or role"
+              aria-label="搜索申请"
+              placeholder="搜索公司或职位"
               value={query}
               onChange={(event) => search(event.target.value)}
               onKeyDown={(event) => event.key === "Enter" && go({ q: query.trim() }, { replace: true })}
               className="min-w-[180px] flex-[0_1_300px] rounded-control border border-line-input bg-input px-3 py-2.5 text-sm placeholder:text-muted focus-visible:border-primary focus-visible:outline-offset-0"
             />
-            <div role="group" aria-label="Show" className="flex flex-wrap gap-1.5">
+            <div role="group" aria-label="显示" className="flex flex-wrap gap-1.5">
               {FILTERS.map(({ value, label }) => (
                 <button
                   key={value}
@@ -172,7 +172,7 @@ export function ApplicationsScreen({ params, rows, counts, summary, empty, archi
                 onClick={() => go({ archived: !params.archived })}
                 className="rounded-control px-1 py-2 text-control text-muted underline-offset-3 hover:text-ink aria-pressed:text-ink aria-pressed:underline"
               >
-                Show archived{" "}
+                显示已归档{" "}
                 <span className="text-xs opacity-65">{archivedCount}</span>
               </button>
             )}
@@ -181,7 +181,7 @@ export function ApplicationsScreen({ params, rows, counts, summary, empty, archi
 
           <div className={cn("flex min-h-0 flex-1 flex-col motion-safe:transition-opacity", pending && "opacity-60")} aria-busy={pending || undefined}>
             {rows.length === 0 ? (
-              <Nothing>{params.q ? `No applications match “${params.q}”.` : "Nothing in this view yet."}</Nothing>
+              <Nothing>{params.q ? `没有匹配“${params.q}”的申请。` : "这个视图里还没有内容。"}</Nothing>
             ) : board ? (
               <Board rows={shown} statuses={statusesIn(params.filter)} onMove={move} onReorder={reorder} />
             ) : (
@@ -205,17 +205,16 @@ function Nothing({ children }: { children: ReactNode }) {
 function FirstApplication() {
   return (
     <div className="mx-10 mb-16 flex max-w-[640px] flex-col items-start gap-3 rounded-panel border border-line-card bg-card px-7 py-7">
-      <h2 className="font-serif text-section">Your first application</h2>
+      <h2 className="font-serif text-section">你的第一份申请</h2>
       <p className="text-sm text-muted">
-        Paste a job posting and I&apos;ll read it, check it against your profile and draft a tailored resume and cover letter. Your
-        profile is what everything is built from, so it&apos;s worth filling in first.
+        粘贴一份招聘信息，我会阅读它、对照你的档案匹配，并起草定制简历和求职信。个人档案是所有内容的来源，建议先填写完整。
       </p>
       <div className="flex flex-wrap items-center gap-4 pt-1">
         <Link href="/new?fresh=1" className={buttonClassName("primary", "md", "hover:text-on-primary")}>
-          + New application
+          + 新建申请
         </Link>
         <Link href="/profile" className="text-sm text-muted underline underline-offset-2 hover:text-ink">
-          Fill in your profile
+          填写个人档案
         </Link>
       </div>
     </div>

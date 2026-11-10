@@ -66,7 +66,7 @@ export class AnthropicProvider extends BaseProvider {
   }
 
   protected async chat(call: ChatCall): Promise<ChatAnswer> {
-    if (!this.client) throw AiError.config("Add your Anthropic API key in Settings → AI provider first.");
+    if (!this.client) throw AiError.config("请先在 设置 → AI 服务 中添加 Anthropic API 密钥。");
     const effort = call.effort && (await this.effortLevels(this.client, call.model, call.signal)).has(call.effort) ? call.effort : undefined;
     const schemaKey = call.json ? `${this.baseURL} ${call.model} ${call.json.name}` : "";
     if (!call.json || promptSchemas.has(schemaKey)) return this.send(this.client, call, effort, false);
@@ -96,7 +96,7 @@ export class AnthropicProvider extends BaseProvider {
     // A gateway may leave the usage out.
     call.used(tokensOf(message.usage as Partial<Anthropic.Usage> | undefined));
     if (message.stop_reason === "refusal") {
-      throw new AiError("provider", "The model declined to answer this one. Try rewording it, or try again.", "refusal");
+      throw new AiError("provider", "模型拒绝回答这个问题。请换个说法，或重试。", "refusal");
     }
     return {
       text: message.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join(""),

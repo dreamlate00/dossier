@@ -29,8 +29,8 @@ describe("resolveScoringConfig (#274)", () => {
 describe("jevKey and scoringView", () => {
   it("gives the key, or says what's missing", () => {
     expect(jevKey({ key: "ts", keyState: "set" })).toEqual({ key: "ts", problem: null });
-    expect(jevKey({ key: null, keyState: "none" })).toEqual({ key: null, problem: "Enter your TypeSafe key in Settings → Scoring first." });
-    expect(jevKey({ key: null, keyState: "unreadable" })).toEqual({ key: null, problem: "Your saved TypeSafe key can't be read. Enter it again in Settings → Scoring." });
+    expect(jevKey({ key: null, keyState: "none" })).toEqual({ key: null, problem: "请先在 设置 → 评分 中输入 TypeSafe 密钥。" });
+    expect(jevKey({ key: null, keyState: "unreadable" })).toEqual({ key: null, problem: "保存的 TypeSafe 密钥无法读取。请在 设置 → 评分 中重新输入。" });
   });
 
   it("never shows the key", () => {

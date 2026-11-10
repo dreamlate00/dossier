@@ -47,25 +47,25 @@ describe("InboxScreen (E15-3)", () => {
   it("lists replies waiting, unmatched mail and updates", async () => {
     const user = userEvent.setup();
     render(<InboxScreen inbox={inbox} connected configured lastSync={new Date("2026-10-18T10:00:00Z")} problem={null} aiReady timeZone="UTC" applications={[{ id: "nw", label: "Northwind, Designer" }]} />);
-    const waiting = screen.getByRole("region", { name: "Needs an answer" });
+    const waiting = screen.getByRole("region", { name: "待回复" });
     expect(within(waiting).getByRole("link")).toHaveAttribute("href", "/applications/nw?tab=conversation");
     expect(within(waiting).getByText("Invites you to a call.")).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Updates" })).toHaveTextContent("Won't go ahead.");
+    expect(screen.getByRole("region", { name: "动态" })).toHaveTextContent("Won't go ahead.");
     expect(screen.getByText("Checked 18 Oct, 10:00")).toBeInTheDocument();
 
-    const unmatched = screen.getByRole("region", { name: "Needs a look" });
-    await user.selectOptions(within(unmatched).getByRole("combobox", { name: "Link to application" }), "nw");
+    const unmatched = screen.getByRole("region", { name: "需要确认" });
+    await user.selectOptions(within(unmatched).getByRole("combobox", { name: "关联到申请" }), "nw");
     await user.click(within(unmatched).getByRole("button", { name: "Link" }));
     expect(linkEmail).toHaveBeenCalledWith({ emailId: "e2", applicationId: "nw" });
     await user.click(within(unmatched).getByRole("button", { name: "Not job-related" }));
     expect(dismissEmail).toHaveBeenCalledWith({ emailId: "e2" });
-    await user.click(screen.getByRole("button", { name: "Check now" }));
+    await user.click(screen.getByRole("button", { name: "立即检查" }));
     expect(checkInbox).toHaveBeenCalled();
   });
 
   it("points to Settings until Gmail is connected", () => {
     render(<InboxScreen inbox={{ waiting: [], unmatched: [], updates: [] }} connected={false} configured={false} lastSync={null} problem={null} aiReady applications={[]} />);
-    expect(screen.getByRole("link", { name: "Set up Google" })).toHaveAttribute("href", "/settings?section=google");
+    expect(screen.getByRole("link", { name: "设置 Google" })).toHaveAttribute("href", "/settings?section=google");
     expect(screen.getByText("Nothing here yet.")).toBeInTheDocument();
   });
 });

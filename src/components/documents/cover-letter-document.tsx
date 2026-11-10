@@ -69,7 +69,7 @@ export function CoverLetterDocument({
   const { lang, dir } = documentLanguage(language, paragraphs.map((unit) => unit.text).join(" "));
 
   return (
-    <DocumentPage theme={resolved} paper={paper} lang={lang} dir={dir} label="Cover letter" className={styles.letter}>
+    <DocumentPage theme={resolved} paper={paper} lang={lang} dir={dir} label="求职信" className={styles.letter}>
       {renderUnit({
         id: "sender",
         className: styles.sender,

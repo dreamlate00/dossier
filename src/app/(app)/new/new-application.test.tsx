@@ -62,8 +62,8 @@ beforeEach(() => {
 describe("the paste step (E7-1)", () => {
   it("has the header, the stepper and the posting fields", () => {
     render(<NewApplication {...props} />);
-    expect(screen.getByRole("heading", { level: 1, name: "New application" })).toBeInTheDocument();
-    expect(screen.getByRole("list", { name: "New application steps" })).toHaveTextContent("Paste the posting2Check the details3Tailored documents");
+    expect(screen.getByRole("heading", { level: 1, name: "新建申请" })).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "新建申请步骤" })).toHaveTextContent("Paste the posting2Check the details3Tailored documents");
     expect(screen.getByLabelText("Job posting")).toHaveAttribute("rows", "14");
     expect(screen.getByLabelText(/^Link to the posting/)).toHaveAttribute("placeholder", "https://");
     expect(screen.queryByRole("note")).not.toBeInTheDocument();
@@ -71,10 +71,10 @@ describe("the paste step (E7-1)", () => {
 
   it("stays focusable but explains itself while there's no posting", async () => {
     render(<NewApplication {...props} />);
-    const read = screen.getByRole("button", { name: "Read the posting →" });
+    const read = screen.getByRole("button", { name: "读取职位描述 →" });
     expect(read).toHaveAttribute("aria-disabled", "true");
     await userEvent.click(read);
-    expect(toast).toHaveBeenCalledWith("Paste a job posting first, or try the sample.");
+    expect(toast).toHaveBeenCalledWith("请先粘贴职位描述，或试试示例。");
     expect(startReadingPosting).not.toHaveBeenCalled();
   });
 
@@ -87,8 +87,8 @@ describe("the paste step (E7-1)", () => {
     sessionStorage.clear();
     render(<NewApplication {...props} samplePosting={null} />);
     expect(screen.queryByRole("button", { name: "Use a sample posting" })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Read the posting →" }));
-    expect(toast).toHaveBeenCalledWith("Paste a job posting first.");
+    await userEvent.click(screen.getByRole("button", { name: "读取职位描述 →" }));
+    expect(toast).toHaveBeenCalledWith("请先粘贴职位描述。");
   });
 
   it("fetches the posting from its link, with a way back to what was there (E7-8)", async () => {
@@ -98,11 +98,11 @@ describe("the paste step (E7-1)", () => {
     expect(screen.getByText(/^Fetch asks the job site for the page from your server/)).toBeInTheDocument();
     await user.type(screen.getByLabelText("Job posting"), "My own notes");
     await user.type(screen.getByLabelText(/^Link to the posting/), "jobs.ledgerly.example/123");
-    await user.click(screen.getByRole("button", { name: "Fetch" }));
+    await user.click(screen.getByRole("button", { name: "获取" }));
     expect(fetchPostingText).toHaveBeenCalledWith({ link: "jobs.ledgerly.example/123" });
     expect(screen.getByLabelText("Job posting")).toHaveValue("Ledgerly: Senior Designer\n\nWhat you'll do…");
     expect(toast).toHaveBeenCalledWith("Fetched the posting from jobs.ledgerly.example. Check it before reading it.", {
-      action: { label: "Undo", onClick: expect.any(Function) },
+      action: { label: "撤销", onClick: expect.any(Function) },
     });
     act(() => vi.mocked(toast).mock.calls.at(-1)![1]!.action!.onClick());
     expect(screen.getByLabelText("Job posting")).toHaveValue("My own notes");
@@ -111,14 +111,14 @@ describe("the paste step (E7-1)", () => {
   it("explains why a link can't be fetched, and asks for one first", async () => {
     const user = userEvent.setup();
     render(<NewApplication {...props} />);
-    await user.click(screen.getByRole("button", { name: "Fetch" }));
-    expect(toast).toHaveBeenCalledWith("Enter the link to the posting first.");
+    await user.click(screen.getByRole("button", { name: "获取" }));
+    expect(toast).toHaveBeenCalledWith("请先输入职位链接。");
     expect(fetchPostingText).not.toHaveBeenCalled();
   });
 
   it("points to Settings when no AI provider is set up", () => {
     render(<NewApplication {...props} aiReady={false} />);
-    expect(screen.getByRole("link", { name: "Choose one in Settings → AI provider" })).toHaveAttribute("href", "/settings?section=ai");
+    expect(screen.getByRole("link", { name: "在 设置 → AI 服务 中选择" })).toHaveAttribute("href", "/settings?section=ai");
   });
 
   it("hands the posting to a Claude chat when the connector is on and Dossier has no model (#221)", async () => {
@@ -129,14 +129,14 @@ describe("the paste step (E7-1)", () => {
     expect(screen.getByRole("note")).toHaveTextContent(/Dossier has no AI model of its own, so Claude writes this one/);
     await userEvent.type(screen.getByLabelText("Job posting"), "Ledgerly is hiring.");
     await userEvent.type(screen.getByLabelText(/^Link to the posting/), "https://jobs.example/1");
-    await userEvent.click(screen.getByRole("button", { name: "Write it with Claude →" }));
+    await userEvent.click(screen.getByRole("button", { name: "用 Claude 撰写 →" }));
     // The tab opens during the click, then goes to the chat.
     expect(open).toHaveBeenCalledWith("about:blank", "_blank");
     expect(handOffToClaude).toHaveBeenCalledWith({ posting: "Ledgerly is hiring.", postingUrl: "https://jobs.example/1" });
     expect(tab.location.href).toBe("https://claude.ai/new?q=write");
     expect(tab.opener).toBeNull();
     expect(startReadingPosting).not.toHaveBeenCalled();
-    expect(toast).toHaveBeenCalledWith("Writing it in Claude. It shows up under Applications as a Draft once Claude has saved it.");
+    expect(toast).toHaveBeenCalledWith("正在 Claude 中撰写。Claude 保存后，它会以草稿形式出现在“申请”中。");
     open.mockRestore();
   });
 });
@@ -145,13 +145,13 @@ describe("the reading step (E7-2)", () => {
   async function startReading() {
     render(<NewApplication {...props} />);
     await userEvent.type(screen.getByLabelText("Job posting"), "Ledgerly is hiring.");
-    await userEvent.click(screen.getByRole("button", { name: "Read the posting →" }));
+    await userEvent.click(screen.getByRole("button", { name: "读取职位描述 →" }));
   }
 
   it("shows the job's own steps as they happen", async () => {
     await startReading();
     expect(startReadingPosting).toHaveBeenCalledWith({ posting: "Ledgerly is hiring." });
-    expect(screen.getByRole("heading", { name: "Reading the posting…" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "正在读取职位描述…" })).toBeInTheDocument();
     emit({ step: "Picking out the role, company and requirements" });
     expect(screen.getByText("Picking out the role, company and requirements").closest("li")).toHaveAttribute("aria-current", "step");
     expect(screen.getByText("This can take a little longer on a local model.")).toBeInTheDocument();
@@ -159,10 +159,10 @@ describe("the reading step (E7-2)", () => {
 
   it("offers Retry and a way back with the text intact when it fails", async () => {
     await startReading();
-    emit({ status: "FAILED", step: "Reading the posting", error: "Couldn't reach the server. Check the address and that it's running." });
+    emit({ status: "FAILED", step: "Reading the posting", error: "无法连接服务器。请检查地址以及服务是否在运行。" });
     expect(screen.getByRole("alert")).toHaveTextContent("Couldn't reach the server.");
-    expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "← Back to the posting" }));
+    expect(screen.getByRole("button", { name: "重试" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "← 返回职位描述" }));
     expect(screen.getByLabelText("Job posting")).toHaveValue("Ledgerly is hiring.");
   });
 
@@ -178,7 +178,7 @@ describe("the reading step (E7-2)", () => {
         matchedWith: "match-requirements@1",
       },
     });
-    expect(screen.getByText("Check the details").closest("li")).toHaveAttribute("aria-current", "step");
+    expect(screen.getByText("核对信息").closest("li")).toHaveAttribute("aria-current", "step");
   });
 });
 
@@ -186,7 +186,7 @@ describe("the details (E7-3)", () => {
   it("shows what was read, editable, and leaves what the posting doesn't say empty", async () => {
     render(<NewApplication {...props} />);
     await userEvent.type(screen.getByLabelText("Job posting"), "Ledgerly is hiring.");
-    await userEvent.click(screen.getByRole("button", { name: "Read the posting →" }));
+    await userEvent.click(screen.getByRole("button", { name: "读取职位描述 →" }));
     emit({
       status: "DONE",
       result: {
@@ -202,8 +202,8 @@ describe("the details (E7-3)", () => {
     expect(screen.getByLabelText("Company")).toHaveValue("Ledgerly");
     expect(screen.getByLabelText("Salary")).toHaveValue("");
     expect(screen.getByLabelText("Salary")).toHaveAttribute("placeholder", "Not mentioned");
-    expect(screen.getByLabelText("Apply by")).toHaveAttribute("type", "date");
-    expect(screen.getByLabelText("Apply by")).toHaveValue("2026-10-15");
+    expect(screen.getByLabelText("截止日期")).toHaveAttribute("type", "date");
+    expect(screen.getByLabelText("截止日期")).toHaveValue("2026-10-15");
     await userEvent.clear(screen.getByLabelText("Company"));
     await userEvent.type(screen.getByLabelText("Company"), "Ledgerly B.V.");
     expect(screen.getByLabelText("Company")).toHaveValue("Ledgerly B.V.");
@@ -237,29 +237,29 @@ describe("how you match (E7-4)", () => {
   async function review() {
     render(<NewApplication {...props} />);
     await userEvent.type(screen.getByLabelText("Job posting"), "Ledgerly is hiring.");
-    await userEvent.click(screen.getByRole("button", { name: "Read the posting →" }));
+    await userEvent.click(screen.getByRole("button", { name: "读取职位描述 →" }));
     emit({ status: "DONE", result: read });
   }
 
   it("scores the posting on request, before anything is written (public issue 66)", async () => {
     vi.mocked(startScoringPosting).mockResolvedValue({ ok: true, data: "score-1" });
     await review();
-    await userEvent.click(screen.getByRole("button", { name: "Score it" }));
+    await userEvent.click(screen.getByRole("button", { name: "评分" }));
     expect(startScoringPosting).toHaveBeenCalledWith({ posting: "Ledgerly is hiring.", details: { title: "Designer · Ledgerly", company: "Ledgerly", location: "", mode: "", salary: "" } });
-    expect(screen.getByRole("button", { name: "Scoring…" })).toBeInTheDocument();
-    emit({ id: "score-1", type: "pasted-score", status: "RUNNING", step: "Scoring it against your profile" });
-    expect(screen.getByText("Scoring it against your profile")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "正在评分…" })).toBeInTheDocument();
+    emit({ id: "score-1", type: "pasted-score", status: "RUNNING", step: "正在对照你的档案评分" });
+    expect(screen.getByText("正在对照你的档案评分")).toBeInTheDocument();
     emit({ id: "score-1", type: "pasted-score", status: "DONE", result: { score: 78, reasons: ["Built a design system."], redFlags: ["Dutch is required."] } });
     expect(screen.getByText("Good fit · 78 of 100")).toBeInTheDocument();
     expect(screen.getByText("Dutch is required.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Score it again" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "重新评分" })).toBeInTheDocument();
     // Reading another posting starts without a score.
-    await userEvent.click(screen.getByRole("button", { name: "← Back to the posting" }));
+    await userEvent.click(screen.getByRole("button", { name: "← 返回职位描述" }));
     await userEvent.type(screen.getByLabelText("Job posting"), " Now bigger.");
-    await userEvent.click(screen.getByRole("button", { name: "Read the posting →" }));
+    await userEvent.click(screen.getByRole("button", { name: "读取职位描述 →" }));
     emit({ status: "DONE", result: read });
     expect(screen.queryByText("Good fit · 78 of 100")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Score it" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "评分" })).toBeInTheDocument();
   });
 
   it("shows each requirement honestly, not by colour or symbol alone (NEW-4)", async () => {
@@ -290,7 +290,7 @@ describe("tailoring (E7-5)", () => {
   async function review(tone: "WARM" | "FORMAL" = "WARM") {
     render(<NewApplication {...props} defaultTone={tone} />);
     await userEvent.type(screen.getByLabelText("Job posting"), "Ledgerly is hiring.");
-    await userEvent.click(screen.getByRole("button", { name: "Read the posting →" }));
+    await userEvent.click(screen.getByRole("button", { name: "读取职位描述 →" }));
     emit({
       status: "DONE",
       result: {
@@ -309,13 +309,13 @@ describe("tailoring (E7-5)", () => {
     expect(screen.getByText("Traditional and polished.")).toBeInTheDocument();
     await userEvent.click(within(tones).getByRole("radio", { name: "Direct" }));
     expect(screen.getByText("Short sentences, straight to the point.")).toBeInTheDocument();
-    expect(screen.getByLabelText("Anything I should know?")).toHaveAttribute("placeholder", "e.g. I'm relocating to Amsterdam in January. Or: lean on my research work.");
+    expect(screen.getByLabelText("有什么需要我知道的？")).toHaveAttribute("placeholder", "例如：我一月会搬到阿姆斯特丹。或者：突出我的研究经历。");
   });
 
   it("goes back to the posting with everything kept", async () => {
     await review();
-    await userEvent.type(screen.getByLabelText("Anything I should know?"), "Lean on research.");
-    await userEvent.click(screen.getByRole("button", { name: "← Back to the posting" }));
+    await userEvent.type(screen.getByLabelText("有什么需要我知道的？"), "Lean on research.");
+    await userEvent.click(screen.getByRole("button", { name: "← 返回职位描述" }));
     expect(screen.getByLabelText("Job posting")).toHaveValue("Ledgerly is hiring.");
   });
 });
@@ -332,9 +332,9 @@ describe("creating the application (E7-6)", () => {
     vi.mocked(startWritingDocuments).mockResolvedValue({ ok: true, data: "job-2" });
     render(<NewApplication {...props} />);
     await userEvent.type(screen.getByLabelText("Job posting"), "Ledgerly is hiring.");
-    await userEvent.click(screen.getByRole("button", { name: "Read the posting →" }));
+    await userEvent.click(screen.getByRole("button", { name: "读取职位描述 →" }));
     emit({ status: "DONE", result: read });
-    await userEvent.type(screen.getByLabelText("Anything I should know?"), "Lean on research.");
+    await userEvent.type(screen.getByLabelText("有什么需要我知道的？"), "Lean on research.");
     await userEvent.click(screen.getByRole("button", { name: "Create application →" }));
   }
 
@@ -349,23 +349,23 @@ describe("creating the application (E7-6)", () => {
       note: "Lean on research.",
       write: "both",
     });
-    expect(screen.getByRole("heading", { name: "Putting your application together…" })).toBeInTheDocument();
-    expect(screen.getByText("Tailored documents").closest("li")).toHaveAttribute("aria-current", "step");
-    emit({ id: "job-2", type: "write-documents", step: "Writing your cover letter" });
-    expect(screen.getByText("Writing your cover letter").closest("li")).toHaveAttribute("aria-current", "step");
-    emit({ id: "job-2", type: "write-documents", status: "DONE", step: "Writing your cover letter" });
+    expect(screen.getByRole("heading", { name: "正在整理你的申请…" })).toBeInTheDocument();
+    expect(screen.getByText("定制文档").closest("li")).toHaveAttribute("aria-current", "step");
+    emit({ id: "job-2", type: "write-documents", step: "撰写求职信" });
+    expect(screen.getByText("撰写求职信").closest("li")).toHaveAttribute("aria-current", "step");
+    emit({ id: "job-2", type: "write-documents", status: "DONE", step: "撰写求职信" });
     await vi.waitFor(() => expect(router.push).toHaveBeenCalledWith("/applications/app-1"));
     expect(createApplication).toHaveBeenCalledWith(expect.objectContaining({ writeJobId: "job-2", postingUrl: "" }));
-    expect(toast).toHaveBeenCalledWith("Your application is ready. Nothing gets sent until you say so.");
+    expect(toast).toHaveBeenCalledWith("申请已就绪。在你确认之前不会发送任何内容。");
   });
 
   it("offers Retry, keeping everything, when saving fails", async () => {
-    vi.mocked(createApplication).mockResolvedValueOnce({ ok: false, error: "Something went wrong on the server. Please try again." }).mockResolvedValueOnce({ ok: true, data: "app-1" });
+    vi.mocked(createApplication).mockResolvedValueOnce({ ok: false, error: "服务器出错了，请重试。" }).mockResolvedValueOnce({ ok: true, data: "app-1" });
     await create();
-    emit({ id: "job-2", type: "write-documents", status: "DONE", step: "Writing your cover letter" });
+    emit({ id: "job-2", type: "write-documents", status: "DONE", step: "撰写求职信" });
     expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong on the server.");
     expect(screen.getByText("Saving the application").closest("li")).toHaveAttribute("aria-current", "step");
-    await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await userEvent.click(screen.getByRole("button", { name: "重试" }));
     await vi.waitFor(() => expect(router.push).toHaveBeenCalledWith("/applications/app-1"));
   });
 
@@ -373,11 +373,11 @@ describe("creating the application (E7-6)", () => {
     vi.mocked(startWritingDocuments).mockResolvedValue({ ok: true, data: "job-2" });
     vi.mocked(createApplication).mockResolvedValue({ ok: true, data: "app-1" });
     render(<NewApplication {...props} fromPosting={{ id: "posting-1", text: "Ledgerly: Designer\n\nWe're hiring.", url: "https://jobs.example/1", complete: true }} />);
-    await userEvent.click(screen.getByRole("button", { name: "Read the posting →" }));
+    await userEvent.click(screen.getByRole("button", { name: "读取职位描述 →" }));
     expect(startReadingPosting).toHaveBeenCalledWith({ posting: "Ledgerly: Designer\n\nWe're hiring." });
     emit({ status: "DONE", result: read });
     await userEvent.click(screen.getByRole("button", { name: "Create application →" }));
-    emit({ id: "job-2", type: "write-documents", status: "DONE", step: "Writing your cover letter" });
+    emit({ id: "job-2", type: "write-documents", status: "DONE", step: "撰写求职信" });
     await vi.waitFor(() => expect(createApplication).toHaveBeenCalledWith(expect.objectContaining({ postingUrl: "https://jobs.example/1", postingId: "posting-1" })));
   });
 
@@ -387,19 +387,19 @@ describe("creating the application (E7-6)", () => {
     render(<NewApplication {...props} fromPosting={{ id: null, startup: { id: "startup-1", company: "Canalworks" }, text: "Canalworks is hiring a designer.", url: "https://news.example/1", complete: true }} />);
     expect(screen.getByLabelText("Job posting")).toHaveValue("Canalworks is hiring a designer.");
     expect(toast).toHaveBeenCalledWith("Here's what Startups knows about Canalworks, without its addresses. Add the role you're after if it doesn't say, then read it.");
-    await userEvent.click(screen.getByRole("button", { name: "Read the posting →" }));
+    await userEvent.click(screen.getByRole("button", { name: "读取职位描述 →" }));
     emit({ status: "DONE", result: read });
     await userEvent.click(screen.getByRole("button", { name: "Create application →" }));
-    emit({ id: "job-2", type: "write-documents", status: "DONE", step: "Writing your cover letter" });
+    emit({ id: "job-2", type: "write-documents", status: "DONE", step: "撰写求职信" });
     await vi.waitFor(() => expect(createApplication).toHaveBeenCalledWith(expect.objectContaining({ postingId: null, startupId: "startup-1" })));
   });
 
   it("goes back to the details when writing fails", async () => {
     await create();
-    emit({ id: "job-2", type: "write-documents", status: "FAILED", step: "Tailoring your resume", error: "The model took too long to answer. Try again, or pick a faster model." });
+    emit({ id: "job-2", type: "write-documents", status: "FAILED", step: "定制你的简历", error: "模型回答超时。请重试，或选择更快的模型。" });
     expect(screen.getByRole("alert")).toHaveTextContent("The model took too long to answer.");
-    await userEvent.click(screen.getByRole("button", { name: "← Back to the details" }));
-    expect(screen.getByLabelText("Anything I should know?")).toHaveValue("Lean on research.");
+    await userEvent.click(screen.getByRole("button", { name: "← 返回核对信息" }));
+    expect(screen.getByLabelText("有什么需要我知道的？")).toHaveValue("Lean on research.");
   });
 });
 
@@ -430,20 +430,20 @@ describe("keeping the draft (E7-7)", () => {
     render(<NewApplication {...props} fromPosting={{ id: "posting-1", text: "Ledgerly: Designer\n\nWe're hiring.", url: "https://jobs.example/1", complete: true }} />);
     expect(screen.getByLabelText("Job posting")).toHaveValue("Ledgerly: Designer\n\nWe're hiring.");
     expect(screen.getByLabelText(/^Link to the posting/)).toHaveValue("https://jobs.example/1");
-    expect(toast).toHaveBeenCalledWith("Here's the posting from Find jobs. Check it, then read it.");
+    expect(toast).toHaveBeenCalledWith("这是来自“找工作”的职位描述。请检查后读取。");
     expect(router.replace).toHaveBeenCalledWith("/new");
     expect(startReadingPosting).not.toHaveBeenCalled();
   });
 
   it("says when only the start of the posting came through", () => {
     render(<NewApplication {...props} fromPosting={{ id: "posting-1", text: "Ledgerly: Designer\n\nThe start…", url: "https://jobs.example/1", complete: false }} />);
-    expect(toast).toHaveBeenCalledWith("Only the start of this posting came through. Paste the rest from the posting's page, then read it.");
+    expect(toast).toHaveBeenCalledWith("只获取到这份职位描述的开头。请从职位页面粘贴其余部分，然后读取。");
   });
 
   it("goes back and on again without reading the same posting twice", async () => {
     render(<NewApplication {...props} />);
     await userEvent.type(screen.getByLabelText("Job posting"), "Ledgerly is hiring.");
-    await userEvent.click(screen.getByRole("button", { name: "Read the posting →" }));
+    await userEvent.click(screen.getByRole("button", { name: "读取职位描述 →" }));
     emit({
       status: "DONE",
       result: {
@@ -455,14 +455,14 @@ describe("keeping the draft (E7-7)", () => {
     });
     await userEvent.clear(screen.getByLabelText("Company"));
     await userEvent.type(screen.getByLabelText("Company"), "Ledgerly B.V.");
-    await userEvent.click(screen.getByRole("button", { name: "← Back to the posting" }));
-    await userEvent.click(screen.getByRole("button", { name: "Read the posting →" }));
+    await userEvent.click(screen.getByRole("button", { name: "← 返回职位描述" }));
+    await userEvent.click(screen.getByRole("button", { name: "读取职位描述 →" }));
     expect(startReadingPosting).toHaveBeenCalledTimes(1);
     expect(screen.getByLabelText("Company")).toHaveValue("Ledgerly B.V.");
     // A changed posting is read again.
-    await userEvent.click(screen.getByRole("button", { name: "← Back to the posting" }));
+    await userEvent.click(screen.getByRole("button", { name: "← 返回职位描述" }));
     await userEvent.type(screen.getByLabelText("Job posting"), " Apply now.");
-    await userEvent.click(screen.getByRole("button", { name: "Read the posting →" }));
+    await userEvent.click(screen.getByRole("button", { name: "读取职位描述 →" }));
     expect(startReadingPosting).toHaveBeenCalledTimes(2);
   });
 
@@ -475,13 +475,13 @@ describe("keeping the draft (E7-7)", () => {
       </>,
     );
     await userEvent.type(screen.getByLabelText("Job posting"), "Ledgerly is hiring.");
-    await userEvent.click(screen.getByRole("button", { name: "Read the posting →" }));
+    await userEvent.click(screen.getByRole("button", { name: "读取职位描述 →" }));
     emit({ step: "Reading the posting" });
 
     confirm.mockReturnValueOnce(false);
     const stay = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
     screen.getByRole("link", { name: "Profile" }).dispatchEvent(stay);
-    expect(confirm).toHaveBeenCalledWith("Leave now? I'll stop working on this application, and nothing will be created.");
+    expect(confirm).toHaveBeenCalledWith("现在离开？我会停止处理这份申请，不会创建任何内容。");
     expect(stay.defaultPrevented).toBe(true);
     expect(cancel).not.toHaveBeenCalled();
 

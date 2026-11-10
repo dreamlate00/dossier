@@ -6,32 +6,32 @@ import { WIKI, type Instruction } from "./instructions";
 
 export const GOOGLE_STEPS: readonly Instruction[] = [
   {
-    text: "Sign in to Google Cloud with your Google account and create a project. Name it **Dossier** and press **Create**.",
+    text: "用你的 Google 账户登录 Google Cloud，创建一个项目。命名为 **Dossier**，然后点击 **创建**。",
     link: { href: "https://console.cloud.google.com/projectcreate", label: "Google Cloud" },
   },
   {
-    text: "Turn on the Gmail API: check that your new project is chosen at the top of the page, then press **Enable**.",
-    link: { href: "https://console.cloud.google.com/apis/enableflow;apiid=gmail.googleapis.com", label: "the Gmail API" },
+    text: "启用 Gmail API：确认页面顶部已选中你的新项目，然后点击 **启用**。",
+    link: { href: "https://console.cloud.google.com/apis/enableflow;apiid=gmail.googleapis.com", label: "Gmail API" },
   },
   {
-    text: "Turn on the Google Calendar API the same way.",
-    link: { href: "https://console.cloud.google.com/apis/enableflow;apiid=calendar-json.googleapis.com", label: "the Google Calendar API" },
+    text: "用同样的方式启用 Google Calendar API。",
+    link: { href: "https://console.cloud.google.com/apis/enableflow;apiid=calendar-json.googleapis.com", label: "Google Calendar API" },
   },
   {
-    text: "Set up the sign-in screen: press **Get started**, enter **Dossier** as the app name and your email, choose **External**, enter your email again, agree to the policy and press **Create**.",
-    link: { href: "https://console.developers.google.com/auth/branding", label: "Branding" },
+    text: "设置登录屏幕：点击 **开始使用**，应用名称填 **Dossier**，填写你的邮箱，选择 **外部**，再次输入邮箱，同意政策并点击 **创建**。",
+    link: { href: "https://console.developers.google.com/auth/branding", label: "品牌" },
   },
   {
-    text: "Open **Audience**, press **Publish app** and confirm. Until you do, Google ends the connection every 7 days.",
-    link: { href: "https://console.developers.google.com/auth/audience", label: "Audience" },
+    text: "打开 **受众**，点击 **发布应用** 并确认。在发布之前，Google 每 7 天会结束一次连接。",
+    link: { href: "https://console.developers.google.com/auth/audience", label: "受众" },
   },
   {
-    text: "Open **Clients** and press **Create client**. Choose **Web application** and name it Dossier. Under **Authorized redirect URIs**, press **Add URI** and paste the address below. Leave **Use this client for an AI-powered agent** unticked, and press **Create**.",
-    link: { href: "https://console.developers.google.com/auth/clients", label: "Clients" },
+    text: "打开 **客户端**，点击 **创建客户端**。选择 **Web 应用**，命名为 Dossier。在 **已获授权的重定向 URI** 下点击 **添加 URI**，粘贴下方地址。不要勾选 **将此客户端用于 AI 智能体**，然后点击 **创建**。",
+    link: { href: "https://console.developers.google.com/auth/clients", label: "客户端" },
   },
-  { text: "Copy the **Client ID** and the **Client secret** into the fields below. Google shows the secret only once, so copy it before you close that window." },
+  { text: "将 **客户端 ID** 和 **客户端密钥** 复制到下方字段。Google 只显示一次密钥，请在关闭窗口前复制。" },
   {
-    text: "Press **Connect Google**. Google warns that the app isn't verified: it's your own, so press **Advanced**, then **Go to Dossier (unsafe)**, and allow what it asks for.",
+    text: "点击 **连接 Google**。Google 会提示应用未经验证：这是你自己的应用，请点击 **高级**，再点击 **继续前往 Dossier（不安全）**，并允许它请求的权限。",
   },
 ];
 

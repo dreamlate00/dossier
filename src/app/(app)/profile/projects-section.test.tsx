@@ -23,7 +23,7 @@ vi.mock("@/components/toast", () => ({ toast: vi.fn() }));
 
 const churn: ProjectItem = {
   id: "p1",
-  name: "Churn predictor",
+  name: "流失预测器",
   link: "github.com/jane/churn",
   bullets: "Trained a gradient-boosted model on 2 years of usage data",
   startYear: 2025,
@@ -67,7 +67,7 @@ describe("ProjectsSection (PRO-13)", () => {
 
   it("summarises closed cards: name, link, dates and skills", () => {
     render(<Harness />);
-    const card = header(/Churn predictor/);
+    const card = header(/流失预测器/);
     expect(card).toHaveTextContent("github.com/jane/churn");
     expect(card).toHaveTextContent("Feb 2025 – Present");
     expect(card).toHaveTextContent("Python");
@@ -78,9 +78,9 @@ describe("ProjectsSection (PRO-13)", () => {
     const user = userEvent.setup();
     render(<Harness />);
     await user.click(header(/Thesis: fair ranking/));
-    expect(screen.getByLabelText("Project")).toHaveValue("Thesis: fair ranking");
-    expect(screen.getByLabelText("Still working on it")).not.toBeChecked();
-    await user.type(screen.getByLabelText("Link"), "arxiv.org/abs/2406.0001");
+    expect(screen.getByLabelText("项目")).toHaveValue("Thesis: fair ranking");
+    expect(screen.getByLabelText("仍在进行")).not.toBeChecked();
+    await user.type(screen.getByLabelText("链接"), "arxiv.org/abs/2406.0001");
     await user.type(screen.getByLabelText("What you did"), "{Enter}Wrote it up");
     await waitFor(
       () =>
@@ -97,15 +97,15 @@ describe("ProjectsSection (PRO-13)", () => {
     vi.mocked(createProject).mockResolvedValue({ ok: true, data: { ...churn, id: "p3", name: "", link: "", bullets: "", startYear: null, startMonth: null, current: false, skillIds: [] } });
     render(<Harness />);
     await user.click(screen.getByRole("button", { name: "+ Add a project" }));
-    expect(await screen.findByRole("button", { name: /New project/, expanded: true })).toBeInTheDocument();
-    expect(screen.getByLabelText("Project")).toHaveFocus();
+    expect(await screen.findByRole("button", { name: /新项目/, expanded: true })).toBeInTheDocument();
+    expect(screen.getByLabelText("项目")).toHaveFocus();
   });
 
   it("attaches skills, and adds a new one to the profile in one step", async () => {
     const user = userEvent.setup();
     vi.mocked(attachNewProjectSkill).mockResolvedValue({ ok: true, data: { added: true, skill: { id: "s3", name: "pandas", group: "" } } });
     render(<Harness />);
-    await user.click(header(/Churn predictor/));
+    await user.click(header(/流失预测器/));
     expect(screen.getByRole("group", { name: "Skills you used here" })).toHaveTextContent("1 of 2 attached");
     await user.click(screen.getByRole("button", { name: "SQL" }));
     expect(setProjectSkill).toHaveBeenCalledWith({ projectId: "p1", skillId: "s2", attached: true });
@@ -121,7 +121,7 @@ describe("ProjectsSection (PRO-13)", () => {
     const user = userEvent.setup();
     vi.mocked(restoreProject).mockResolvedValue({ ok: true, data: churn });
     render(<Harness />);
-    await user.click(header(/Churn predictor/));
+    await user.click(header(/流失预测器/));
     await user.click(screen.getByRole("button", { name: "Remove" }));
 
     expect(removeProject).toHaveBeenCalledWith({ id: "p1" });

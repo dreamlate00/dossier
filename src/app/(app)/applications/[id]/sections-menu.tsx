@@ -55,9 +55,9 @@ export function SectionsMenu({
     <Popover.Root>
       <Popover.Trigger asChild>
         <Button variant="text" size="sm" className="data-[state=open]:text-ink">
-          Sections
+          版块
           {(fresh.length > 0 || canUpdate) && (
-            <span className="text-meta text-muted">{[fresh.length > 0 && `${fresh.length} to add`, canUpdate && "update"].filter(Boolean).join(" · ")}</span>
+            <span className="text-meta text-muted">{[fresh.length > 0 && `${fresh.length} 待添加`, canUpdate && "可更新"].filter(Boolean).join(" · ")}</span>
           )}
           <span aria-hidden="true" className="text-[10px]">
             ▼
@@ -71,17 +71,17 @@ export function SectionsMenu({
           collisionPadding={8}
           className="z-30 flex max-h-(--radix-popover-content-available-height) w-[min(380px,calc(100vw-16px))] flex-col gap-4 overflow-y-auto rounded-card border border-line-popover bg-card p-4 shadow-menu"
         >
-          <p className="text-label text-muted">Sections on this resume</p>
-          {sent && <p className="text-label text-pretty text-muted">This resume was sent, so changes to your profile don&apos;t reach it. Anything you change here does.</p>}
+          <p className="text-label text-muted">这份简历上的版块</p>
+          {sent && <p className="text-label text-pretty text-muted">这份简历已投递，因此档案的后续修改不会影响它。你在这里的修改仍会生效。</p>}
           {canUpdate && (
             <div className="flex flex-col items-start gap-1.5 rounded-control bg-paper p-3">
               <p className="text-label text-pretty text-muted">
                 {sent
-                  ? "Your profile has changed since. Updating brings in titles, dates, contact details and new items in these sections. The text on this resume stays, and nothing leaves it."
-                  : "Your profile has new items for these sections. Updating adds them in your profile's own words."}
+                  ? "档案此后有变化。更新会引入这些版块的标题、日期、联系方式和新增条目。这份简历上的文字保持不变，也不会有内容被移除。"
+                  : "档案中这些版块有新增条目。更新会按档案中的原文加入。"}
               </p>
               <Button variant="secondary" size="sm" onClick={onUpdate}>
-                Update from profile
+                从档案更新
               </Button>
             </div>
           )}
@@ -99,16 +99,16 @@ export function SectionsMenu({
           />
           {(fresh.length > 0 || removed.length > 0) && (
             <div className="flex flex-col gap-1.5">
-              <p className="text-label text-muted">Add from your profile</p>
+              <p className="text-label text-muted">从档案添加</p>
               <ul className="flex flex-col gap-1.5">
                 {[...fresh, ...removed].map((key) => (
                   <li key={key} className="flex items-center justify-between gap-2 rounded-control border border-dashed border-line-card py-1 pr-1.5 pl-3">
                     <span className="flex min-w-0 flex-col">
                       <span className="truncate text-sm">{nameOf(key)}</span>
-                      <span className="text-xs text-muted">{fresh.includes(key) ? "Not on this resume yet" : "Removed from this resume"}</span>
+                      <span className="text-xs text-muted">{fresh.includes(key) ? "尚未出现在这份简历上" : "已从这份简历移除"}</span>
                     </span>
                     <Button variant="text" size="sm" onClick={() => onAdd(key)}>
-                      Add <span className="sr-only">{nameOf(key)}</span>
+                      添加 <span className="sr-only">{nameOf(key)}</span>
                     </Button>
                   </li>
                 ))}
@@ -117,7 +117,7 @@ export function SectionsMenu({
           )}
           {own && onFollowBase && (
             <Button variant="text" size="sm" className="self-start" onClick={onFollowBase}>
-              Use the base resume&apos;s order
+              使用基础简历的顺序
             </Button>
           )}
         </Popover.Content>

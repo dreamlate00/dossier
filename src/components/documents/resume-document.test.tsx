@@ -63,12 +63,12 @@ describe("ResumeDocument", () => {
   it("puts each role's dates before its title in a timeline", () => {
     render(<ResumeDocument theme={theme("chronicle")} profile={profile} paper="A4" today={today} />);
     expect(screen.getByText("UX Designer").closest("[data-unit]")).toHaveTextContent("Sep 2015 – May 2018UX Designer, Studio Brik");
-    expect(screen.getByRole("article", { name: "Resume" }).className).toMatch(/timeline/);
+    expect(screen.getByRole("article", { name: "简历" }).className).toMatch(/timeline/);
   });
 
   it("marks the page with the theme's structure, and gives a banner its text colour", () => {
     render(<ResumeDocument theme={theme("atlas")} profile={profile} paper="A4" today={today} />);
-    const page = screen.getByRole("article", { name: "Resume" });
+    const page = screen.getByRole("article", { name: "简历" });
     expect(page.className).toMatch(/banner/);
     expect(page.className).toMatch(/centered/);
     expect(page.style.getPropertyValue("--on-accent")).toBe("#ffffff");
@@ -77,7 +77,7 @@ describe("ResumeDocument", () => {
   it("keeps side headings in a single column", () => {
     render(<ResumeDocument theme={theme("folio")} profile={profile} paper="A4" today={today} />);
     expect(sectionTitles()).toEqual(["Profile", "Experience", "Projects", "Education", "Certifications", "Publications", "Skills", "Languages"]);
-    expect(screen.getByRole("article", { name: "Resume" }).className).toMatch(/sideHeadings/);
+    expect(screen.getByRole("article", { name: "简历" }).className).toMatch(/sideHeadings/);
   });
 
   it("shows the skills used in each role and the education notes", () => {
@@ -257,7 +257,7 @@ describe("ResumeDocument", () => {
 
   it("sizes the page for the paper", () => {
     const { rerender } = render(<ResumeDocument theme={theme("editorial")} profile={profile} paper="A4" />);
-    const page = screen.getByRole("article", { name: "Resume" });
+    const page = screen.getByRole("article", { name: "简历" });
     expect(page.style.getPropertyValue("--page-height")).toBe("905");
     rerender(<ResumeDocument theme={theme("editorial")} profile={profile} paper="LETTER" />);
     expect(page.style.getPropertyValue("--page-height")).toBe("828");
@@ -267,7 +267,7 @@ describe("ResumeDocument", () => {
     "marks the %s sample with its language and direction (E5-8)",
     (language, sample) => {
       render(<ResumeDocument theme={theme("modern")} profile={sampleProfile(sample)} paper="A4" language={language} />);
-      const page = screen.getByRole("article", { name: "Resume" });
+      const page = screen.getByRole("article", { name: "简历" });
       expect(page).toHaveAttribute("dir", ["Arabic", "Persian"].includes(language) ? "rtl" : "ltr");
       expect(page.getAttribute("lang")).toBeTruthy();
       expect(page).toHaveTextContent(sample.name);
@@ -277,7 +277,7 @@ describe("ResumeDocument", () => {
   it("reads the direction of a base resume from the profile", () => {
     const persian = LANGUAGE_SAMPLES.find((sample) => sample.language === "Persian")!;
     render(<ResumeDocument theme={theme("editorial")} profile={sampleProfile(persian)} paper="A4" />);
-    expect(screen.getByRole("article", { name: "Resume" })).toHaveAttribute("dir", "rtl");
+    expect(screen.getByRole("article", { name: "简历" })).toHaveAttribute("dir", "rtl");
   });
 
   it("keeps emails, phones and web addresses left to right inside a right-to-left document", () => {
@@ -290,7 +290,7 @@ describe("ResumeDocument", () => {
 
   it("leaves an English resume left to right, in the page's language", () => {
     render(<ResumeDocument theme={theme("editorial")} profile={profile} paper="A4" />);
-    const page = screen.getByRole("article", { name: "Resume" });
+    const page = screen.getByRole("article", { name: "简历" });
     expect(page).toHaveAttribute("dir", "ltr");
     expect(page).not.toHaveAttribute("lang");
   });

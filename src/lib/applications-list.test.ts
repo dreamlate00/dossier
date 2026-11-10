@@ -105,8 +105,8 @@ describe("listSummary (LST-1)", () => {
 describe("updatedAgo", () => {
   const now = new Date(2026, 8, 28, 9);
   it("says how long ago in days, then weeks", () => {
-    expect(updatedAgo(new Date(2026, 8, 28, 1), now)).toBe("Today");
-    expect(updatedAgo(new Date(2026, 8, 27, 23), now)).toBe("Yesterday");
+    expect(updatedAgo(new Date(2026, 8, 28, 1), now)).toBe("今天");
+    expect(updatedAgo(new Date(2026, 8, 27, 23), now)).toBe("昨天");
     expect(updatedAgo(new Date(2026, 8, 21), now)).toBe("7 days ago");
     expect(updatedAgo(new Date(2026, 8, 7), now)).toBe("3 weeks ago");
   });

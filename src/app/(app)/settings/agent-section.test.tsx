@@ -41,7 +41,7 @@ describe("Settings → Job agent", () => {
 
   it("says on this computer that it only runs while Dossier is open (#325)", () => {
     open({ initial: { ...initial, enabled: true }, onlyWhileOpen: true });
-    expect(screen.getByRole("switch", { name: "Run the job agent" })).toHaveAccessibleDescription(
+    expect(screen.getByRole("switch", { name: "运行求职助手" })).toHaveAccessibleDescription(
       /On this computer, only while Dossier is open: when it's closed at that hour, the run starts once you open it, the same day\.$/,
     );
   });
@@ -61,16 +61,16 @@ describe("Settings → Job agent", () => {
 
   it("saves shared settings without a query bridge and explains the shared request and AI budgets", async () => {
     const user = userEvent.setup(); open();
-    await user.click(screen.getByRole("switch", { name: "Run the job agent" }));
+    await user.click(screen.getByRole("switch", { name: "运行求职助手" }));
     expect(saveAgentSettings).toHaveBeenLastCalledWith({ enabled: true });
-    await user.selectOptions(screen.getByLabelText("Runs after"), "09:00");
+    await user.selectOptions(screen.getByLabelText("运行时间"), "09:00");
     expect(saveAgentSettings).toHaveBeenLastCalledWith({ hour: 9 });
-    await user.selectOptions(screen.getByLabelText("Minimum score"), "80 of 100");
+    await user.selectOptions(screen.getByLabelText("最低分"), "80 of 100");
     expect(saveAgentSettings).toHaveBeenLastCalledWith({ minScore: 80 });
     expect(screen.getByText(/One shared daily schedule/)).toHaveTextContent("including failed attempts. A run waits until the whole batch fits. Across all searches, each run scores up to 15 postings");
-    expect(screen.getByLabelText("Drafts per run, at most")).toBeDisabled();
-    await user.click(screen.getByRole("switch", { name: "Prepare drafts on its own" }));
-    await user.selectOptions(screen.getByLabelText("Drafts per run, at most"), "5");
+    expect(screen.getByLabelText("每次运行最多草稿数")).toBeDisabled();
+    await user.click(screen.getByRole("switch", { name: "自动准备草稿" }));
+    await user.selectOptions(screen.getByLabelText("每次运行最多草稿数"), "5");
     expect(saveAgentSettings).toHaveBeenLastCalledWith({ maxDrafts: 5 });
   });
 
@@ -78,15 +78,15 @@ describe("Settings → Job agent", () => {
     const user = userEvent.setup(); open({ searches: [], suggestedQuery: search.query });
     await user.click(screen.getByRole("button", { name: "Add search" }));
     await user.click(screen.getByRole("button", { name: "Save search" }));
-    expect(screen.getByRole("alert")).toHaveTextContent("Give the search a name.");
+    expect(screen.getByRole("alert")).toHaveTextContent("请给搜索起个名字。");
     expect(saveRecurringSearch).not.toHaveBeenCalled();
-    await user.type(screen.getByLabelText("Search name"), "Data roles");
+    await user.type(screen.getByLabelText("搜索名称"), "Data roles");
     vi.mocked(saveRecurringSearch).mockResolvedValueOnce({ ok: true, data: search });
     await user.click(screen.getByRole("button", { name: "Save search" }));
     expect(saveRecurringSearch).toHaveBeenCalledWith({ id: undefined, name: "Data roles", query: search.query, enabled: true, sort: 0 });
     expect(await screen.findByRole("switch", { name: "Data roles" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Edit Data roles" }));
-    await user.clear(screen.getByLabelText("Search name"));
+    await user.clear(screen.getByLabelText("搜索名称"));
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(screen.getByRole("switch", { name: "Data roles" })).toBeInTheDocument();
   });
@@ -146,7 +146,7 @@ describe("Settings → Job agent", () => {
     const dialog = screen.getByRole("alertdialog");
     expect(dialog).toHaveTextContent("Existing candidates and their historical search labels stay");
     vi.mocked(deleteRecurringSearch).mockResolvedValueOnce({ ok: true, data: null });
-    await user.click(within(dialog).getByRole("button", { name: "Delete search" }));
+    await user.click(within(dialog).getByRole("button", { name: "删除搜索" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Add search" })).toBeEnabled());
   });
 
@@ -160,8 +160,8 @@ describe("Settings → Job agent", () => {
   it("rolls back a rejected shared setting change", async () => {
     const user = userEvent.setup(); open();
     vi.mocked(saveAgentSettings).mockResolvedValueOnce({ ok: false, error: "Enable a search first." });
-    await user.click(screen.getByRole("switch", { name: "Run the job agent" }));
-    await waitFor(() => expect(screen.getByRole("switch", { name: "Run the job agent" })).toHaveAttribute("aria-checked", "false"));
+    await user.click(screen.getByRole("switch", { name: "运行求职助手" }));
+    await waitFor(() => expect(screen.getByRole("switch", { name: "运行求职助手" })).toHaveAttribute("aria-checked", "false"));
     expect(toast).toHaveBeenCalledWith("Enable a search first.");
   });
 });

@@ -12,7 +12,7 @@ import { sectionLayoutSchema } from "@/lib/resume-sections";
 import { parseThemeFile, themeFieldsSchema } from "@/lib/theme-file";
 import type { ThemeData } from "@/lib/themes";
 
-const THEME_GONE = "That theme doesn't exist anymore. Reload the page to see your themes.";
+const THEME_GONE = "该主题已不存在。请刷新页面查看你的主题。";
 
 /** Makes a theme the base resume theme (RES-2). */
 export const setBaseTheme = action(z.object({ id: z.string().min(1) }), async ({ id }) => {
@@ -51,7 +51,7 @@ export const saveTheme = action(
       if (id) {
         const existing = await tx.theme.findUnique({ where: { id }, select: { builtIn: true } });
         if (!existing) throw new ActionError(THEME_GONE);
-        if (existing.builtIn) throw new ActionError("Built-in themes can't be changed. Save it as a new theme instead.");
+        if (existing.builtIn) throw new ActionError("内置主题不能修改。请另存为新主题。");
         saved = await tx.theme.update({ where: { id }, data: fields, select: THEME_FIELDS });
       } else {
         saved = await tx.theme.create({ data: fields, select: THEME_FIELDS });
@@ -59,7 +59,7 @@ export const saveTheme = action(
       await saveSettings({ baseThemeId: saved.id }, tx);
       return saved;
     });
-    toast(`Saved “${theme.name}”. It's now your base resume theme.`);
+    toast(`已保存“${theme.name}”。它现在是你的基础简历主题。`);
     revalidatePath("/resume");
     return theme;
   },
@@ -76,7 +76,7 @@ export const duplicateTheme = action(z.object({ id: z.string().min(1) }), async 
     await saveSettings({ baseThemeId: created.id }, tx);
     return created;
   });
-  toast(`Made “${copy.name}”. It's now your base resume theme.`);
+  toast(`已创建“${copy.name}”。它现在是你的基础简历主题。`);
   revalidatePath("/resume");
   return copy;
 });
@@ -89,7 +89,7 @@ export const duplicateTheme = action(z.object({ id: z.string().min(1) }), async 
 export const deleteTheme = action(z.object({ id: z.string().min(1) }), async ({ id }, { toast }) => {
   const theme = await prisma.theme.findUnique({ where: { id }, select: { name: true, builtIn: true } });
   if (!theme) throw new ActionError(THEME_GONE);
-  if (theme.builtIn) throw new ActionError("Built-in themes can't be deleted.");
+  if (theme.builtIn) throw new ActionError("内置主题不能删除。");
   const { baseThemeId: current } = await loadSettings();
   const baseThemeId = await prisma.$transaction(async (tx) => {
     let base = current;
@@ -100,7 +100,7 @@ export const deleteTheme = action(z.object({ id: z.string().min(1) }), async ({ 
     await tx.theme.delete({ where: { id } });
     return base;
   });
-  toast(`Deleted “${theme.name}”.`);
+  toast(`已删除“${theme.name}”。`);
   revalidatePath("/resume");
   return { baseThemeId };
 });
@@ -114,7 +114,7 @@ export const importTheme = action(z.object({ file: z.unknown() }), async ({ file
     await saveSettings({ baseThemeId: created.id }, tx);
     return created;
   });
-  toast(`Imported “${theme.name}”. It's now your base resume theme.`);
+  toast(`已导入“${theme.name}”。它现在是你的基础简历主题。`);
   revalidatePath("/resume");
   return theme;
 });

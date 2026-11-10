@@ -5,19 +5,19 @@ import { DASHBOARD_PERIODS, type DashboardPeriod } from "@/lib/dashboard";
 
 /** Everything that asks the AI model, or Jev, for an answer, in the order the screen lists them at rest. */
 export const USAGE_TASKS = [
-  { task: "extract-profile", label: "Importing a profile", hint: "A resume read into your profile" },
-  { task: "score-posting", label: "Scoring postings", hint: "Score in Find jobs, and the job agent" },
-  { task: "score-posting-jev", label: "Scoring postings with Jev", hint: "The same, by TypeSafe's Jev" },
-  { task: "extract-posting", label: "Reading postings", hint: "What a posting asks for, when you start an application" },
-  { task: "match-requirements", label: "Matching requirements", hint: "Your profile against what a posting asks for" },
-  { task: "tailor-resume", label: "Writing resumes", hint: "Each application's tailored resume" },
-  { task: "write-cover-letter", label: "Writing cover letters", hint: "Each application's cover letter" },
-  { task: "write-email", label: "Writing emails", hint: "The email to send with an application" },
-  { task: "regenerate-unit", label: "Rewriting parts", hint: "One part of a resume or letter, written again" },
-  { task: "refine-chat", label: "Refining in chat", hint: "Changes you ask for in an application's chat" },
-  { task: "classify-reply", label: "Reading replies", hint: "Employers' mail from Gmail, read in the background" },
-  { task: "draft-reply", label: "Drafting answers", hint: "Your answers to employers' replies" },
-  { task: "connection-check", label: "Connection checks", hint: "Test connection in Settings" },
+  { task: "extract-profile", label: "导入档案", hint: "从简历读取到个人档案" },
+  { task: "score-posting", label: "职位评分", hint: "“找工作”中的评分和求职助手" },
+  { task: "score-posting-jev", label: "用 Jev 为职位评分", hint: "同上，由 TypeSafe 的 Jev 完成" },
+  { task: "extract-posting", label: "读取职位描述", hint: "开始申请时，提取职位描述的要求" },
+  { task: "match-requirements", label: "匹配要求", hint: "将你的档案与职位要求对比" },
+  { task: "tailor-resume", label: "撰写简历", hint: "每份申请的定制简历" },
+  { task: "write-cover-letter", label: "撰写求职信", hint: "每份申请的求职信" },
+  { task: "write-email", label: "撰写邮件", hint: "随申请发送的邮件" },
+  { task: "regenerate-unit", label: "重写部分内容", hint: "重新撰写简历或求职信中的某一部分" },
+  { task: "refine-chat", label: "对话微调", hint: "你在申请对话中提出的修改" },
+  { task: "classify-reply", label: "读取回复", hint: "在后台读取 Gmail 中雇主的邮件" },
+  { task: "draft-reply", label: "起草回复", hint: "你对雇主回复的答复" },
+  { task: "connection-check", label: "连接检查", hint: "设置中的“测试连接”" },
 ] as const;
 
 export type UsageTask = (typeof USAGE_TASKS)[number]["task"];

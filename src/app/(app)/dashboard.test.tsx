@@ -48,7 +48,7 @@ describe("the dashboard (E9-7)", () => {
 
   it("encourages before anything was sent", () => {
     render(<Dashboard {...props} figures={{ ...figures, sent: 0, heardBack: 0, heardBackPercent: null }} />);
-    expect(screen.getByText("Nothing sent yet. Your first application is only a paste away.")).toBeInTheDocument();
+    expect(screen.getByText("还没有投递记录。你的第一份申请只差一次粘贴。")).toBeInTheDocument();
   });
 
   it("says which period the summary covers (E9-8)", () => {
@@ -113,7 +113,7 @@ describe("the dashboard (E9-7)", () => {
     expect(within(threshold).getAllByRole("option").map((option) => option.textContent)).toEqual([
       "3 days",
       "5 days",
-      "7 days",
+      "7 天",
       "10 days",
       "14 days",
       "21 days",
@@ -136,7 +136,7 @@ describe("the dashboard (E9-7)", () => {
 
   it("welcomes a new user", () => {
     render(<Dashboard {...props} empty figures={{ ...figures, sent: 0 }} />);
-    expect(screen.getByRole("heading", { name: "Welcome to Dossier" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "欢迎使用 Dossier" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Fill in your profile" })).toHaveAttribute("href", "/profile");
     expect(screen.queryByRole("region", { name: "Your funnel" })).not.toBeInTheDocument();
   });

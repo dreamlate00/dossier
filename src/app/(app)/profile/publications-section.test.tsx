@@ -55,9 +55,9 @@ describe("PublicationsSection (#218)", () => {
   it("summarises closed cards: the citation's start, the link, and whether it's on resumes", () => {
     render(<Harness />);
     expect(header(/^Rossi, S\. H\., Dombrowe, V\./)).toHaveTextContent("doi.org/10.1038/s41388-024-03270-3");
-    expect(header(/A poster/)).toHaveTextContent("No link");
-    expect(header(/A poster/)).toHaveTextContent("Not on resumes");
-    expect(screen.getByText("In your own order. Drag an entry or use its arrows to move it.")).toBeInTheDocument();
+    expect(header(/A poster/)).toHaveTextContent("无链接");
+    expect(header(/A poster/)).toHaveTextContent("不在简历上显示");
+    expect(screen.getByText("使用自定义顺序。拖动条目或使用箭头调整位置。")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Sort by date" })).not.toBeInTheDocument();
   });
 
@@ -70,7 +70,7 @@ describe("PublicationsSection (#218)", () => {
 
     // "Dombrowe, V." in bold, with the B button.
     (box as HTMLTextAreaElement).setSelectionRange(0, "Dombrowe, V.".length);
-    await user.click(screen.getByRole("button", { name: "Bold" }));
+    await user.click(screen.getByRole("button", { name: "加粗" }));
     expect(box).toHaveValue("**Dombrowe, V.** (2019). A poster.");
 
     // "poster" in italics, with Ctrl+I.
@@ -94,7 +94,7 @@ describe("PublicationsSection (#218)", () => {
     await user.type(screen.getByLabelText(/^Link/), "10.5555/12345678");
     await user.tab();
     expect(screen.getByLabelText(/^Link/)).toHaveValue("https://doi.org/10.5555/12345678");
-    await user.click(screen.getByLabelText("Show on resumes"));
+    await user.click(screen.getByLabelText("在简历上显示"));
     await waitFor(() => expect(latest.publications[1]).toMatchObject({ link: "https://doi.org/10.5555/12345678", onResumes: true }));
     await waitFor(() => expect(savePublication).toHaveBeenLastCalledWith(expect.objectContaining({ id: "u2", onResumes: true })), { timeout: 2000 });
   });

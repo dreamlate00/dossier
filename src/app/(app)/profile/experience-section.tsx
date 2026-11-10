@@ -51,57 +51,57 @@ function ExperienceForm({
     <div className="grid grid-cols-2 gap-[18px]" onBlur={flush}>
       <Input
         className="col-span-2"
-        label="Role"
-        placeholder="Product Designer"
+        label="职位"
+        placeholder="产品设计师"
         value={entry.role}
         onChange={(event) => set({ role: event.target.value })}
         autoFocus={autoFocus}
       />
       <Input
-        label={entry.volunteering ? "Organisation" : "Company"}
-        placeholder={entry.volunteering ? "Food Bank Springfield" : "Acme Inc."}
+        label={entry.volunteering ? "机构" : "公司"}
+        placeholder={entry.volunteering ? "春田食物银行" : "示例公司"}
         value={entry.company}
         onChange={(event) => set({ company: event.target.value })}
       />
       <Input
-        label="Location"
-        placeholder="Springfield"
+        label="地点"
+        placeholder="上海"
         value={entry.location}
         onChange={(event) => set({ location: event.target.value })}
       />
       <Input
         className="col-span-2"
-        label="About the company or role"
-        placeholder="A 40-person fintech, building card payments"
-        hint="Optional. One line, in italics under the role on your resume."
+        label="关于公司或职位"
+        placeholder="一家 40 人的金融科技公司，做银行卡支付"
+        hint="选填。一行文字，在简历上以斜体显示在职位下方。"
         maxLength={300}
         value={entry.descriptor}
         onChange={(event) => set({ descriptor: event.target.value })}
       />
       <MonthYearField
-        label="Started"
+        label="开始时间"
         value={{ month: entry.startMonth, year: entry.startYear }}
         onChange={({ month, year }) => set({ startMonth: month, startYear: year })}
       />
       <div className="flex flex-col gap-2.5">
         <MonthYearField
-          label="Ended"
+          label="结束时间"
           value={{ month: entry.endMonth, year: entry.endYear }}
           onChange={({ month, year }) => set({ endMonth: month, endYear: year })}
           disabled={entry.current}
         />
         <Checkbox
-          label={entry.volunteering ? "I still volunteer here" : "I still work here"}
+          label={entry.volunteering ? "我仍在这里做志愿服务" : "我仍在这里工作"}
           checked={entry.current}
           onChange={(event) => set({ current: event.target.checked })}
         />
       </div>
-      <BulletsField placeholder="One point per line. Rough is fine." value={entry.bullets} onChange={(bullets) => set({ bullets })} />
+      <BulletsField placeholder="每行一个要点。写得粗略也没关系。" value={entry.bullets} onChange={(bullets) => set({ bullets })} />
     </div>
   );
 }
 
-const roleTitle = (entry: ExperienceItem) => entry.role.trim() || "New role";
+const roleTitle = (entry: ExperienceItem) => entry.role.trim() || "新职位";
 
 /**
  * Work experience (PRO-5) or Volunteering (#294), which resumes print under
@@ -129,7 +129,7 @@ export function ExperienceSection({
     const result = toastResult(await track(setRoleVolunteering({ id: entry.id, volunteering: !volunteering })));
     if (!result.ok) return;
     update((current) => ({ ...current, experience: current.experience.map((item) => (item.id === entry.id ? { ...item, volunteering: !volunteering } : item)) }));
-    toast(`Moved “${roleTitle(entry)}” to ${volunteering ? "Experience" : "Volunteering"}.`);
+    toast(`已将“${roleTitle(entry)}”移到${volunteering ? "工作经历" : "志愿服务"}。`);
   };
 
   return (
@@ -141,7 +141,7 @@ export function ExperienceSection({
           return { ...current, experience: [...change(current.experience.filter(isHere)), ...current.experience.filter((entry) => !isHere(entry))] };
         })
       }
-      addLabel={volunteering ? "Add volunteering" : "Add a role"}
+      addLabel={volunteering ? "添加志愿服务" : "添加工作经历"}
       ordering={{
         mode: order,
         save: (ids) => reorderEntries({ section: "experience", ids: [...ids, ...others.map((entry) => entry.id)] }),
@@ -150,7 +150,7 @@ export function ExperienceSection({
       summary={(entry) => ({
         title: roleTitle(entry),
         subtitle: [entry.company, entry.location].filter((part) => part.trim()).join(" · "),
-        meta: formatDateRange(entry),
+        meta: formatDateRange(entry, { locale: "zh-CN", present: "至今" }),
         footnote: skillNames(entry).join(" · ") || undefined,
       })}
       create={() => createExperience({ volunteering })}
@@ -174,7 +174,7 @@ export function ExperienceSection({
             attachNew={(name) => attachNewSkill({ experienceId: entry.id, name })}
           />
           <Button variant="text" size="sm" className="self-start" onClick={() => void moveAcross(entry)}>
-            Move to {volunteering ? "Experience" : "Volunteering"}
+            移到{volunteering ? "工作经历" : "志愿服务"}
           </Button>
         </>
       )}

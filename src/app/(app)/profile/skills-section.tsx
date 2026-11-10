@@ -48,7 +48,7 @@ export function ChipCard({
     <Card className="flex flex-col gap-4 px-7 py-6">
       <div className="flex items-baseline justify-between">
         <h3 className="text-lead font-medium">{title}</h3>
-        <span className="text-meta text-muted">{count} added</span>
+        <span className="text-meta text-muted">{count} 项</span>
       </div>
       {children}
     </Card>
@@ -109,7 +109,7 @@ function SkillsCard({ profile, update, order }: { profile: ProfileData; update: 
     const position = new Map(ids.map((id, index) => [id, index]));
     update((current) => ({ ...current, skills: current.skills.toSorted((a, b) => (position.get(a.id) ?? Infinity) - (position.get(b.id) ?? Infinity)) }));
     setMode("manual");
-    setAnnouncement(`“${members[from].name}” moved to position ${to + 1} of ${members.length}.`);
+    setAnnouncement(`“${members[from].name}”已移到第 ${to + 1} 项，共 ${members.length} 项。`);
     const result = await track(reorderSkills({ ids }));
     if (!result.ok) {
       update(() => before.profile);
@@ -131,12 +131,12 @@ function SkillsCard({ profile, update, order }: { profile: ProfileData; update: 
   async function add(name: string, group: string): Promise<boolean> {
     const existing = profile.skills.find((skill) => sameName(skill.name, name));
     if (existing && existing.group === group) {
-      toast(`“${existing.name}” is already ${group ? `in ${group}` : "in your skills"}.`);
+      toast(`“${existing.name}”已经在${group ? `“${group}”分组` : "你的技能"}中。`);
       return true;
     }
     if (existing) {
       await move(existing.id, group);
-      toast(group ? `Moved “${existing.name}” to ${group}.` : `Moved “${existing.name}” out of ${existing.group}.`);
+      toast(group ? `已将“${existing.name}”移到“${group}”。` : `已将“${existing.name}”移出“${existing.group}”。`);
       return true;
     }
     const result = await track(addSkill({ name, group }));
@@ -194,10 +194,10 @@ function SkillsCard({ profile, update, order }: { profile: ProfileData; update: 
         }}
         accessibility={{
           announcements: {
-            onDragStart: ({ active }) => `Picked up “${skills[indexIn(skills, active.id)]?.name}”.`,
-            onDragOver: ({ over }) => (over ? `Over position ${indexIn(skills, over.id) + 1} of ${skills.length}.` : "Not over the list."),
-            onDragEnd: ({ over }) => (over ? `Dropped at position ${indexIn(skills, over.id) + 1} of ${skills.length}.` : "Dropped back where it was."),
-            onDragCancel: () => "Moving cancelled.",
+            onDragStart: ({ active }) => `已拿起“${skills[indexIn(skills, active.id)]?.name}”。`,
+            onDragOver: ({ over }) => (over ? `位于第 ${indexIn(skills, over.id) + 1} 项，共 ${skills.length} 项。` : "不在列表上方。"),
+            onDragEnd: ({ over }) => (over ? `已放到第 ${indexIn(skills, over.id) + 1} 项，共 ${skills.length} 项。` : "已放回原处。"),
+            onDragCancel: () => "已取消移动。",
           },
         }}
       >
@@ -208,8 +208,8 @@ function SkillsCard({ profile, update, order }: { profile: ProfileData; update: 
               return (
                 <SortableChip key={skill.id} id={skill.id}>
                   <RemovableChip
-                    meta={roles > 0 ? `${roles} ${roles === 1 ? "role" : "roles"}` : undefined}
-                    removeLabel={`Remove ${skill.name}`}
+                    meta={roles > 0 ? `${roles} 个职位` : undefined}
+                    removeLabel={`删除${skill.name}`}
                     onRemove={() => void remove(skill.id)}
                   >
                     <SkillMenu
@@ -230,28 +230,28 @@ function SkillsCard({ profile, update, order }: { profile: ProfileData; update: 
     );
 
   return (
-    <ChipCard title="Skills" count={profile.skills.length}>
+    <ChipCard title="技能" count={profile.skills.length}>
       {profile.skills.length > 1 && (
         <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-1 text-meta text-muted">
           {mode === "manual" ? (
             <>
-              <span>In your own order, which tailored resumes keep.</span>
+              <span>使用自定义顺序，定制简历会沿用此顺序。</span>
               <Button variant="text" size="sm" onClick={() => void relevanceFirst()}>
-                Most relevant first
+                最相关的在前
               </Button>
             </>
           ) : (
-            <span>Drag a skill, or move it from its menu, to set your own order. Tailored resumes put the most relevant first until you do.</span>
+            <span>拖动技能，或通过技能菜单移动，来设置自定义顺序。在你设置之前，定制简历会把最相关的放在前面。</span>
           )}
         </div>
       )}
-      {chips("", ungrouped, "Your skills")}
-      <AddSkillField label="Add a skill" placeholder="e.g. Accessibility" onAdd={(name) => add(name, "")} />
+      {chips("", ungrouped, "你的技能")}
+      <AddSkillField label="添加技能" placeholder="例如：无障碍设计" onAdd={(name) => add(name, "")} />
       {named.map(({ group, skills }) => (
         <div key={group} className="flex flex-col gap-3 border-t border-line pt-4">
           <GroupHeading name={group} others={groupNames.filter((name) => name !== group)} onRename={(to) => void rename(group, to)} />
-          {chips(group, skills, `Skills in ${group}`)}
-          <AddSkillField label={`Add to ${group}`} placeholder={`A skill for ${group}`} onAdd={(name) => add(name, group)} />
+          {chips(group, skills, `“${group}”分组中的技能`)}
+          <AddSkillField label={`添加到“${group}”`} placeholder={`为“${group}”添加技能`} onAdd={(name) => add(name, group)} />
         </div>
       ))}
       <NewGroup existing={groupNames} onCreate={(name) => setEmptyGroups((current) => [...current, name])} />
@@ -274,10 +274,10 @@ function SortableChip({ id, children }: { id: string; children: ReactNode }) {
 
 /** Why `name` can't name a group, or null: it leads a line on resumes, so no ":" or "·" (#280). */
 function groupNameProblem(name: string, others: readonly string[]): string | null {
-  if (!name) return "Give the group a name.";
-  if (/[:·]/.test(name)) return "A group's name can't have “:” or “·” in it.";
-  if (name.length > 60) return "Keep a group's name under 60 characters.";
-  if (others.some((other) => sameName(other, name))) return `There's a group called ${name} already.`;
+  if (!name) return "请给分组起个名字。";
+  if (/[:·]/.test(name)) return "分组名称不能包含“:”或“·”。";
+  if (name.length > 60) return "分组名称请控制在 60 个字符以内。";
+  if (others.some((other) => sameName(other, name))) return `已经有一个叫 ${name} 的分组了。`;
   return null;
 }
 
@@ -323,23 +323,23 @@ function SkillMenu({
 }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label={`${skill.name}: move it${groups.length > 0 ? ", or change its group" : ""}`} className="rounded-full text-left hover:text-primary-text">
+      <DropdownMenuTrigger aria-label={`${skill.name}：移动或更改分组`} className="rounded-full text-left hover:text-primary-text">
         {skill.name}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
         <DropdownMenuLabel>{skill.name}</DropdownMenuLabel>
         <DropdownMenuItem disabled={first} onSelect={() => onMove(-1)}>
-          Move left
+          向左移动
         </DropdownMenuItem>
         <DropdownMenuItem disabled={last} onSelect={() => onMove(1)}>
-          Move right
+          向右移动
         </DropdownMenuItem>
         {groups.length > 0 && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuLabel>Group</DropdownMenuLabel>
+            <DropdownMenuLabel>分组</DropdownMenuLabel>
             <DropdownMenuRadioGroup value={skill.group} onValueChange={onGroup}>
-              <DropdownMenuRadioItem value="">No group</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="">无分组</DropdownMenuRadioItem>
               {groups.map((group) => (
                 <DropdownMenuRadioItem key={group} value={group}>
                   {group}
@@ -372,7 +372,7 @@ function GroupHeading({ name, others, onRename }: { name: string; others: readon
   if (editing) {
     return (
       <Input
-        aria-label={`New name for ${name}`}
+        aria-label={`${name} 的新名称`}
         value={draft}
         autoFocus
         onChange={(event) => setDraft(event.target.value)}
@@ -400,7 +400,7 @@ function GroupHeading({ name, others, onRename }: { name: string; others: readon
           setEditing(true);
         }}
       >
-        Rename <span className="sr-only">{name}</span>
+        重命名 <span className="sr-only">{name}</span>
       </Button>
     </div>
   );
@@ -428,14 +428,14 @@ function NewGroup({ existing, onCreate }: { existing: readonly string[]; onCreat
   if (!naming) {
     return (
       <Button variant="secondary" size="sm" className="self-start" onClick={() => setNaming(true)}>
-        + New group
+        + 新建分组
       </Button>
     );
   }
   return (
     <Input
-      aria-label="Name of the new group"
-      placeholder="e.g. Tools"
+      aria-label="新分组的名称"
+      placeholder="例如：工具"
       value={draft}
       autoFocus
       onChange={(event) => setDraft(event.target.value)}
@@ -449,7 +449,7 @@ function NewGroup({ existing, onCreate }: { existing: readonly string[]; onCreat
           setNaming(false);
         }
       }}
-      hint="Resumes print each group as a line of its own, led by its name."
+      hint="简历会把每个分组单独打印为一行，以分组名称开头。"
     />
   );
 }
@@ -481,7 +481,7 @@ function LanguagesCard({ profile, update }: { profile: ProfileData; update: Upda
           language.id === existing.id ? { ...language, level } : language,
         ),
       }));
-      toast(`Updated ${existing.name} to ${languageLevelLabel(level)}.`);
+      toast(`已将${existing.name}更新为${languageLevelLabel(level)}。`);
     }
     const result = await track(addLanguage({ name: trimmed, level }));
     if (!result.ok) {
@@ -521,14 +521,14 @@ function LanguagesCard({ profile, update }: { profile: ProfileData; update: Upda
   }
 
   return (
-    <ChipCard title="Languages" count={profile.languages.length}>
+    <ChipCard title="语言" count={profile.languages.length}>
       {profile.languages.length > 0 && (
-        <ul className="flex flex-col border-t border-line" aria-label="Your languages">
+        <ul className="flex flex-col border-t border-line" aria-label="你的语言">
           {profile.languages.map((language) => (
             <li key={language.id} className="flex items-center gap-3 border-b border-line py-2.5">
               <span className="min-w-0 flex-1 text-field">{language.name}</span>
               <Select
-                aria-label={`${language.name} level`}
+                aria-label={`${language.name}水平`}
                 selectClassName="w-auto text-sm"
                 value={language.level}
                 onChange={(event) => void changeLevel(language.id, event.target.value as LanguageLevel)}
@@ -537,7 +537,7 @@ function LanguagesCard({ profile, update }: { profile: ProfileData; update: Upda
               </Select>
               <button
                 type="button"
-                aria-label={`Remove ${language.name}`}
+                aria-label={`删除${language.name}`}
                 onClick={() => void remove(language.id)}
                 className="rounded-control px-1.5 py-1 text-base leading-none text-muted hover:text-ink"
               >
@@ -550,8 +550,8 @@ function LanguagesCard({ profile, update }: { profile: ProfileData; update: Upda
       <div className="flex flex-wrap gap-2">
         <Input
           className="min-w-0 flex-[1_1_180px]"
-          aria-label="Language"
-          placeholder="Language, e.g. French"
+          aria-label="语言"
+          placeholder="语言，例如：法语"
           value={name}
           onChange={(event) => setName(event.target.value)}
           onKeyDown={(event) => {
@@ -562,7 +562,7 @@ function LanguagesCard({ profile, update }: { profile: ProfileData; update: Upda
         />
         <Select
           className="flex-[0_1_220px]"
-          aria-label="Level"
+          aria-label="水平"
           selectClassName="text-sm"
           value={level}
           onChange={(event) => setLevel(event.target.value as LanguageLevel)}
@@ -570,7 +570,7 @@ function LanguagesCard({ profile, update }: { profile: ProfileData; update: Upda
           <LevelOptions />
         </Select>
         <Button variant="secondary" className="bg-input" onClick={() => void add()}>
-          Add
+          添加
         </Button>
       </div>
     </ChipCard>

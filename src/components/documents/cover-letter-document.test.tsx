@@ -28,7 +28,7 @@ describe("CoverLetterDocument", () => {
 
   it("has a sender, date, recipient, greeting, paragraphs and sign-off (APP-10)", () => {
     render(<CoverLetterDocument {...letter} dateFormat="MONTH_DAY_YEAR" tone="FORMAL" />);
-    const page = screen.getByRole("article", { name: "Cover letter" });
+    const page = screen.getByRole("article", { name: "求职信" });
     expect(page).toHaveTextContent(/^Jane Doejane\.doe@example\.com/);
     expect(screen.getByText("September 27, 2026")).toBeInTheDocument();
     expect(screen.getByText("Ledgerly · Hiring team")).toBeInTheDocument();
@@ -40,7 +40,7 @@ describe("CoverLetterDocument", () => {
   it("puts the sender on the banner of a banner theme, in a single column whatever the theme's layout", () => {
     const sidebarTheme = BUILT_IN_THEMES.find((theme) => theme.id === "console")!;
     render(<CoverLetterDocument {...letter} theme={{ ...sidebarTheme, headerStyle: "BANNER" }} />);
-    const page = screen.getByRole("article", { name: "Cover letter" });
+    const page = screen.getByRole("article", { name: "求职信" });
     expect(page.className).toMatch(/banner/);
     expect(page.className).not.toMatch(/split/);
     expect(page.style.getPropertyValue("--on-accent")).toBe("#ffffff");
@@ -48,7 +48,7 @@ describe("CoverLetterDocument", () => {
 
   it("closes with its saved sign-off unit, not as a paragraph", () => {
     render(<CoverLetterDocument {...letter} units={[...demoLetterUnits(), { id: "sign-off", label: "Sign-off", text: "Best wishes," }]} />);
-    const page = screen.getByRole("article", { name: "Cover letter" });
+    const page = screen.getByRole("article", { name: "求职信" });
     expect(page.querySelectorAll("[data-unit^='paragraph:']")).toHaveLength(4);
     expect(page).toHaveTextContent(/Best wishes,Jane Doe$/);
   });
@@ -72,8 +72,8 @@ describe("CoverLetterDocument", () => {
         language="Persian"
       />,
     );
-    expect(screen.getByRole("article", { name: "Cover letter" })).toHaveAttribute("dir", "rtl");
-    expect(screen.getByRole("article", { name: "Cover letter" })).toHaveAttribute("lang", "fa");
+    expect(screen.getByRole("article", { name: "求职信" })).toHaveAttribute("dir", "rtl");
+    expect(screen.getByRole("article", { name: "求职信" })).toHaveAttribute("lang", "fa");
   });
 });
 
@@ -89,7 +89,7 @@ describe("the letter's own frame (E8-11)", () => {
       { id: "signature", label: "Signature", text: "Jane M. Doe" },
     ];
     render(<CoverLetterDocument {...letter} units={units} language="German" />);
-    const page = screen.getByRole("article", { name: "Cover letter" });
+    const page = screen.getByRole("article", { name: "求职信" });
     expect(page).toHaveAttribute("lang", "de");
     expect(page.querySelector("[data-unit='sender'] p")).toHaveTextContent("Jane M. Doe");
     // Each line after the name is a contact line, its items between " · ".

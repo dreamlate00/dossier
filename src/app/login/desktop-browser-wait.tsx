@@ -27,11 +27,10 @@ export function DesktopBrowserWait({ next, expired }: { next: string; expired: b
 
   return (
     <div className="flex flex-col gap-3" role="status">
-      <h1 className="font-serif text-section">Sign in from the Dossier app</h1>
+      <h1 className="font-serif text-section">从 Dossier 应用登录</h1>
       <p className="text-sm leading-[1.6] text-muted">
-        {expired ? "That sign-in link was used or is too old. " : ""}Dossier runs in its app on this computer, without a password. To use it in
-        this browser, open the Dossier app and choose <b className="font-medium text-ink">Help → Sign in my browser</b>. This page carries on
-        by itself once it&apos;s done.
+        {expired ? "该登录链接已使用或已过期。" : ""}Dossier 在这台电脑上的应用中运行，无需密码。要在浏览器中使用，请打开 Dossier 应用并选择{" "}
+        <b className="font-medium text-ink">帮助 → 在我的浏览器中登录</b>。完成后本页会自动继续。
       </p>
     </div>
   );

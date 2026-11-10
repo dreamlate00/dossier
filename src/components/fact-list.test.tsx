@@ -73,7 +73,7 @@ describe("FactList (PRO-14, APP-15)", () => {
     await user.click(screen.getByRole("button", { name: "Remove fact 1" }));
     expect(removeFact).toHaveBeenCalledWith({ id: "f1" });
     expect(screen.getByLabelText("Fact 1")).toHaveValue(notice.text);
-    expect(toast).toHaveBeenCalledWith("Removed a fact.", { action: expect.objectContaining({ label: "Undo" }) });
+    expect(toast).toHaveBeenCalledWith("已删除一条信息。", { action: expect.objectContaining({ label: "撤销" }) });
 
     const undo = vi.mocked(toast).mock.calls[0][1]!.action!;
     await act(async () => undo.onClick());
