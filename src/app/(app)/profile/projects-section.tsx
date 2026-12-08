@@ -21,6 +21,7 @@ import {
 import { BulletsField } from "./bullets-field";
 import { EntryList } from "./entry-list";
 import { MonthYearField } from "./month-year-field";
+import { ProjectRewrite } from "./project-rewrite";
 import type { UpdateProfile } from "./skills-section";
 import { SkillsUsed } from "./skills-used";
 
@@ -29,10 +30,12 @@ function ProjectForm({
   entry,
   onChange,
   autoFocus,
+  aiReady,
 }: {
   entry: ProjectItem;
   onChange: (entry: ProjectItem) => void;
   autoFocus: boolean;
+  aiReady: boolean;
 }) {
   const track = useTrackSave();
   // Autosave the text and dates only; skill links save on their own when toggled.
@@ -77,13 +80,23 @@ function ProjectForm({
           onChange={(event) => set({ current: event.target.checked })}
         />
       </div>
-      <BulletsField placeholder="每行一个要点：你做了什么、怎么做的、带来了什么结果。" value={entry.bullets} onChange={(bullets) => set({ bullets })} />
+      <BulletsField
+        placeholder={"每行一个要点；建议覆盖：项目背景与规模、你负责的部分、使用的技术（下方关联技能）、可量化的结果。\n例：负责 XX 平台的 DevOps 建设，基于 Kubernetes 与 Elasticsearch 将部署耗时从 2 小时降至 15 分钟。"}
+        value={entry.bullets}
+        onChange={(bullets) => set({ bullets })}
+      />
+      <ProjectRewrite
+        projectId={entry.id}
+        bullets={entry.bullets}
+        onAdopt={(bullets) => set({ bullets })}
+        aiReady={aiReady}
+      />
     </div>
   );
 }
 
 /** Projects (PRO-13): side, open-source, course or thesis work, with the skills used, like roles. */
-export function ProjectsSection({ profile, update, order }: { profile: ProfileData; update: UpdateProfile; order: EntryOrder }) {
+export function ProjectsSection({ profile, update, order, aiReady }: { profile: ProfileData; update: UpdateProfile; order: EntryOrder; aiReady: boolean }) {
   const skillNames = (entry: ProjectItem) =>
     profile.skills.filter((skill) => entry.skillIds.includes(skill.id)).map((skill) => skill.name);
 
@@ -108,7 +121,7 @@ export function ProjectsSection({ profile, update, order }: { profile: ProfileDa
       restore={(entry) => restoreProject(entry)}
       renderForm={(entry, { onChange, autoFocus }) => (
         <>
-          <ProjectForm entry={entry} onChange={onChange} autoFocus={autoFocus} />
+          <ProjectForm entry={entry} onChange={onChange} autoFocus={autoFocus} aiReady={aiReady} />
           <SkillsUsed
             entry={entry}
             noun="project"

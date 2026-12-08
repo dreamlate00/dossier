@@ -296,7 +296,7 @@ describe("custom sections (#298)", () => {
     (await prisma().document.findUniqueOrThrow({ where: { applicationId_kind: { applicationId, kind: "RESUME" } } })).units as { id: string; text: string }[];
 
   beforeEach(async () => {
-    await prisma().customSection.create({ data: { id: "s1", title: "奖项", format: "至今" } });
+    await prisma().customSection.create({ data: { id: "s1", title: "奖项", format: "ENTRIES" } });
   });
 
   it("adds items at the end, saves, reorders, removes and restores them", async () => {

@@ -19,8 +19,9 @@ export type Reorder = {
 
 /**
  * A collapsible entry, used for experience, education and references
- * (PRO-5): the closed card shows a summary; the open one shows the fields,
- * Remove and Done. The header is a button with `aria-expanded`.
+ * (PRO-5): the closed card shows a summary; the open one shows the fields
+ * and Done. Edit/Remove sit on the right of the header on every card;
+ * the title/header is a button with `aria-expanded`.
  */
 export function EntryCard({
   title,
@@ -61,7 +62,7 @@ export function EntryCard({
           aria-controls={bodyId}
           onClick={onToggle}
           className={cn(
-            "flex min-w-0 flex-1 items-baseline gap-4 py-5 pr-6 text-left focus-visible:-outline-offset-2",
+            "flex min-w-0 flex-1 items-baseline gap-4 py-5 pr-3 text-left focus-visible:-outline-offset-2",
             reorder ? "pl-3" : "pl-6",
           )}
         >
@@ -71,8 +72,25 @@ export function EntryCard({
             {meta && <span className="text-meta text-muted tabular-nums">{meta}</span>}
             {footnote && <span className="mt-[3px] text-label text-muted">{footnote}</span>}
           </span>
-          <span className="w-10 flex-none text-right text-meta text-muted">{open ? "收起" : "编辑"}</span>
         </button>
+        <span className="flex flex-none flex-col items-end justify-center gap-1.5 pr-2">
+          <button
+            type="button"
+            aria-label={`${open ? "收起" : "编辑"}“${title}”`}
+            onClick={onToggle}
+            className="text-meta text-muted hover:text-ink"
+          >
+            {open ? "收起" : "编辑"}
+          </button>
+          <button
+            type="button"
+            aria-label={`删除“${title}”`}
+            onClick={onRemove}
+            className="text-meta text-danger hover:text-error-strong"
+          >
+            删除
+          </button>
+        </span>
         {reorder && (
           <span className="flex flex-none flex-col justify-center gap-0.5 pr-3">
             <MoveButton label={`上移“${title}”`} disabled={reorder.first} onClick={reorder.moveUp}>
@@ -87,10 +105,7 @@ export function EntryCard({
       {open && (
         <div id={bodyId} className="flex flex-col gap-5 border-t border-line px-6 pt-[22px] pb-6">
           {children}
-          <div className="flex items-center justify-between">
-            <Button variant="danger-text" size="sm" onClick={onRemove}>
-              删除
-            </Button>
+          <div className="flex items-center justify-end">
             <Button variant="secondary" size="sm" className="bg-input" onClick={onToggle}>
               完成
             </Button>

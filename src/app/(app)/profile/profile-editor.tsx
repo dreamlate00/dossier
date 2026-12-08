@@ -37,7 +37,7 @@ import { navSections, sectionHref, type ProfilePage, type ProfileSectionId, type
 /** How experience, projects and education are ordered (E4-9), from Settings. */
 export type ProfileOrder = { experience: EntryOrder; projects: EntryOrder; education: EntryOrder; skills: SkillOrder };
 
-export function ProfileEditor({ initial, section, order, sections }: { initial: ProfileData; section: ProfilePage; order: ProfileOrder; sections: SectionLayout }) {
+export function ProfileEditor({ initial, section, order, sections, aiReady }: { initial: ProfileData; section: ProfilePage; order: ProfileOrder; sections: SectionLayout; aiReady: boolean }) {
   const [profile, setProfile] = useState(initial);
   const [layout, setLayout] = useState(sections);
   const saves = useSaveTracker();
@@ -83,7 +83,7 @@ export function ProfileEditor({ initial, section, order, sections }: { initial: 
     languages: <LanguagesSection profile={profile} update={setProfile} />,
     experience: <ExperienceSection profile={profile} update={setProfile} order={order.experience} />,
     volunteering: <ExperienceSection key="volunteering" profile={profile} update={setProfile} order={order.experience} volunteering />,
-    projects: <ProjectsSection profile={profile} update={setProfile} order={order.projects} />,
+    projects: <ProjectsSection profile={profile} update={setProfile} order={order.projects} aiReady={aiReady} />,
     education: <EducationSection profile={profile} update={setProfile} order={order.education} />,
     certifications: <CertificationsSection profile={profile} update={setProfile} />,
     publications: <PublicationsSection profile={profile} update={setProfile} />,

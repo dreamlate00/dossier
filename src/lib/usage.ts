@@ -14,6 +14,7 @@ export const USAGE_TASKS = [
   { task: "write-cover-letter", label: "撰写求职信", hint: "每份申请的求职信" },
   { task: "write-email", label: "撰写邮件", hint: "随申请发送的邮件" },
   { task: "regenerate-unit", label: "重写部分内容", hint: "重新撰写简历或求职信中的某一部分" },
+  { task: "rewrite-project", label: "改写项目要点", hint: "按你的提示词改写档案中的项目经历" },
   { task: "refine-chat", label: "对话微调", hint: "你在申请对话中提出的修改" },
   { task: "classify-reply", label: "读取回复", hint: "在后台读取 Gmail 中雇主的邮件" },
   { task: "draft-reply", label: "起草回复", hint: "你对雇主回复的答复" },

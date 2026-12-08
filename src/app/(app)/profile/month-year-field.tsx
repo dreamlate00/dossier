@@ -47,22 +47,6 @@ export function MonthYearField({
     <fieldset className={cn("flex min-w-0 flex-col gap-[7px]", className)} disabled={disabled}>
       <legend className="mb-[7px] text-label text-muted">{label}</legend>
       <div className="flex gap-2">
-        <SelectControl
-          aria-label={`${label} month`}
-          value={value.month ?? ""}
-          onChange={(event) =>
-            onChange({ ...value, month: event.target.value ? Number(event.target.value) : null })
-          }
-          wrapperClassName="flex-1"
-          className={cn(controlBaseClassName, "w-full min-w-0 py-2.5")}
-        >
-          <option value="">月</option>
-          {MONTHS.map((name, index) => (
-            <option key={name} value={index + 1}>
-              {name}
-            </option>
-          ))}
-        </SelectControl>
         <input
           aria-label={`${label} year`}
           inputMode="numeric"
@@ -79,6 +63,22 @@ export function MonthYearField({
           aria-describedby={invalid ? errorId : undefined}
           className={cn(controlBaseClassName, "w-[5.5rem] flex-none px-3 py-[11px] tabular-nums")}
         />
+        <SelectControl
+          aria-label={`${label} month`}
+          value={value.month ?? ""}
+          onChange={(event) =>
+            onChange({ ...value, month: event.target.value ? Number(event.target.value) : null })
+          }
+          wrapperClassName="flex-1"
+          className={cn(controlBaseClassName, "w-full min-w-0 py-2.5")}
+        >
+          <option value="">月</option>
+          {MONTHS.map((name, index) => (
+            <option key={name} value={index + 1}>
+              {name}
+            </option>
+          ))}
+        </SelectControl>
       </div>
       {invalid && (
         <p id={errorId} role="alert" className="text-label text-error">

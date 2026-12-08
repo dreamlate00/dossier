@@ -6,8 +6,13 @@ import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { CustomSectionFormat, JobStatus, LanguageLevel } from "@/generated/prisma/enums";
 import { action, ActionError } from "@/lib/action";
+import { getAiProvider } from "@/lib/ai";
+import { isAiConfigured } from "@/lib/ai/config";
+import { loadTaskOptions } from "@/lib/ai/task-options";
+import { rewriteProject } from "@/lib/ai/tasks";
 import { rewriteSectionOnDrafts } from "@/lib/custom-section-drafts";
 import { prisma } from "@/lib/prisma";
+import { loadProfile } from "@/lib/profile-data";
 import { fieldsFromBasics, inEntryOrder } from "@/lib/profile";
 import { findOrCreateSkill, firstSort, nextSort } from "@/lib/profile-entries";
 import { discardProfileImports, importProfileJob } from "@/lib/jobs/import-profile";
@@ -358,6 +363,41 @@ export const attachNewProjectSkill = action(z.object({ projectId: id, name: skil
   await prisma.projectSkill.upsert({ where: { projectId_skillId: { projectId, skillId } }, create: { projectId, skillId }, update: {} });
   return result;
 });
+
+/**
+ * Rewrites one project's bullets from the candidate's own instruction (NEW-1).
+ * Returns a preview only; the client decides whether to adopt the text into
+ * the form, which then autosaves through saveProject.
+ */
+export const rewriteProjectBullets = action(
+  z.object({ projectId: id, instruction: text(2000) }),
+  async ({ projectId, instruction }) => {
+    if (!(await isAiConfigured())) throw new ActionError("这需要 AI 服务。请在 设置 → AI 服务 中选择。");
+
+    const [profile, project] = await Promise.all([
+      loadProfile(),
+      prisma.project.findUnique({ where: { id: projectId }, include: { skills: { include: { skill: true } } } }),
+    ]);
+    if (!project) throw new ActionError("找不到这个项目。");
+
+    const skillNames = project.skills.map((link) => link.skill.name);
+    const [provider, options] = await Promise.all([getAiProvider(), loadTaskOptions()]);
+    const { data } = await rewriteProject(
+      provider,
+      {
+        projectId,
+        name: project.name,
+        bullets: project.bullets,
+        skills: skillNames,
+        instruction,
+        profile,
+      },
+      // The bullets are in the profile's language, so the rewrite is too.
+      options,
+    );
+    return data;
+  },
+);
 
 // ─── Education (PRO-7) ───────────────────────────────────────────────────────
 
